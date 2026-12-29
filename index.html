@@ -335,6 +335,19 @@
     .gutter-icon:hover { background: var(--chrome-elev); color: var(--text); }
     .el-scene-num { position: absolute; left: -82px; top: 1px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
     .el-scene-num-r { position: absolute; right: -48px; top: 1px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .shot-lp-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 2px; margin-bottom: 4px;
+      padding: 2px 9px; border-radius: 99px;
+      font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--chrome-elev); color: var(--text-muted);
+      cursor: pointer; transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .shot-lp-badge:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .shot-lp-badge.linked {
+      background: #fef3c7; border-color: #f59e0b; color: #92400e;
+    }
+    html.dark .shot-lp-badge.linked { background: rgba(245,158,11,0.2); border-color: #f59e0b; color: #fcd34d; }
 
     .page-break-line {
       display: flex; align-items: center; gap: 10px;
@@ -583,10 +596,119 @@
       .el-scene-num { display: block !important; left: -0.45in !important; color: #000 !important; }
       .el-scene-num-r { display: block !important; right: -0.35in !important; color: #000 !important; }
     }
+
+    /* =========================================================
+       DÉCOUPAGE TECHNIQUE (StudioBinder-style) & ÉCLAIRAGE
+       ========================================================= */
+    .prod-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .prod-header {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      background: var(--chrome-bg);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0;
+    }
+    .prod-header h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .prod-header p { margin: 2px 0 0; font-size: 11px; color: var(--text-muted); }
+    .prod-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      background: var(--chrome-elev); flex-shrink: 0;
+    }
+    .prod-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 80px; }
+
+    /* Découpage Shot List */
+    .shot-group { margin-bottom: 18px; }
+    .shot-group-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 9px 9px 0 0;
+      background: var(--chrome-elev); border: 1px solid var(--border);
+      font-family: var(--font-script); font-size: 12px; font-weight: 700;
+    }
+    .shot-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-top: none; border-radius: 0 0 9px 9px; background: var(--chrome-bg); }
+    .shot-table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 12px; }
+    .shot-table th {
+      text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-muted); padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--chrome-bg);
+    }
+    .shot-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .shot-table tr:last-child td { border-bottom: none; }
+    .shot-status-btn {
+      font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 99px; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .st-todo { background: var(--chrome-elev); color: var(--text-secondary); border-color: var(--border-strong); }
+    .st-ready { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .st-shot { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+    html.dark .st-ready { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    html.dark .st-shot { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .shot-num-badge { font-family: var(--font-script); font-weight: 700; font-size: 12px; padding: 3px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-text); display: inline-block; }
+    .shot-prog { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-muted); }
+    .shot-prog-bar { width: 90px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .shot-prog-fill { height: 100%; background: var(--emerald); transition: width 0.2s; }
+
+    /* Lighting Studio */
+    .light-layout { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+    .light-list-pane {
+      width: 250px; flex-shrink: 0; border-right: 1px solid var(--border);
+      background: var(--chrome-bg); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .light-list-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px; }
+    .light-plan-item {
+      width: 100%; text-align: left; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--chrome-elev); margin-bottom: 6px;
+      display: block; transition: border 0.12s, background 0.12s;
+    }
+    .light-plan-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .light-seq-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 10px 0 5px; padding-left: 2px; }
+    .light-center { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--desk-bg); }
+    .light-canvas-bar {
+      padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--chrome-bg);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .light-stage-wrap {
+      flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .light-svg-box {
+      background: #ffffff; border: 1px solid var(--border-strong); border-radius: 10px;
+      box-shadow: var(--shadow-paper); overflow: hidden; flex-shrink: 0;
+      touch-action: none;
+    }
+    html.dark .light-svg-box { background: #14171f; }
+    .light-svg { display: block; width: 760px; height: 480px; max-width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+    .light-tool-btn {
+      height: 30px; padding: 0 9px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      background: var(--chrome-elev); border: 1px solid var(--border); color: var(--text-secondary);
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .light-tool-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .light-props {
+      width: 240px; flex-shrink: 0; border-left: 1px solid var(--border);
+      background: var(--chrome-bg); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .el-palette-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .pal-btn {
+      padding: 6px 7px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--chrome-elev); font-size: 10.5px; font-weight: 600;
+      text-align: left; display: flex; align-items: center; gap: 5px; color: var(--text);
+    }
+    .pal-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .pal-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    @media (max-width: 1024px) {
+      .light-layout { flex-direction: column; overflow-y: auto; }
+      .light-list-pane { width: 100%; max-height: 170px; border-right: none; border-bottom: 1px solid var(--border); }
+      .light-props { width: 100%; border-left: none; border-top: 1px solid var(--border); }
+      .light-stage-wrap { min-height: 360px; padding: 10px; }
+    }
+    @media (max-width: 900px) {
+      .view-tab { padding: 0 8px; font-size: 11px; }
+    }
+
   </style>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 </head>
 <body>
   <div class="app-shell">
@@ -608,6 +730,8 @@
         <button data-view="script" class="view-tab active" title="Scénario"><span class="ico-slot" data-ico="file"></span><span>Scénario</span></button>
         <button data-view="board" class="view-tab" title="Plot Board (⌥⌘B)"><span class="ico-slot" data-ico="board"></span><span>Plot Board</span></button>
         <button data-view="outline" class="view-tab" title="Plan narratif"><span class="ico-slot" data-ico="outline"></span><span>Plan</span></button>
+        <button data-view="shotlist" class="view-tab" title="Découpage technique (StudioBinder)"><span class="ico-slot" data-ico="shotlist"></span><span>Découpage</span></button>
+        <button data-view="lighting" class="view-tab" title="Plans d'éclairage"><span class="ico-slot" data-ico="light"></span><span>Éclairage</span></button>
       </nav>
 
       <div class="top-actions">
@@ -735,6 +859,154 @@
                 <button id="btn-outline-add-beat" class="btn-primary-sm">+ Ajouter un beat</button>
               </div>
               <div id="outline-list"></div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- VIEW 4: DÉCOUPAGE TECHNIQUE (StudioBinder-style) -->
+        <section id="view-shotlist" class="view-section hidden">
+          <div class="prod-wrap">
+            <div class="prod-header">
+              <div>
+                <h1>Découpage technique</h1>
+                <p>Organisez vos plans par séquence, cadrages, mouvements, focales et liez chaque plan à son schéma d'éclairage.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <div class="shot-prog">
+                  <div class="shot-prog-bar"><div id="sl-prog-fill" class="shot-prog-fill" style="width:0%;"></div></div>
+                  <span id="sl-prog-text">0 / 0 tourné</span>
+                </div>
+                <button id="btn-sl-sync" class="btn-chip" title="Importer automatiquement les scènes et PLANS du scénario">Importer du scénario</button>
+                <button id="btn-sl-csv" class="btn-chip" title="Exporter en CSV (Excel / Numbers)">CSV</button>
+                <button id="btn-sl-pdf" class="btn-primary-sm" title="Exporter le découpage en PDF">PDF</button>
+                <button id="btn-sl-add" class="btn-primary-sm">+ Plan</button>
+              </div>
+            </div>
+            <div class="prod-toolbar">
+              <input id="sl-search" class="s-input" style="max-width:220px;height:32px;padding:4px 10px;font-size:12px;" placeholder="Rechercher un plan…" />
+              <select id="sl-filter-scene" class="s-select" style="max-width:220px;height:32px;padding:4px 8px;font-size:12px;"></select>
+              <select id="sl-filter-status" class="s-select" style="max-width:150px;height:32px;padding:4px 8px;font-size:12px;">
+                <option value="all">Tous les statuts</option>
+                <option value="todo">À préparer</option>
+                <option value="ready">Prêt</option>
+                <option value="shot">Tourné</option>
+              </select>
+              <select id="sl-filter-size" class="s-select" style="max-width:160px;height:32px;padding:4px 8px;font-size:12px;">
+                <option value="all">Tous cadrages</option>
+                <option value="PE">PE — Plan d'ensemble</option>
+                <option value="PG">PG — Plan général</option>
+                <option value="PM">PM — Plan moyen</option>
+                <option value="PA">PA — Plan américain</option>
+                <option value="PR">PR — Plan rapproché</option>
+                <option value="PP">PP — Gros / Premier plan</option>
+                <option value="GP">GP — Gros plan</option>
+                <option value="TGP">TGP — Très gros plan</option>
+                <option value="INSERT">INSERT</option>
+              </select>
+            </div>
+            <div id="shotlist-body" class="prod-scroll"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: PLANS D'ÉCLAIRAGE -->
+        <section id="view-lighting" class="view-section hidden">
+          <div class="prod-wrap">
+            <div class="prod-header">
+              <div>
+                <h1>Plans d'éclairage</h1>
+                <p>Rangés par séquence et reliés aux PLANS du scénario — dessinez les murs de la pièce et placez vos sources.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button id="btn-lp-jump-top" class="btn-chip" style="border-color:var(--amber);color:var(--amber);font-weight:700;" title="Revenir directement au PLAN écrit dans le scénario">← Voir le PLAN</button>
+                <button id="btn-lp-dup" class="btn-chip" title="Dupliquer ce plan d'éclairage">Dupliquer</button>
+                <button id="btn-lp-pdf-one" class="btn-chip" title="Exporter ce plan en PDF vectoriel">PDF ce plan</button>
+                <button id="btn-lp-pdf-all" class="btn-primary-sm" title="Exporter TOUS les plans d'éclairage en un seul dossier PDF">PDF complet</button>
+                <button id="btn-lp-new" class="btn-primary-sm">+ Plan lumière</button>
+              </div>
+            </div>
+            <div class="light-layout">
+              <!-- Left: Organized by Sequence/Scene -->
+              <aside class="light-list-pane">
+                <div style="padding:8px 10px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:6px;">
+                  <input id="lp-search" class="s-input" style="height:30px;padding:4px 8px;font-size:11px;" placeholder="Filtrer plan / séquence…" />
+                  <select id="lp-filter-seq" class="s-select" style="height:28px;padding:2px 6px;font-size:11px;"></select>
+                </div>
+                <div id="lp-list-body" class="light-list-body"></div>
+              </aside>
+
+              <!-- Center: Interactive Architectural Diagram Canvas -->
+              <div class="light-center">
+                <div class="light-canvas-bar">
+                  <button class="light-tool-btn active" data-ltool="select" title="Sélectionner et déplacer">Déplacer</button>
+                  <button class="light-tool-btn" data-ltool="wall" title="Tracer un mur / une ligne droite">╱ Mur / Ligne</button>
+                  <button class="light-tool-btn" data-ltool="door" title="Tracer une porte">▯ Porte</button>
+                  <button class="light-tool-btn" data-ltool="window" title="Tracer une fenêtre">═ Fenêtre</button>
+                  <div class="toolbar-div"></div>
+                  <button id="btn-lp-undo" class="light-tool-btn" title="Annuler le dernier mur">↶ Annuler mur</button>
+                  <button id="btn-lp-clear-walls" class="light-tool-btn" title="Effacer tous les murs">Effacer murs</button>
+                  <div style="flex:1;"></div>
+                  <span id="lp-mode-hint" style="font-size:10px;color:var(--text-muted);">Touchez un objet pour le déplacer / régler</span>
+                </div>
+                <div class="light-stage-wrap">
+                  <div class="light-svg-box">
+                    <svg id="lighting-svg" class="light-svg" viewBox="0 0 760 480" xmlns="http://www.w3.org/2000/svg"></svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Element Palette + Selected Plan/Item Properties -->
+              <aside class="light-props">
+                <div>
+                  <div class="field-label">Plan actif &amp; liaison scénario</div>
+                  <input id="lp-title" class="s-input" style="font-size:12px;margin-bottom:6px;" placeholder="Nom du plan d'éclairage" />
+                  <select id="lp-scene-link" class="s-select" style="font-size:11px;margin-bottom:6px;" title="Séquence / Scène liée"></select>
+                  <select id="lp-shot-link" class="s-select" style="font-size:11px;margin-bottom:6px;" title="PLAN (Shot) du scénario lié"></select>
+                  <input id="lp-meta" class="s-input" style="font-size:11px;margin-bottom:4px;" placeholder="Ambiance / Ratio (ex: Low-key 4:1, 3200K)" />
+                  <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">
+                    <button id="btn-lp-jump-script" class="s-mini-btn" style="flex:1;">Aller au scénario</button>
+                    <button id="btn-lp-del" class="s-mini-btn danger">Suppr.</button>
+                  </div>
+                  <button id="btn-lp-push-shot" class="s-mini-btn primary" style="width:100%;margin-top:5px;font-size:10.5px;">+ Insérer ce PLAN dans le scénario</button>
+                </div>
+
+                <div style="border-top:1px solid var(--border);padding-top:10px;">
+                  <div class="field-label">Ajouter un élément</div>
+                  <div class="el-palette-grid" id="lp-palette">
+                    <button class="pal-btn" data-add-item="camera"><span class="pal-dot" style="background:#18181b;"></span>Caméra</button>
+                    <button class="pal-btn" data-add-item="key"><span class="pal-dot" style="background:#f59e0b;"></span>Key Light</button>
+                    <button class="pal-btn" data-add-item="fill"><span class="pal-dot" style="background:#38bdf8;"></span>Fill Light</button>
+                    <button class="pal-btn" data-add-item="rim"><span class="pal-dot" style="background:#a855f7;"></span>Back / Rim</button>
+                    <button class="pal-btn" data-add-item="led"><span class="pal-dot" style="background:#eab308;"></span>Panneau LED</button>
+                    <button class="pal-btn" data-add-item="practical"><span class="pal-dot" style="background:#fb923c;"></span>Practical</button>
+                    <button class="pal-btn" data-add-item="reflector"><span class="pal-dot" style="background:#94a3b8;"></span>Réflecteur</button>
+                    <button class="pal-btn" data-add-item="diffuser"><span class="pal-dot" style="background:#cbd5e1;"></span>Diffuseur</button>
+                    <button class="pal-btn" data-add-item="flag"><span class="pal-dot" style="background:#3f3f46;"></span>Flag / Noir</button>
+                    <button class="pal-btn" data-add-item="actor"><span class="pal-dot" style="background:#10b981;"></span>Personnage</button>
+                    <button class="pal-btn" data-add-item="prop"><span class="pal-dot" style="background:#8b5cf6;"></span>Meuble / Décor</button>
+                    <button class="pal-btn" data-add-item="note"><span class="pal-dot" style="background:#64748b;"></span>Texte / Note</button>
+                  </div>
+                </div>
+
+                <div id="lp-selected-panel" style="border-top:1px solid var(--border);padding-top:10px;display:none;">
+                  <div class="field-label">Élément sélectionné</div>
+                  <input id="lpi-label" class="s-input" style="font-size:12px;margin-bottom:6px;" placeholder="Nom / étiquette" />
+                  <input id="lpi-note" class="s-input" style="font-size:11px;margin-bottom:6px;" placeholder="Intensité / Kelvin / Filtre…" />
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:3px;">
+                    <span>Orientation</span><strong id="lpi-rot-val">0°</strong>
+                  </div>
+                  <input id="lpi-rot" type="range" min="0" max="355" step="5" value="0" style="width:100%;accent-color:var(--accent);margin-bottom:8px;" />
+                  <div style="display:flex;gap:6px;">
+                    <button id="btn-lpi-dup" class="s-mini-btn" style="flex:1;">Dupliquer</button>
+                    <button id="btn-lpi-del" class="s-mini-btn danger" style="flex:1;">Supprimer</button>
+                  </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border);padding-top:10px;">
+                  <div class="field-label">Notes techniques du plan</div>
+                  <textarea id="lp-notes" class="s-textarea" rows="3" style="font-size:11px;" placeholder="Diffuseurs, gélatines, alimentation, hauteur des pieds…"></textarea>
+                </div>
+              </aside>
             </div>
           </div>
         </section>
@@ -976,6 +1248,8 @@
         clapper: '<svg class="icon" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
         file: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>',
         board: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="14" rx="1"/><rect x="10" y="3" width="5" height="9" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1"/></svg>',
+        shotlist: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>',
+        light: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
         outline: '<svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
         search: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
         timer: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M9 2h6"/></svg>',
@@ -1379,10 +1653,19 @@
         const contd = (b.type === 'character' && showContd && !stripHtml(b.text).includes("(CONT'D)"))
           ? `<span style="margin-left:6px;font-size:0.8em;opacity:0.55;font-weight:400;">(CONT'D)</span>` : '';
 
+        let shotLpPill = '';
+        if (b.type === 'shot') {
+          const linkedLp = (state.lightingPlans || []).find(lp => lp.shotBlockId === b.id);
+          if (linkedLp) {
+            shotLpPill = `<div><button class="shot-lp-badge linked" data-action="open-lp" data-lp-id="${linkedLp.id}" title="Ouvrir le plan d'éclairage relié">Éclairage : ${escapeHtml(linkedLp.title)}</button></div>`;
+          } else {
+            shotLpPill = `<div><button class="shot-lp-badge" data-action="create-lp-for-shot" data-id="${b.id}" title="Créer un plan d'éclairage relié à ce PLAN">+ Plan d'éclairage</button></div>`;
+          }
+        }
         return `<div class="el-row ${isAct ? 'is-active' : ''} ${hasC ? 'has-comment' : ''} ${highlightBlockId === b.id ? 'is-match' : ''}" data-id="${b.id}">
           ${scL}
           <div class="el-gutter-left"><button class="gutter-pill" data-action="cycle-type" data-id="${b.id}">${meta.short}</button></div>
-          <div class="el-input el-type-${b.type}" ${contd ? 'style="display:inline-block;width:auto;"' : ''} contenteditable="true" spellcheck="true" data-id="${b.id}" data-placeholder="${escapeHtml(meta.placeholder)}">${content}</div>${contd}
+          <div class="el-input el-type-${b.type}" ${contd ? 'style="display:inline-block;width:auto;"' : ''} contenteditable="true" spellcheck="true" data-id="${b.id}" data-placeholder="${escapeHtml(meta.placeholder)}">${content}</div>${contd}${shotLpPill}
           ${scR}
           <div class="el-gutter-right">
             ${hasAlt ? `<button class="gutter-icon" data-action="view-alts" data-id="${b.id}" title="Alternatives">${ICONS.alt}</button>` : ''}
@@ -1633,6 +1916,30 @@
         else if (a === 'comment') openNewCommentModal(id);
         else if (a === 'view-alts') openAlternatesModal(id);
         else if (a === 'break-dual') toggleDualDialogue(id);
+        else if (a === 'open-lp') {
+          state.activeLightingPlanId = btn.dataset.lpId;
+          switchView('lighting');
+        }
+        else if (a === 'create-lp-for-shot') {
+          ensureProductionData();
+          const shotBlock = state.blocks.find(x => x.id === id);
+          if (!shotBlock) return;
+          // Find nearest preceding scene_heading
+          let parentSceneId = null;
+          const bIdx = state.blocks.findIndex(x => x.id === id);
+          for (let k = bIdx - 1; k >= 0; k--) {
+            if (state.blocks[k].type === 'scene_heading') { parentSceneId = state.blocks[k].id; break; }
+          }
+          const lp = createBlankLightingPlan(stripHtml(shotBlock.text).trim().slice(0, 32) || 'Plan d\'éclairage', parentSceneId, shotBlock.id);
+          state.lightingPlans.push(lp);
+          state.activeLightingPlanId = lp.id;
+          // Also auto-link matching découpage shot if present
+          const matchingShot = (state.shotList || []).find(sh => sh.desc.toLowerCase() === stripHtml(shotBlock.text).trim().toLowerCase());
+          if (matchingShot && !matchingShot.lightingPlanId) matchingShot.lightingPlanId = lp.id;
+          saveState();
+          switchView('lighting');
+          toast('Plan d\'éclairage créé et relié au PLAN !', 'success');
+        }
         else if (a === 'cycle-type') {
           const order = ['scene_heading','action','character','parenthetical','dialogue','shot','transition'];
           const b = state.blocks.find(x => x.id === id);
@@ -1940,9 +2247,13 @@
         document.getElementById('script-toolbar').classList.toggle('hidden', view !== 'script');
         document.getElementById('view-board').classList.toggle('hidden', view !== 'board');
         document.getElementById('view-outline').classList.toggle('hidden', view !== 'outline');
+        document.getElementById('view-shotlist').classList.toggle('hidden', view !== 'shotlist');
+        document.getElementById('view-lighting').classList.toggle('hidden', view !== 'lighting');
         if (view === 'board') renderBoard();
         if (view === 'outline') renderOutline();
         if (view === 'script') renderScript();
+        if (view === 'shotlist') renderShotList();
+        if (view === 'lighting') renderLightingView();
         saveState();
       }
 
@@ -1991,7 +2302,9 @@
         { label: 'Commenter le bloc actif', shortcut: `${ALT}${MOD}M`, cat: 'Outils', run: () => openNewCommentModal(state.activeBlockId) },
         { label: 'Créer un instantané (version)', shortcut: `${SHIFT}${MOD}S`, cat: 'Versions', run: takeSnapshot },
         { label: 'Vue : Plot Board', shortcut: `${ALT}${MOD}B`, cat: 'Vues', run: () => switchView('board') },
-        { label: 'Vue suivante (Scénario/Board/Plan)', shortcut: `${ALT}${MOD}→`, cat: 'Vues', run: () => { const o = ['script','board','outline']; switchView(o[(o.indexOf(state.activeView)+1)%3]); } },
+        { label: 'Vue : Découpage technique', shortcut: '', cat: 'Vues', run: () => switchView('shotlist') },
+        { label: 'Vue : Plans d\'éclairage', shortcut: '', cat: 'Vues', run: () => switchView('lighting') },
+        { label: 'Vue suivante (Scénario/Board/Plan)', shortcut: `${ALT}${MOD}→`, cat: 'Vues', run: () => { const o = ['script','board','outline','shotlist','lighting']; switchView(o[(o.indexOf(state.activeView)+1)%o.length]); } },
         { label: 'Panneau : Versions / Brouillons', shortcut: `${ALT}${MOD}1`, cat: 'Panneaux', run: () => toggleSidebar('drafts') },
         { label: 'Panneau : Sommaire des scènes', shortcut: `${ALT}${MOD}2`, cat: 'Panneaux', run: () => toggleSidebar('contents') },
         { label: 'Panneau : Commentaires', shortcut: `${ALT}${MOD}3`, cat: 'Panneaux', run: () => toggleSidebar('comments') },
@@ -2886,6 +3199,911 @@
           saveState();
         }
       }, 60000);
+
+
+      /* =========================================================
+         DÉCOUPAGE TECHNIQUE (StudioBinder-style) & PLANS D'ÉCLAIRAGE
+         ========================================================= */
+      const LIGHT_ITEM_DEFS = {
+        camera:    { label: 'Caméra', color: '#18181b', kind: 'cam' },
+        key:       { label: 'Key Light', color: '#f59e0b', kind: 'light' },
+        fill:      { label: 'Fill Light', color: '#38bdf8', kind: 'light' },
+        rim:       { label: 'Back / Rim', color: '#a855f7', kind: 'light' },
+        led:       { label: 'LED Panel', color: '#eab308', kind: 'light' },
+        practical: { label: 'Practical', color: '#fb923c', kind: 'light' },
+        reflector: { label: 'Réflecteur', color: '#94a3b8', kind: 'grip' },
+        diffuser:  { label: 'Diffuseur', color: '#cbd5e1', kind: 'grip' },
+        flag:      { label: 'Flag', color: '#3f3f46', kind: 'grip' },
+        actor:     { label: 'Perso', color: '#10b981', kind: 'actor' },
+        prop:      { label: 'Décor', color: '#8b5cf6', kind: 'prop' },
+        note:      { label: 'Note', color: '#64748b', kind: 'note' },
+      };
+
+      const SHOT_SIZES = ['PE', 'PG', 'PM', 'PA', 'PR', 'PP', 'GP', 'TGP', 'INSERT'];
+      const SHOT_ANGLES = ['Niveau yeux', 'Plongée', 'Contre-plongée', 'Hollandais', 'Zénithal', 'Subjective (POV)'];
+      const SHOT_MOVES = ['Fixe', 'Panoramique', 'Travelling', 'Dolly', 'Steadicam', 'Épaule', 'Drone', 'Grue', 'Zoom'];
+      const SHOT_STATUS_CYCLE = ['todo', 'ready', 'shot'];
+      const SHOT_STATUS_LABELS = { todo: 'À préparer', ready: 'Prêt', shot: 'Tourné' };
+
+      function ensureProductionData() {
+        if (!Array.isArray(state.shotList)) {
+          const scenes = state.blocks.filter(b => b.type === 'scene_heading');
+          const s1 = scenes[0]?.id || null;
+          const s2 = scenes[1]?.id || null;
+          state.shotList = scenes.length ? [
+            { id: uid('sh'), sceneId: s1, number: '1A', desc: 'Entrée de Clara sous la pluie, elle dépose l\'enveloppe', size: 'PM', angle: 'Niveau yeux', move: 'Travelling', lens: '35mm', audio: 'Pluie + radio jazz', notes: 'Néon rouge en arrière-plan', status: 'ready', lightingPlanId: null },
+            { id: uid('sh'), sceneId: s1, number: '1B', desc: 'Champ/contre-champ Clara & Marc au comptoir', size: 'PR', angle: 'Niveau yeux', move: 'Fixe', lens: '50mm', audio: 'Perche + HF', notes: 'Tasse fumante au premier plan', status: 'todo', lightingPlanId: null },
+            ...(s2 ? [{ id: uid('sh'), sceneId: s2, number: '2A', desc: 'Marche rapide sur les pavés mouillés, sirènes au loin', size: 'PA', angle: 'Contre-plongée', move: 'Steadicam', lens: '24mm', audio: 'Ambiance rue + sirènes', notes: 'Sol mouillé pour reflets', status: 'todo', lightingPlanId: null }] : []),
+          ] : [];
+        }
+        if (!Array.isArray(state.lightingPlans)) {
+          const scenes = state.blocks.filter(b => b.type === 'scene_heading');
+          const s1 = scenes[0]?.id || null;
+          const shotBlock = state.blocks.find(b => b.type === 'shot');
+          const lp1 = {
+            id: uid('lp'),
+            title: 'Plan 1A — Comptoir nuit',
+            sceneId: s1,
+            shotBlockId: shotBlock?.id || null,
+            meta: 'Low-key 4:1 · 3200K / 5600K',
+            notes: 'Key diffusée à 45° côté fenêtre, contre-jour bleu nuit venant de la rue.',
+            walls: [
+              { id: uid('w'), kind: 'wall', x1: 120, y1: 80, x2: 640, y2: 80 },
+              { id: uid('w'), kind: 'wall', x1: 640, y1: 80, x2: 640, y2: 400 },
+              { id: uid('w'), kind: 'wall', x1: 640, y1: 400, x2: 120, y2: 400 },
+              { id: uid('w'), kind: 'wall', x1: 120, y1: 400, x2: 120, y2: 80 },
+              { id: uid('w'), kind: 'window', x1: 240, y1: 80, x2: 460, y2: 80 },
+              { id: uid('w'), kind: 'door', x1: 520, y1: 400, x2: 600, y2: 400 },
+            ],
+            items: [
+              { id: uid('li'), type: 'camera', x: 380, y: 335, rot: 270, label: 'CAM A (35mm)', note: 'Hauteur yeux' },
+              { id: uid('li'), type: 'actor', x: 340, y: 195, rot: 90, label: 'CLARA', note: '' },
+              { id: uid('li'), type: 'actor', x: 430, y: 195, rot: 90, label: 'MARC', note: '' },
+              { id: uid('li'), type: 'key', x: 200, y: 170, rot: 25, label: 'KEY LED', note: '3200K · 70%' },
+              { id: uid('li'), type: 'rim', x: 350, y: 50, rot: 90, label: 'RIM BLEU', note: '5600K · CTB' },
+              { id: uid('li'), type: 'reflector', x: 540, y: 240, rot: 210, label: 'BOUNCE', note: 'Polystyrène' },
+              { id: uid('li'), type: 'prop', x: 380, y: 240, rot: 0, label: 'COMPTOIR', note: '' },
+            ],
+          };
+          state.lightingPlans = [lp1];
+          if (state.shotList[0]) state.shotList[0].lightingPlanId = lp1.id;
+        }
+        if (!state.activeLightingPlanId && state.lightingPlans.length) {
+          state.activeLightingPlanId = state.lightingPlans[0].id;
+        }
+      }
+
+      function getSceneLabel(sceneId) {
+        if (!sceneId) return 'Sans scène liée';
+        const idx = state.blocks.filter(b => b.type === 'scene_heading').findIndex(b => b.id === sceneId);
+        const sc = state.blocks.find(b => b.id === sceneId);
+        if (!sc) return 'Scène supprimée';
+        return `${idx >= 0 ? 'Sc. ' + (idx + 1) + ' — ' : ''}${stripHtml(sc.text).trim()}`;
+      }
+
+      function getShotBlockLabel(shotBlockId) {
+        if (!shotBlockId) return '';
+        const sb = state.blocks.find(b => b.id === shotBlockId);
+        return sb ? stripHtml(sb.text).trim() : '';
+      }
+
+      /* ---------- DÉCOUPAGE TECHNIQUE RENDER ---------- */
+      function renderShotList() {
+        ensureProductionData();
+        const scenes = state.blocks.filter(b => b.type === 'scene_heading');
+        const filterSceneEl = document.getElementById('sl-filter-scene');
+        const prevSceneVal = filterSceneEl.value || 'all';
+        filterSceneEl.innerHTML = `<option value="all">Toutes les scènes (${scenes.length})</option>` +
+          scenes.map((sc, i) => `<option value="${sc.id}">Sc. ${i + 1} — ${escapeHtml(stripHtml(sc.text).slice(0, 32))}</option>`).join('') +
+          `<option value="none">Sans scène liée</option>`;
+        filterSceneEl.value = Array.from(filterSceneEl.options).some(o => o.value === prevSceneVal) ? prevSceneVal : 'all';
+
+        const q = (document.getElementById('sl-search').value || '').trim().toLowerCase();
+        const fScene = filterSceneEl.value;
+        const fStatus = document.getElementById('sl-filter-status').value;
+        const fSize = document.getElementById('sl-filter-size').value;
+
+        const total = state.shotList.length;
+        const done = state.shotList.filter(s => s.status === 'shot').length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('sl-prog-fill').style.width = pct + '%';
+        document.getElementById('sl-prog-text').textContent = `${done} / ${total} tourné${done > 1 ? 's' : ''}`;
+
+        const filtered = state.shotList.filter(sh => {
+          if (fScene === 'none' && sh.sceneId) return false;
+          if (fScene !== 'all' && fScene !== 'none' && sh.sceneId !== fScene) return false;
+          if (fStatus !== 'all' && sh.status !== fStatus) return false;
+          if (fSize !== 'all' && sh.size !== fSize) return false;
+          if (q && !(sh.number + ' ' + sh.desc + ' ' + sh.notes + ' ' + sh.audio + ' ' + sh.lens).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        // Group by sceneId keeping screenplay order
+        const groups = new Map();
+        scenes.forEach(sc => groups.set(sc.id, []));
+        groups.set('none', []);
+        filtered.forEach(sh => {
+          const key = (sh.sceneId && groups.has(sh.sceneId)) ? sh.sceneId : 'none';
+          groups.get(key).push(sh);
+        });
+
+        const body = document.getElementById('shotlist-body');
+        let html = '';
+        groups.forEach((shots, key) => {
+          if (!shots.length) return;
+          const label = key === 'none' ? 'Plans non liés à une scène' : getSceneLabel(key);
+          html += `<div class="shot-group">
+            <div class="shot-group-head">
+              <span>${escapeHtml(label)}</span>
+              <span style="font-family:var(--font-ui);font-size:11px;font-weight:600;color:var(--text-muted);">${shots.length} plan${shots.length > 1 ? 's' : ''}</span>
+            </div>
+            <div class="shot-table-wrap">
+              <table class="shot-table">
+                <thead>
+                  <tr>
+                    <th style="width:68px;">N°</th>
+                    <th>Description</th>
+                    <th style="width:84px;">Cadrage</th>
+                    <th style="width:124px;">Angle</th>
+                    <th style="width:116px;">Mouvement</th>
+                    <th style="width:74px;">Focale</th>
+                    <th style="width:115px;">Éclairage</th>
+                    <th style="width:94px;">Statut</th>
+                    <th style="width:92px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${shots.map(sh => {
+                    const lp = sh.lightingPlanId ? state.lightingPlans.find(x => x.id === sh.lightingPlanId) : null;
+                    const stCls = sh.status === 'shot' ? 'st-shot' : sh.status === 'ready' ? 'st-ready' : 'st-todo';
+                    return `<tr>
+                      <td><span class="shot-num-badge">${escapeHtml(sh.number || '—')}</span></td>
+                      <td>
+                        <div style="font-weight:600;">${escapeHtml(sh.desc || 'Sans description')}</div>
+                        ${(sh.audio || sh.notes) ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${sh.audio ? 'Audio : ' + escapeHtml(sh.audio) : ''}${sh.audio && sh.notes ? ' · ' : ''}${sh.notes ? escapeHtml(sh.notes) : ''}</div>` : ''}
+                      </td>
+                      <td><strong>${escapeHtml(sh.size || '—')}</strong></td>
+                      <td>${escapeHtml(sh.angle || '—')}</td>
+                      <td>${escapeHtml(sh.move || '—')}</td>
+                      <td style="font-family:var(--font-script);">${escapeHtml(sh.lens || '—')}</td>
+                      <td>${lp
+                        ? `<button class="s-mini-btn primary" data-sl-open-lp="${lp.id}" style="font-size:10px;padding:3px 7px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(lp.title)}</button>`
+                        : `<button class="s-mini-btn" data-sl-create-lp="${sh.id}" style="font-size:10px;padding:3px 7px;">+ Lumière</button>`}</td>
+                      <td><button class="shot-status-btn ${stCls}" data-sl-status="${sh.id}">${SHOT_STATUS_LABELS[sh.status] || 'À préparer'}</button></td>
+                      <td style="white-space:nowrap;">
+                        <button class="s-mini-btn" style="padding:3px 6px;" data-sl-edit="${sh.id}" title="Modifier">✎</button>
+                        <button class="s-mini-btn" style="padding:3px 5px;" data-sl-mv="${sh.id}" data-dir="-1" title="Monter">↑</button>
+                        <button class="s-mini-btn" style="padding:3px 5px;" data-sl-mv="${sh.id}" data-dir="1" title="Descendre">↓</button>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+        });
+
+        body.innerHTML = html || `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);font-size:13px;">Aucun plan dans le découpage. Touchez <strong>+ Plan</strong> ou <strong>Importer du scénario</strong>.</div>`;
+
+        body.querySelectorAll('[data-sl-status]').forEach(btn => btn.onclick = () => {
+          const sh = state.shotList.find(x => x.id === btn.dataset.slStatus);
+          if (!sh) return;
+          sh.status = SHOT_STATUS_CYCLE[(SHOT_STATUS_CYCLE.indexOf(sh.status) + 1) % SHOT_STATUS_CYCLE.length];
+          saveState(); renderShotList();
+        });
+        body.querySelectorAll('[data-sl-edit]').forEach(btn => btn.onclick = () => openShotModal(btn.dataset.slEdit));
+        body.querySelectorAll('[data-sl-mv]').forEach(btn => btn.onclick = () => {
+          const idx = state.shotList.findIndex(x => x.id === btn.dataset.slMv);
+          const next = idx + Number(btn.dataset.dir);
+          if (idx < 0 || next < 0 || next >= state.shotList.length) return;
+          const [it] = state.shotList.splice(idx, 1);
+          state.shotList.splice(next, 0, it);
+          saveState(); renderShotList();
+        });
+        body.querySelectorAll('[data-sl-open-lp]').forEach(btn => btn.onclick = () => {
+          state.activeLightingPlanId = btn.dataset.slOpenLp;
+          switchView('lighting');
+        });
+        body.querySelectorAll('[data-sl-create-lp]').forEach(btn => btn.onclick = () => {
+          const sh = state.shotList.find(x => x.id === btn.dataset.slCreateLp);
+          if (!sh) return;
+          const lp = createBlankLightingPlan(`Plan ${sh.number} — ${sh.desc.slice(0, 22)}`, sh.sceneId, null);
+          state.lightingPlans.push(lp);
+          sh.lightingPlanId = lp.id;
+          state.activeLightingPlanId = lp.id;
+          saveState();
+          switchView('lighting');
+          toast('Plan d\'éclairage créé et lié !', 'success');
+        });
+      }
+
+      function openShotModal(shotId = null) {
+        ensureProductionData();
+        const sh = shotId ? state.shotList.find(x => x.id === shotId) : null;
+        const scenes = state.blocks.filter(b => b.type === 'scene_heading');
+        const nextNum = (() => {
+          const sc = scenes[0];
+          const count = state.shotList.filter(x => x.sceneId === sc?.id).length;
+          return (scenes.length ? '1' : '0') + String.fromCharCode(65 + (count % 26));
+        })();
+        openGenericModal(sh ? 'Modifier le plan' : 'Nouveau plan (Découpage)', `
+          <form id="form-shot" style="display:flex;flex-direction:column;gap:9px;">
+            <div class="grid-2">
+              <div><span class="field-label">N° de plan</span><input id="sh-num" class="s-input" required value="${escapeHtml(sh?.number || nextNum)}" placeholder="Ex: 1A" /></div>
+              <div><span class="field-label">Focale / Objectif</span><input id="sh-lens" class="s-input" value="${escapeHtml(sh?.lens || '35mm')}" placeholder="Ex: 50mm" /></div>
+            </div>
+            <div><span class="field-label">Scène / Séquence</span><select id="sh-scene" class="s-select"><option value="">— Aucune —</option>${scenes.map((sc, i) => `<option value="${sc.id}" ${(sh?.sceneId || scenes[0]?.id) === sc.id ? 'selected' : ''}>Sc. ${i + 1} — ${escapeHtml(stripHtml(sc.text))}</option>`).join('')}</select></div>
+            <div><span class="field-label">Description du plan</span><textarea id="sh-desc" class="s-textarea" rows="2" required placeholder="Ce qu'on voit à l'image…">${escapeHtml(sh?.desc || '')}</textarea></div>
+            <div class="grid-2">
+              <div><span class="field-label">Cadrage</span><select id="sh-size" class="s-select">${SHOT_SIZES.map(v => `<option value="${v}" ${(sh?.size || 'PM') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+              <div><span class="field-label">Angle</span><select id="sh-angle" class="s-select">${SHOT_ANGLES.map(v => `<option value="${v}" ${(sh?.angle || 'Niveau yeux') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid-2">
+              <div><span class="field-label">Mouvement</span><select id="sh-move" class="s-select">${SHOT_MOVES.map(v => `<option value="${v}" ${(sh?.move || 'Fixe') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+              <div><span class="field-label">Éclairage lié</span><select id="sh-lp" class="s-select"><option value="">— Aucun —</option>${state.lightingPlans.map(lp => `<option value="${lp.id}" ${sh?.lightingPlanId === lp.id ? 'selected' : ''}>${escapeHtml(lp.title)}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid-2">
+              <div><span class="field-label">Son / Audio</span><input id="sh-audio" class="s-input" value="${escapeHtml(sh?.audio || '')}" placeholder="Perche, HF…" /></div>
+              <div><span class="field-label">Statut</span><select id="sh-status" class="s-select">${SHOT_STATUS_CYCLE.map(k => `<option value="${k}" ${(sh?.status || 'todo') === k ? 'selected' : ''}>${SHOT_STATUS_LABELS[k]}</option>`).join('')}</select></div>
+            </div>
+            <div><span class="field-label">Notes / Accessoires</span><input id="sh-notes" class="s-input" value="${escapeHtml(sh?.notes || '')}" placeholder="Matériel, raccords, effets…" /></div>
+            <div class="s-row" style="margin-top:6px;">
+              ${sh ? `<button type="button" id="btn-del-shot" class="s-mini-btn danger">Supprimer</button>` : '<span></span>'}
+              <div style="display:flex;gap:8px;"><button type="button" data-close-modal="modal-generic" class="s-mini-btn">Annuler</button><button type="submit" class="s-mini-btn primary">${sh ? 'Enregistrer' : 'Ajouter'}</button></div>
+            </div>
+          </form>
+        `);
+        if (sh) document.getElementById('btn-del-shot').onclick = () => { state.shotList = state.shotList.filter(x => x.id !== sh.id); saveState(); closeAllModals(); renderShotList(); };
+        document.getElementById('form-shot').onsubmit = e => {
+          e.preventDefault();
+          const data = {
+            number: document.getElementById('sh-num').value.trim(),
+            lens: document.getElementById('sh-lens').value.trim(),
+            sceneId: document.getElementById('sh-scene').value || null,
+            desc: document.getElementById('sh-desc').value.trim(),
+            size: document.getElementById('sh-size').value,
+            angle: document.getElementById('sh-angle').value,
+            move: document.getElementById('sh-move').value,
+            lightingPlanId: document.getElementById('sh-lp').value || null,
+            audio: document.getElementById('sh-audio').value.trim(),
+            status: document.getElementById('sh-status').value,
+            notes: document.getElementById('sh-notes').value.trim(),
+          };
+          if (sh) Object.assign(sh, data); else state.shotList.push({ id: uid('sh'), ...data });
+          saveState(); closeAllModals(); renderShotList(); toast(sh ? 'Plan mis à jour.' : 'Plan ajouté !', 'success');
+        };
+      }
+
+      function syncShotsFromScript() {
+        ensureProductionData();
+        let added = 0;
+        let currentSceneId = null;
+        let sceneIdx = 0;
+        const perSceneCount = {};
+        state.blocks.forEach(b => {
+          if (b.type === 'scene_heading') {
+            sceneIdx++;
+            currentSceneId = b.id;
+            perSceneCount[currentSceneId] = state.shotList.filter(x => x.sceneId === currentSceneId).length;
+            const exists = state.shotList.some(x => x.sceneId === currentSceneId);
+            if (!exists) {
+              perSceneCount[currentSceneId] = 1;
+              state.shotList.push({
+                id: uid('sh'), sceneId: currentSceneId, number: `${sceneIdx}A`,
+                desc: `Plan d'établissement — ${stripHtml(b.text).trim()}`,
+                size: 'PG', angle: 'Niveau yeux', move: 'Fixe', lens: '24mm', audio: '', notes: '', status: 'todo', lightingPlanId: null
+              });
+              added++;
+            }
+          } else if (b.type === 'shot') {
+            const desc = stripHtml(b.text).trim();
+            if (!state.shotList.some(x => x.desc.toLowerCase() === desc.toLowerCase())) {
+              const cnt = (perSceneCount[currentSceneId] || 0);
+              perSceneCount[currentSceneId] = cnt + 1;
+              state.shotList.push({
+                id: uid('sh'), sceneId: currentSceneId, number: `${sceneIdx || 1}${String.fromCharCode(65 + (cnt % 26))}`,
+                desc, size: /GROS PLAN/i.test(desc) ? 'GP' : 'PM', angle: 'Niveau yeux', move: 'Fixe', lens: '50mm', audio: '', notes: 'Importé du scénario', status: 'todo', lightingPlanId: null
+              });
+              added++;
+            }
+          }
+        });
+        saveState(); renderShotList();
+        toast(added ? `${added} plan(s) importé(s) du scénario !` : 'Toutes vos scènes et plans sont déjà présents.', added ? 'success' : 'info');
+      }
+
+      /* ---------- PDF & CSV EXPORT FOR DÉCOUPAGE ---------- */
+      function exportShotListCsv() {
+        ensureProductionData();
+        const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+        const rows = [['Plan', 'Scene', 'Description', 'Cadrage', 'Angle', 'Mouvement', 'Focale', 'Audio', 'Statut', 'Notes'].map(esc).join(',')];
+        state.shotList.forEach(sh => {
+          rows.push([sh.number, getSceneLabel(sh.sceneId), sh.desc, sh.size, sh.angle, sh.move, sh.lens, sh.audio, SHOT_STATUS_LABELS[sh.status] || sh.status, sh.notes].map(esc).join(','));
+        });
+        downloadFile(slugify(state.title) + '_decoupage.csv', rows.join('\n'), 'text/csv;charset=utf-8');
+        toast('Découpage CSV exporté !', 'success');
+      }
+
+      function buildShotListPdf(sc) {
+        const W = 792, H = 612; // Landscape US Letter for wide clean shot list table
+        const streams = [];
+        let cmds = [];
+        let y = H - 56;
+        let page = 1;
+        const shots = sc.shotList || [];
+
+        const drawHeader = () => {
+          cmds.push(`BT /F2 14 Tf 1 0 0 1 36 ${H - 36} Tm (${pdfEscapeStr('DECOUPAGE TECHNIQUE - ' + (sc.title || 'SCENARIO').toUpperCase())}) Tj ET`);
+          cmds.push(`BT /F1 9 Tf 1 0 0 1 710 ${H - 36} Tm (Page ${page}) Tj ET`);
+          y = H - 62;
+          cmds.push(`0.92 0.93 0.96 rg 36 ${y - 4} 720 18 re f 0 0 0 rg`);
+          const cols = [[42,'N'], [76,'DESCRIPTION'], [340,'CADR.'], [388,'ANGLE'], [476,'MOUV.'], [560,'FOC.'], [612,'AUDIO/NOTES'], [708,'STATUT']];
+          cols.forEach(([x, lbl]) => cmds.push(`BT /F2 8 Tf 1 0 0 1 ${x} ${y + 2} Tm (${lbl}) Tj ET`));
+          y -= 20;
+        };
+        const newPage = () => { streams.push(cmds.join('\n')); cmds = []; page++; drawHeader(); };
+        drawHeader();
+
+        let lastScene = '__init__';
+        shots.forEach(sh => {
+          if (y < 48) newPage();
+          if (sh.sceneId !== lastScene) {
+            lastScene = sh.sceneId;
+            cmds.push(`0.88 0.90 0.98 rg 36 ${y - 3} 720 15 re f 0.1 0.1 0.4 rg`);
+            const sLbl = getSceneLabel(sh.sceneId).slice(0, 95);
+            cmds.push(`BT /F2 9 Tf 1 0 0 1 42 ${y + 1} Tm (${pdfEscapeStr(sLbl)}) Tj ET`);
+            cmds.push('0 0 0 rg');
+            y -= 18;
+          }
+          if (y < 42) newPage();
+          cmds.push(`0.85 0.85 0.88 RG 0.5 w 36 ${y - 4} m 756 ${y - 4} l S`);
+          cmds.push(`BT /F2 8.5 Tf 1 0 0 1 42 ${y + 2} Tm (${pdfEscapeStr((sh.number||'').slice(0,6))}) Tj ET`);
+          cmds.push(`BT /F1 8.5 Tf 1 0 0 1 76 ${y + 2} Tm (${pdfEscapeStr((sh.desc||'').slice(0,48))}) Tj ET`);
+          cmds.push(`BT /F2 8 Tf 1 0 0 1 340 ${y + 2} Tm (${pdfEscapeStr((sh.size||'').slice(0,8))}) Tj ET`);
+          cmds.push(`BT /F1 8 Tf 1 0 0 1 388 ${y + 2} Tm (${pdfEscapeStr((sh.angle||'').slice(0,15))}) Tj ET`);
+          cmds.push(`BT /F1 8 Tf 1 0 0 1 476 ${y + 2} Tm (${pdfEscapeStr((sh.move||'').slice(0,14))}) Tj ET`);
+          cmds.push(`BT /F1 8 Tf 1 0 0 1 560 ${y + 2} Tm (${pdfEscapeStr((sh.lens||'').slice(0,8))}) Tj ET`);
+          cmds.push(`BT /F1 7.5 Tf 1 0 0 1 612 ${y + 2} Tm (${pdfEscapeStr((sh.audio || sh.notes || '').slice(0,18))}) Tj ET`);
+          cmds.push(`BT /F1 8 Tf 1 0 0 1 708 ${y + 2} Tm (${pdfEscapeStr((SHOT_STATUS_LABELS[sh.status]||'').slice(0,10))}) Tj ET`);
+          y -= 16;
+        });
+        streams.push(cmds.join('\n'));
+        return assembleRawPdf(streams, W, H);
+      }
+
+      /* ---------- LIGHTING PLANS STUDIO ---------- */
+      let lpTool = 'select';
+      let lpSelectedItemId = null;
+      let lpDragState = null;
+      let lpWallDraft = null;
+
+      function createBlankLightingPlan(title, sceneId = null, shotBlockId = null) {
+        return {
+          id: uid('lp'),
+          title: title || 'Nouveau plan d\'éclairage',
+          sceneId, shotBlockId,
+          meta: '', notes: '',
+          walls: [
+            { id: uid('w'), kind: 'wall', x1: 120, y1: 80, x2: 640, y2: 80 },
+            { id: uid('w'), kind: 'wall', x1: 640, y1: 80, x2: 640, y2: 400 },
+            { id: uid('w'), kind: 'wall', x1: 640, y1: 400, x2: 120, y2: 400 },
+            { id: uid('w'), kind: 'wall', x1: 120, y1: 400, x2: 120, y2: 80 },
+          ],
+          items: [
+            { id: uid('li'), type: 'camera', x: 380, y: 340, rot: 270, label: 'CAM A', note: '' },
+            { id: uid('li'), type: 'actor', x: 380, y: 200, rot: 90, label: 'SUJET', note: '' },
+          ],
+        };
+      }
+
+      function getActiveLp() {
+        ensureProductionData();
+        let lp = state.lightingPlans.find(x => x.id === state.activeLightingPlanId);
+        if (!lp && state.lightingPlans.length) { lp = state.lightingPlans[0]; state.activeLightingPlanId = lp.id; }
+        return lp || null;
+      }
+
+      function renderLightingView() {
+        ensureProductionData();
+        const scenes = state.blocks.filter(b => b.type === 'scene_heading');
+        const shots = state.blocks.filter(b => b.type === 'shot');
+        const fSeqEl = document.getElementById('lp-filter-seq');
+        const prevSeq = fSeqEl.value || 'all';
+        fSeqEl.innerHTML = `<option value="all">Toutes séquences (${state.lightingPlans.length})</option>` +
+          scenes.map((sc, i) => `<option value="${sc.id}">Sc. ${i + 1} — ${escapeHtml(stripHtml(sc.text).slice(0, 26))}</option>`).join('') +
+          `<option value="none">Sans scène liée</option>`;
+        fSeqEl.value = Array.from(fSeqEl.options).some(o => o.value === prevSeq) ? prevSeq : 'all';
+
+        const q = (document.getElementById('lp-search').value || '').trim().toLowerCase();
+        const fSeq = fSeqEl.value;
+        const listBody = document.getElementById('lp-list-body');
+        const filtered = state.lightingPlans.filter(lp => {
+          if (fSeq === 'none' && lp.sceneId) return false;
+          if (fSeq !== 'all' && fSeq !== 'none' && lp.sceneId !== fSeq) return false;
+          if (q && !(lp.title + ' ' + lp.meta + ' ' + lp.notes + ' ' + getSceneLabel(lp.sceneId) + ' ' + getShotBlockLabel(lp.shotBlockId)).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const grouped = new Map();
+        scenes.forEach(sc => grouped.set(sc.id, []));
+        grouped.set('none', []);
+        filtered.forEach(lp => {
+          const k = (lp.sceneId && grouped.has(lp.sceneId)) ? lp.sceneId : 'none';
+          grouped.get(k).push(lp);
+        });
+
+        let listHtml = '';
+        grouped.forEach((arr, key) => {
+          if (!arr.length) return;
+          listHtml += `<div class="light-seq-lbl">${escapeHtml(key === 'none' ? 'Sans séquence liée' : getSceneLabel(key))}</div>`;
+          listHtml += arr.map(lp => {
+            const shotLbl = getShotBlockLabel(lp.shotBlockId);
+            return `<button class="light-plan-item ${lp.id === state.activeLightingPlanId ? 'active' : ''}" data-lp-sel="${lp.id}">
+              <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(lp.title)}</div>
+              ${shotLbl ? `<div style="font-size:9.5px;font-family:var(--font-script);color:var(--accent);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">PLAN : ${escapeHtml(shotLbl)}</div>` : ''}
+              <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${lp.items.length} éléments · ${lp.walls.length} murs</div>
+            </button>`;
+          }).join('');
+        });
+        listBody.innerHTML = listHtml || '<p style="font-size:11px;color:var(--text-muted);padding:8px;">Aucun plan trouvé.</p>';
+        listBody.querySelectorAll('[data-lp-sel]').forEach(btn => btn.onclick = () => {
+          state.activeLightingPlanId = btn.dataset.lpSel;
+          lpSelectedItemId = null;
+          renderLightingView();
+        });
+
+        const lp = getActiveLp();
+        if (!lp) return;
+
+        // Populate metadata panel
+        document.getElementById('lp-title').value = lp.title || '';
+        document.getElementById('lp-meta').value = lp.meta || '';
+        document.getElementById('lp-notes').value = lp.notes || '';
+        const topJumpBtn = document.getElementById('btn-lp-jump-top');
+        if (topJumpBtn) {
+          const hasShot = !!(lp.shotBlockId && state.blocks.some(b => b.id === lp.shotBlockId));
+          const hasScene = !!(lp.sceneId && state.blocks.some(b => b.id === lp.sceneId));
+          topJumpBtn.textContent = hasShot ? '← Voir le PLAN' : (hasScene ? '← Voir la scène' : '← Scénario');
+          topJumpBtn.style.borderColor = hasShot ? 'var(--amber)' : 'var(--border)';
+          topJumpBtn.style.color = hasShot ? 'var(--amber)' : 'var(--text)';
+        }
+        const scSel = document.getElementById('lp-scene-link');
+        scSel.innerHTML = `<option value="">— Scène liée (aucune) —</option>` +
+          scenes.map((sc, i) => `<option value="${sc.id}" ${lp.sceneId === sc.id ? 'selected' : ''}>Sc. ${i + 1} — ${escapeHtml(stripHtml(sc.text).slice(0, 32))}</option>`).join('');
+        const shSel = document.getElementById('lp-shot-link');
+        // Identify which scene each shot belongs to
+        const shotSceneMap = new Map();
+        let curSc = null;
+        state.blocks.forEach(b => {
+          if (b.type === 'scene_heading') curSc = b.id;
+          else if (b.type === 'shot') shotSceneMap.set(b.id, curSc);
+        });
+        const sameSceneShots = lp.sceneId ? shots.filter(sb => shotSceneMap.get(sb.id) === lp.sceneId) : [];
+        const otherShots = lp.sceneId ? shots.filter(sb => shotSceneMap.get(sb.id) !== lp.sceneId) : shots;
+        let opts = `<option value="">— PLAN du scénario lié (aucun) —</option>`;
+        if (sameSceneShots.length) {
+          opts += `<optgroup label="Dans cette scène">` + sameSceneShots.map(sb => `<option value="${sb.id}" ${lp.shotBlockId === sb.id ? 'selected' : ''}>${escapeHtml(stripHtml(sb.text).slice(0, 36))}</option>`).join('') + `</optgroup>`;
+        }
+        if (otherShots.length) {
+          opts += `<optgroup label="${sameSceneShots.length ? 'Autres scènes' : 'Tous les PLANS'}">` + otherShots.map(sb => `<option value="${sb.id}" ${lp.shotBlockId === sb.id ? 'selected' : ''}>${escapeHtml(stripHtml(sb.text).slice(0, 36))}</option>`).join('') + `</optgroup>`;
+        }
+        shSel.innerHTML = opts;
+
+        // Selected item panel
+        const selPanel = document.getElementById('lp-selected-panel');
+        const selItem = lpSelectedItemId ? lp.items.find(it => it.id === lpSelectedItemId) : null;
+        if (selItem) {
+          selPanel.style.display = 'block';
+          document.getElementById('lpi-label').value = selItem.label || '';
+          document.getElementById('lpi-note').value = selItem.note || '';
+          document.getElementById('lpi-rot').value = selItem.rot || 0;
+          document.getElementById('lpi-rot-val').textContent = (selItem.rot || 0) + '°';
+        } else {
+          selPanel.style.display = 'none';
+        }
+
+        renderLightingSvg();
+      }
+
+      function renderLightingSvg() {
+        const svg = document.getElementById('lighting-svg');
+        const lp = getActiveLp();
+        if (!lp || !svg) return;
+        const dark = !!state.dark;
+        const gridColor = dark ? '#242938' : '#e5e7eb';
+        const wallColor = dark ? '#e4e4e7' : '#18181b';
+        const textColor = dark ? '#f4f4f5' : '#18181b';
+        const mutedColor = dark ? '#9ca3af' : '#64748b';
+
+        let g = `<defs>
+          <pattern id="lpGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="${gridColor}" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect width="760" height="480" fill="url(#lpGrid)" />`;
+
+        // Title stamp in corner
+        g += `<text x="16" y="24" font-family="-apple-system,sans-serif" font-size="12" font-weight="700" fill="${textColor}">${escapeHtml(lp.title)}</text>`;
+        if (lp.meta) g += `<text x="16" y="39" font-family="-apple-system,sans-serif" font-size="10" fill="${mutedColor}">${escapeHtml(lp.meta)}</text>`;
+
+        // Draw walls / doors / windows
+        lp.walls.forEach(w => {
+          if (w.kind === 'window') {
+            g += `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="#0ea5e9" stroke-width="7" stroke-linecap="round" opacity="0.5"/>`;
+            g += `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4"/>`;
+          } else if (w.kind === 'door') {
+            g += `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="#f59e0b" stroke-width="5" stroke-dasharray="4 4"/>`;
+          } else {
+            g += `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="${wallColor}" stroke-width="4" stroke-linecap="round"/>`;
+          }
+        });
+
+        // Draft wall preview while drawing
+        if (lpWallDraft) {
+          const col = lpWallDraft.kind === 'window' ? '#0ea5e9' : lpWallDraft.kind === 'door' ? '#f59e0b' : '#4f46e5';
+          g += `<line x1="${lpWallDraft.x1}" y1="${lpWallDraft.y1}" x2="${lpWallDraft.x2}" y2="${lpWallDraft.y2}" stroke="${col}" stroke-width="3" stroke-dasharray="6 4"/>`;
+        }
+
+        // Draw elements (with beams/FOV cones underneath symbols)
+        lp.items.forEach(it => {
+          const def = LIGHT_ITEM_DEFS[it.type] || LIGHT_ITEM_DEFS.prop;
+          const isSel = it.id === lpSelectedItemId;
+          const rot = it.rot || 0;
+          g += `<g data-lp-item="${it.id}" transform="translate(${it.x},${it.y})" style="cursor:grab;">`;
+          if (def.kind === 'light') {
+            g += `<g transform="rotate(${rot})"><polygon points="0,0 78,-34 78,34" fill="${def.color}" opacity="0.17" stroke="${def.color}" stroke-width="1" stroke-dasharray="3 3"/></g>`;
+          } else if (def.kind === 'cam') {
+            g += `<g transform="rotate(${rot})"><polygon points="0,0 92,-40 92,40" fill="#4f46e5" opacity="0.10" stroke="#4f46e5" stroke-width="1" stroke-dasharray="4 3"/></g>`;
+          }
+
+          if (isSel) {
+            g += `<circle r="24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 3"/>`;
+          }
+
+          // Shape per type
+          if (def.kind === 'cam') {
+            g += `<g transform="rotate(${rot})"><rect x="-12" y="-9" width="20" height="18" rx="3" fill="${def.color}"/><polygon points="8,-6 16,-10 16,10 8,6" fill="${def.color}"/></g>`;
+          } else if (def.kind === 'light') {
+            g += `<g transform="rotate(${rot})"><circle r="13" fill="${def.color}" stroke="#ffffff" stroke-width="2"/><polygon points="11,-8 18,-12 18,12 11,8" fill="${def.color}"/></g>`;
+          } else if (def.kind === 'grip') {
+            g += `<g transform="rotate(${rot})"><rect x="-4" y="-22" width="8" height="44" rx="3" fill="${def.color}" stroke="#18181b" stroke-width="1.2"/></g>`;
+          } else if (def.kind === 'actor') {
+            g += `<g transform="rotate(${rot})"><ellipse cx="0" cy="0" rx="11" ry="16" fill="${def.color}" stroke="#fff" stroke-width="2"/><circle cx="7" cy="0" r="4" fill="#fff"/></g>`;
+          } else if (def.kind === 'prop') {
+            g += `<g transform="rotate(${rot})"><rect x="-26" y="-12" width="52" height="24" rx="4" fill="${def.color}" opacity="0.3" stroke="${def.color}" stroke-width="2"/></g>`;
+          } else {
+            g += `<rect x="-24" y="-11" width="48" height="22" rx="5" fill="${dark?'#1f2937':'#f1f5f9'}" stroke="${def.color}" stroke-width="1.5"/>`;
+          }
+
+          g += `<text y="28" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10" font-weight="700" fill="${textColor}">${escapeHtml(it.label || def.label)}</text>`;
+          if (it.note) {
+            g += `<text y="39" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="8.5" fill="${mutedColor}">${escapeHtml(it.note)}</text>`;
+          }
+          g += `</g>`;
+        });
+
+        svg.innerHTML = g;
+      }
+
+      function svgPoint(evt) {
+        const svg = document.getElementById('lighting-svg');
+        const rect = svg.getBoundingClientRect();
+        const x = ((evt.clientX - rect.left) / rect.width) * 760;
+        const y = ((evt.clientY - rect.top) / rect.height) * 480;
+        return { x: Math.round(Math.max(10, Math.min(750, x)) / 5) * 5, y: Math.round(Math.max(10, Math.min(470, y)) / 5) * 5 };
+      }
+
+      function assembleRawPdf(pageStreams, W, H) {
+        const objects = [];
+        const addObj = body => { objects.push(body); return objects.length; };
+        const catalogId = addObj('');
+        const pagesId = addObj('');
+        const f1Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
+        const f2Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
+        const f3Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Oblique /Encoding /WinAnsiEncoding >>');
+        const pageIds = [];
+        pageStreams.forEach(st => {
+          const cid = addObj(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+          const pid = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R /F3 ${f3Id} 0 R >> >> /Contents ${cid} 0 R >>`);
+          pageIds.push(`${pid} 0 R`);
+        });
+        objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+        objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.join(' ')}] /Count ${pageIds.length} >>`;
+        let pdf = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+        const offsets = [0];
+        objects.forEach((body, idx) => { offsets.push(pdf.length); pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`; });
+        const xref = pdf.length;
+        pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+        const bytes = new Uint8Array(pdf.length);
+        for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+        return bytes;
+      }
+
+      function hexToRgbNorm(hex) {
+        const h = (hex || '#4f46e5').replace('#', '');
+        const r = parseInt(h.slice(0,2), 16) / 255;
+        const g = parseInt(h.slice(2,4), 16) / 255;
+        const b = parseInt(h.slice(4,6), 16) / 255;
+        return `${r.toFixed(2)} ${g.toFixed(2)} ${b.toFixed(2)}`;
+      }
+
+      function buildLightingPdf(plans) {
+        const W = 792, H = 612; // Landscape US Letter
+        const streams = plans.map(lp => {
+          const cmds = [];
+          cmds.push(`BT /F2 14 Tf 1 0 0 1 36 ${H - 36} Tm (${pdfEscapeStr('PLAN D\'ECLAIRAGE : ' + (lp.title || 'SANS TITRE'))}) Tj ET`);
+          const sub = [getSceneLabel(lp.sceneId), getShotBlockLabel(lp.shotBlockId), lp.meta].filter(Boolean).join('  |  ');
+          cmds.push(`BT /F1 9 Tf 1 0 0 1 36 ${H - 52} Tm (${pdfEscapeStr(sub.slice(0, 110))}) Tj ET`);
+
+          // Diagram box (760x480 scaled to 720x454)
+          const ox = 36, oy = 96, sx = 720 / 760, sy = 454 / 480;
+          const mapX = x => (ox + x * sx).toFixed(1);
+          const mapY = y => (oy + (480 - y) * sy).toFixed(1);
+
+          cmds.push(`0.88 0.89 0.92 RG 0.8 w ${ox} ${oy} 720 454 re S`);
+
+          // Subtle grid
+          cmds.push('0.94 0.94 0.96 RG 0.4 w');
+          for (let gx = 40; gx < 760; gx += 40) cmds.push(`${mapX(gx)} ${oy} m ${mapX(gx)} ${oy + 454} l S`);
+          for (let gy = 40; gy < 480; gy += 40) cmds.push(`${ox} ${mapY(gy)} m ${ox + 720} ${mapY(gy)} l S`);
+
+          // Walls
+          (lp.walls || []).forEach(w => {
+            if (w.kind === 'window') cmds.push('0.05 0.65 0.91 RG 3 w [4 2] 0 d');
+            else if (w.kind === 'door') cmds.push('0.96 0.62 0.04 RG 2.5 w [3 3] 0 d');
+            else cmds.push('0.10 0.10 0.12 RG 2.5 w [] 0 d');
+            cmds.push(`${mapX(w.x1)} ${mapY(w.y1)} m ${mapX(w.x2)} ${mapY(w.y2)} l S`);
+          });
+          cmds.push('[] 0 d');
+
+          // Elements
+          (lp.items || []).forEach(it => {
+            const def = LIGHT_ITEM_DEFS[it.type] || LIGHT_ITEM_DEFS.prop;
+            const rgb = hexToRgbNorm(def.color);
+            const cx = ox + it.x * sx;
+            const cy = oy + (480 - it.y) * sy;
+            const rad = -((it.rot || 0) * Math.PI) / 180;
+
+            if (def.kind === 'light' || def.kind === 'cam') {
+              const len = def.kind === 'cam' ? 76 : 62;
+              const spread = 0.42;
+              const x1 = cx + Math.cos(rad - spread) * len;
+              const y1 = cy + Math.sin(rad - spread) * len;
+              const x2 = cx + Math.cos(rad + spread) * len;
+              const y2 = cy + Math.sin(rad + spread) * len;
+              cmds.push(`${def.kind === 'cam' ? '0.31 0.27 0.90' : rgb} RG 0.8 w [3 2] 0 d ${cx.toFixed(1)} ${cy.toFixed(1)} m ${x1.toFixed(1)} ${y1.toFixed(1)} l ${x2.toFixed(1)} ${y2.toFixed(1)} l h S [] 0 d`);
+            }
+
+            cmds.push(`${rgb} rg ${cx - 8} ${cy - 8} 16 16 re f 0 0 0 rg`);
+            const lbl = (it.label || def.label).slice(0, 18);
+            cmds.push(`BT /F2 7.5 Tf 1 0 0 1 ${(cx - lbl.length * 2.2).toFixed(1)} ${(cy - 18).toFixed(1)} Tm (${pdfEscapeStr(lbl)}) Tj ET`);
+            if (it.note) {
+              const nt = it.note.slice(0, 20);
+              cmds.push(`BT /F1 6.5 Tf 1 0 0 1 ${(cx - nt.length * 1.9).toFixed(1)} ${(cy - 26).toFixed(1)} Tm (${pdfEscapeStr(nt)}) Tj ET`);
+            }
+          });
+
+          // Notes footer
+          cmds.push(`BT /F2 9 Tf 1 0 0 1 36 74 Tm (${pdfEscapeStr('NOTES TECHNIQUES :')}) Tj ET`);
+          wrapLines(lp.notes || 'Aucune note.', 115).slice(0, 3).forEach((ln, idx) => {
+            cmds.push(`BT /F1 8.5 Tf 1 0 0 1 36 ${58 - idx * 12} Tm (${pdfEscapeStr(ln)}) Tj ET`);
+          });
+          cmds.push(`BT /F1 7.5 Tf 1 0 0 1 36 22 Tm (${pdfEscapeStr('Legende : Noir = Murs | Bleu pointille = Fenetre | Orange pointille = Porte | Cones = Direction lumiere / camera')}) Tj ET`);
+          return cmds.join('\n');
+        });
+        return assembleRawPdf(streams, W, H);
+      }
+
+      /* ---------- WIRE DÉCOUPAGE & ÉCLAIRAGE CONTROLS ---------- */
+      document.getElementById('btn-sl-add').onclick = () => openShotModal();
+      document.getElementById('btn-sl-sync').onclick = syncShotsFromScript;
+      document.getElementById('btn-sl-csv').onclick = exportShotListCsv;
+      document.getElementById('btn-sl-pdf').onclick = () => {
+        ensureProductionData();
+        downloadBinary(slugify(state.title) + '_decoupage.pdf', buildShotListPdf(state), 'application/pdf');
+        toast('Découpage PDF téléchargé !', 'success');
+      };
+      document.getElementById('sl-search').oninput = renderShotList;
+      document.getElementById('sl-filter-scene').onchange = renderShotList;
+      document.getElementById('sl-filter-status').onchange = renderShotList;
+      document.getElementById('sl-filter-size').onchange = renderShotList;
+
+      document.getElementById('btn-lp-new').onclick = () => {
+        ensureProductionData();
+        const sc = state.blocks.find(b => b.type === 'scene_heading');
+        const lp = createBlankLightingPlan(`Plan ${state.lightingPlans.length + 1}`, sc?.id || null, null);
+        state.lightingPlans.push(lp);
+        state.activeLightingPlanId = lp.id;
+        lpSelectedItemId = null;
+        saveState(); renderLightingView();
+        toast('Nouveau plan d\'éclairage créé !', 'success');
+      };
+      document.getElementById('btn-lp-dup').onclick = () => {
+        const cur = getActiveLp(); if (!cur) return;
+        const copy = JSON.parse(JSON.stringify(cur));
+        copy.id = uid('lp'); copy.title = cur.title + ' (copie)';
+        state.lightingPlans.push(copy); state.activeLightingPlanId = copy.id;
+        saveState(); renderLightingView(); toast('Plan dupliqué !', 'success');
+      };
+      document.getElementById('btn-lp-del').onclick = () => {
+        const cur = getActiveLp(); if (!cur) return;
+        if (state.lightingPlans.length <= 1) return toast('Gardez au moins un plan.', 'error');
+        state.lightingPlans = state.lightingPlans.filter(x => x.id !== cur.id);
+        state.activeLightingPlanId = state.lightingPlans[0].id;
+        lpSelectedItemId = null; saveState(); renderLightingView(); toast('Plan supprimé.');
+      };
+      document.getElementById('btn-lp-pdf-one').onclick = () => {
+        const cur = getActiveLp(); if (!cur) return;
+        downloadBinary(slugify(cur.title) + '_eclairage.pdf', buildLightingPdf([cur]), 'application/pdf');
+        toast('Plan d\'éclairage PDF téléchargé !', 'success');
+      };
+      document.getElementById('btn-lp-pdf-all').onclick = () => {
+        ensureProductionData();
+        downloadBinary(slugify(state.title) + '_plans_eclairage.pdf', buildLightingPdf(state.lightingPlans), 'application/pdf');
+        toast(`${state.lightingPlans.length} plan(s) exporté(s) en PDF !`, 'success');
+      };
+      document.getElementById('btn-lp-push-shot').onclick = () => {
+        const lp = getActiveLp(); if (!lp) return;
+        if (lp.shotBlockId && state.blocks.some(b => b.id === lp.shotBlockId)) {
+          jumpToBlock(lp.shotBlockId);
+          toast('Ce plan est déjà relié à un PLAN du scénario.');
+          return;
+        }
+        const newShot = { id: uid('el'), type: 'shot', text: (lp.title || 'NOUVEAU PLAN').toUpperCase(), alternates: [] };
+        if (lp.sceneId) {
+          const sIdx = state.blocks.findIndex(b => b.id === lp.sceneId);
+          if (sIdx >= 0) state.blocks.splice(sIdx + 1, 0, newShot);
+          else state.blocks.push(newShot);
+        } else {
+          state.blocks.push(newShot);
+        }
+        lp.shotBlockId = newShot.id;
+        saveState();
+        jumpToBlock(newShot.id);
+        toast('PLAN inséré dans le scénario et relié !', 'success');
+      };
+      const jumpFromActiveLp = () => {
+        const lp = getActiveLp(); if (!lp) return;
+        if (lp.shotBlockId && state.blocks.some(b => b.id === lp.shotBlockId)) jumpToBlock(lp.shotBlockId);
+        else if (lp.sceneId && state.blocks.some(b => b.id === lp.sceneId)) jumpToBlock(lp.sceneId);
+        else { switchView('script'); toast('Aucun PLAN relié à ce schéma — retour au scénario.'); }
+      };
+      document.getElementById('btn-lp-jump-script').onclick = jumpFromActiveLp;
+      document.getElementById('btn-lp-jump-top').onclick = jumpFromActiveLp;
+
+      document.getElementById('lp-search').oninput = renderLightingView;
+      document.getElementById('lp-filter-seq').onchange = renderLightingView;
+      document.getElementById('lp-title').oninput = e => { const lp = getActiveLp(); if (lp) { lp.title = e.target.value; saveState(); renderLightingSvg(); } };
+      document.getElementById('lp-meta').oninput = e => { const lp = getActiveLp(); if (lp) { lp.meta = e.target.value; saveState(); renderLightingSvg(); } };
+      document.getElementById('lp-notes').oninput = e => { const lp = getActiveLp(); if (lp) { lp.notes = e.target.value; saveState(); } };
+      document.getElementById('lp-scene-link').onchange = e => { const lp = getActiveLp(); if (lp) { lp.sceneId = e.target.value || null; saveState(); renderLightingView(); } };
+      document.getElementById('lp-shot-link').onchange = e => {
+        const lp = getActiveLp(); if (!lp) return;
+        const shotId = e.target.value || null;
+        lp.shotBlockId = shotId;
+        if (shotId) {
+          const bIdx = state.blocks.findIndex(b => b.id === shotId);
+          for (let k = bIdx - 1; k >= 0; k--) {
+            if (state.blocks[k].type === 'scene_heading') { lp.sceneId = state.blocks[k].id; break; }
+          }
+          toast('Relié au PLAN du scénario !', 'success');
+        }
+        saveState(); renderLightingView();
+      };
+
+      document.querySelectorAll('[data-ltool]').forEach(btn => btn.onclick = () => {
+        lpTool = btn.dataset.ltool;
+        document.querySelectorAll('[data-ltool]').forEach(b => b.classList.toggle('active', b === btn));
+        const hints = {
+          select: 'Touchez un objet pour le déplacer / régler',
+          wall: 'Glissez sur le plan pour tracer un mur',
+          door: 'Glissez pour placer une porte',
+          window: 'Glissez pour placer une fenêtre',
+        };
+        document.getElementById('lp-mode-hint').textContent = hints[lpTool] || '';
+      });
+      document.getElementById('btn-lp-undo').onclick = () => {
+        const lp = getActiveLp(); if (!lp || !lp.walls.length) return;
+        lp.walls.pop(); saveState(); renderLightingSvg();
+      };
+      document.getElementById('btn-lp-clear-walls').onclick = () => {
+        const lp = getActiveLp(); if (!lp) return;
+        lp.walls = []; saveState(); renderLightingSvg(); toast('Murs effacés.');
+      };
+
+      document.getElementById('lp-palette').addEventListener('click', e => {
+        const btn = e.target.closest('[data-add-item]'); if (!btn) return;
+        const lp = getActiveLp(); if (!lp) return;
+        const t = btn.dataset.addItem;
+        const def = LIGHT_ITEM_DEFS[t] || LIGHT_ITEM_DEFS.prop;
+        const item = { id: uid('li'), type: t, x: 380 + Math.round((Math.random() - 0.5) * 80), y: 240 + Math.round((Math.random() - 0.5) * 60), rot: t === 'camera' ? 270 : 0, label: def.label, note: '' };
+        lp.items.push(item);
+        lpSelectedItemId = item.id;
+        lpTool = 'select';
+        document.querySelectorAll('[data-ltool]').forEach(b => b.classList.toggle('active', b.dataset.ltool === 'select'));
+        saveState(); renderLightingView();
+      });
+
+      document.getElementById('lpi-label').oninput = e => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (it) { it.label = e.target.value; saveState(); renderLightingSvg(); }
+      };
+      document.getElementById('lpi-note').oninput = e => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (it) { it.note = e.target.value; saveState(); renderLightingSvg(); }
+      };
+      document.getElementById('lpi-rot').oninput = e => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (it) { it.rot = Number(e.target.value); document.getElementById('lpi-rot-val').textContent = it.rot + '°'; saveState(); renderLightingSvg(); }
+      };
+      document.getElementById('btn-lpi-dup').onclick = () => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (!it) return;
+        const copy = { ...it, id: uid('li'), x: Math.min(720, it.x + 28), y: Math.min(440, it.y + 20) };
+        lp.items.push(copy); lpSelectedItemId = copy.id; saveState(); renderLightingView();
+      };
+      document.getElementById('btn-lpi-del').onclick = () => {
+        const lp = getActiveLp(); if (!lp || !lpSelectedItemId) return;
+        lp.items = lp.items.filter(x => x.id !== lpSelectedItemId);
+        lpSelectedItemId = null; saveState(); renderLightingView();
+      };
+
+      // Pointer Events for smooth iPad touch, Apple Pencil & mouse dragging/drawing
+      const lpSvg = document.getElementById('lighting-svg');
+      lpSvg.addEventListener('pointerdown', e => {
+        const lp = getActiveLp(); if (!lp) return;
+        const pt = svgPoint(e);
+        if (lpTool === 'wall' || lpTool === 'door' || lpTool === 'window') {
+          lpWallDraft = { kind: lpTool, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
+          try { lpSvg.setPointerCapture(e.pointerId); } catch (err) {}
+          renderLightingSvg();
+          return;
+        }
+        const g = e.target.closest('[data-lp-item]');
+        if (g) {
+          const item = lp.items.find(x => x.id === g.dataset.lpItem);
+          if (item) {
+            lpSelectedItemId = item.id;
+            lpDragState = { item, ox: pt.x - item.x, oy: pt.y - item.y };
+            try { lpSvg.setPointerCapture(e.pointerId); } catch (err) {}
+            renderLightingView();
+            return;
+          }
+        }
+        lpSelectedItemId = null;
+        renderLightingView();
+      });
+
+      lpSvg.addEventListener('pointermove', e => {
+        if (lpWallDraft) {
+          const pt = svgPoint(e);
+          // Gentle horizontal/vertical snap when close
+          if (Math.abs(pt.x - lpWallDraft.x1) < 12) pt.x = lpWallDraft.x1;
+          if (Math.abs(pt.y - lpWallDraft.y1) < 12) pt.y = lpWallDraft.y1;
+          lpWallDraft.x2 = pt.x; lpWallDraft.y2 = pt.y;
+          renderLightingSvg();
+        } else if (lpDragState) {
+          const pt = svgPoint(e);
+          lpDragState.item.x = Math.max(15, Math.min(745, pt.x - lpDragState.ox));
+          lpDragState.item.y = Math.max(15, Math.min(465, pt.y - lpDragState.oy));
+          renderLightingSvg();
+        }
+      });
+
+      lpSvg.addEventListener('pointerup', () => {
+        const lp = getActiveLp();
+        if (lpWallDraft && lp) {
+          const dist = Math.hypot(lpWallDraft.x2 - lpWallDraft.x1, lpWallDraft.y2 - lpWallDraft.y1);
+          if (dist >= 15) { lp.walls.push({ id: uid('w'), ...lpWallDraft }); saveState(); }
+          lpWallDraft = null;
+          renderLightingView();
+        } else if (lpDragState) {
+          lpDragState = null;
+          saveState();
+        }
+      });
 
       /* ---------- INIT ---------- */
       hydrateIcons();

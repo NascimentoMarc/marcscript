@@ -1,8 +1,10 @@
-const CACHE_NAME = 'marcscript-offline-v2';
+const CACHE_NAME = 'marcscript-offline-v6';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './apple-touch-icon.png',
+  './icon-512.png',
   './icon.svg'
 ];
 
