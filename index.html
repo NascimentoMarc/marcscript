@@ -842,6 +842,7 @@
       <div class="modal-head">
         <div class="stab-row">
           <button data-stab="general" class="stab-btn active">Paramètres</button>
+          <button data-stab="titlepage" class="stab-btn">Page de garde</button>
           <button data-stab="shortcuts" class="stab-btn">Raccourcis clavier</button>
           <button data-stab="ipad" class="stab-btn">Astuce iPad</button>
         </div>
@@ -889,6 +890,22 @@
           <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:12px;color:var(--text-muted);">Restaurer le scénario de démonstration</span>
             <button id="btn-reset-demo" class="s-mini-btn danger">Réinitialiser</button>
+          </div>
+        </div>
+        <div id="stab-titlepage" class="hidden">
+          <p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;">Personnalisez la première page de votre export PDF (aucune mention « MarcScript » ajoutée).</p>
+          <label class="toggle-row" style="margin-bottom:10px;">
+            <div><div style="font-weight:600;font-size:13px;">Inclure la page de garde dans le PDF</div></div>
+            <input id="tp-enabled" type="checkbox" checked />
+          </label>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div><span class="field-label">Titre (modifie aussi en haut)</span><input id="tp-title" class="s-input" placeholder="MON SCÉNARIO" /></div>
+            <div class="grid-2">
+              <div><span class="field-label">Mention (ex. Écrit par)</span><input id="tp-bylabel" class="s-input" placeholder="Écrit par" /></div>
+              <div><span class="field-label">Auteur</span><input id="tp-author" class="s-input" placeholder="Votre nom" /></div>
+            </div>
+            <div><span class="field-label">Sous-titre / Version (optionnel)</span><textarea id="tp-extra" class="s-textarea" rows="2" placeholder="Ex: Premier jet · 2026"></textarea></div>
+            <div><span class="field-label">Contact en bas à gauche (optionnel)</span><textarea id="tp-contact" class="s-textarea" rows="2" placeholder="Ex: nom@email.com"></textarea></div>
           </div>
         </div>
         <div id="stab-shortcuts" class="hidden">
@@ -2032,7 +2049,14 @@
         document.getElementById('set-auto-contd').checked = !!state.settings.autoContd;
         document.getElementById('set-sprint-mins').value = state.settings.sprintMinutes || 25;
         document.querySelectorAll('.stab-btn').forEach(b => b.classList.toggle('active', b.dataset.stab === tab));
-        ['general','shortcuts','ipad'].forEach(t => document.getElementById('stab-' + t).classList.toggle('hidden', t !== tab));
+        ['general','titlepage','shortcuts','ipad'].forEach(t => document.getElementById('stab-' + t).classList.toggle('hidden', t !== tab));
+        if (!state.titlePage) state.titlePage = { enabled: true, byLabel: 'Écrit par', author: '', extra: '', contact: '' };
+        document.getElementById('tp-enabled').checked = state.titlePage.enabled !== false;
+        document.getElementById('tp-title').value = state.title || '';
+        document.getElementById('tp-bylabel').value = state.titlePage.byLabel ?? 'Écrit par';
+        document.getElementById('tp-author').value = state.titlePage.author || '';
+        document.getElementById('tp-extra').value = state.titlePage.extra || '';
+        document.getElementById('tp-contact').value = state.titlePage.contact || '';
         if (tab === 'shortcuts') {
           document.getElementById('shortcuts-table-container').innerHTML = COMMANDS.filter(c => c.shortcut).map(c =>
             `<div class="shortcut-row"><span>${c.label}</span><kbd class="kbd">${c.shortcut}</kbd></div>`
@@ -2097,18 +2121,44 @@
         const pageStreams = [];
 
         scriptsArray.forEach(sc => {
-          // Title page
-          const tLines = [];
-          const titleText = (sc.title || 'SANS TITRE').toUpperCase();
-          tLines.push('BT');
-          tLines.push('/F2 16 Tf');
-          const tx = Math.max(72, Math.round((PAGE_W - titleText.length * 9.6) / 2));
-          tLines.push(`1 0 0 1 ${tx} 480 Tm (${pdfEscapeStr(titleText)}) Tj`);
-          tLines.push('/F1 10 Tf');
-          const sub = 'Cree avec MarcScript';
-          tLines.push(`1 0 0 1 ${Math.round((PAGE_W - sub.length * 6) / 2)} 440 Tm (${pdfEscapeStr(sub)}) Tj`);
-          tLines.push('ET');
-          pageStreams.push(tLines.join('\n'));
+          // Customizable Title page (no watermark!)
+          const tp = sc.titlePage || {};
+          if (tp.enabled !== false) {
+            const tLines = [];
+            const titleText = (sc.title || 'SANS TITRE').toUpperCase();
+            tLines.push('BT');
+            tLines.push('/F2 16 Tf');
+            const tx = Math.max(72, Math.round((PAGE_W - titleText.length * 9.6) / 2));
+            tLines.push(`1 0 0 1 ${tx} 480 Tm (${pdfEscapeStr(titleText)}) Tj`);
+            const author = (tp.author || '').trim();
+            if (author) {
+              tLines.push('/F1 12 Tf');
+              const byLbl = (tp.byLabel || 'Écrit par').trim();
+              if (byLbl) tLines.push(`1 0 0 1 ${Math.max(72, Math.round((PAGE_W - byLbl.length * 7.2) / 2))} 438 Tm (${pdfEscapeStr(byLbl)}) Tj`);
+              tLines.push(`1 0 0 1 ${Math.max(72, Math.round((PAGE_W - author.length * 7.2) / 2))} 416 Tm (${pdfEscapeStr(author)}) Tj`);
+            }
+            const extra = (tp.extra || '').trim();
+            if (extra) {
+              tLines.push('/F1 11 Tf');
+              extra.split(/\r?\n/).forEach((ln, idx) => {
+                const l = ln.trim();
+                if (!l) return;
+                tLines.push(`1 0 0 1 ${Math.max(72, Math.round((PAGE_W - l.length * 6.6) / 2))} ${360 - idx * 15} Tm (${pdfEscapeStr(l)}) Tj`);
+              });
+            }
+            const contact = (tp.contact || '').trim();
+            if (contact) {
+              tLines.push('/F1 10 Tf');
+              const cLines = contact.split(/\r?\n/);
+              cLines.forEach((ln, idx) => {
+                const l = ln.trim();
+                if (!l) return;
+                tLines.push(`1 0 0 1 72 ${110 - idx * 14} Tm (${pdfEscapeStr(l)}) Tj`);
+              });
+            }
+            tLines.push('ET');
+            pageStreams.push(tLines.join('\n'));
+          }
 
           let cmds = [];
           let y = TOP_Y;
@@ -2737,6 +2787,13 @@
       document.getElementById('set-scene-numbers').onchange = e => { state.settings.sceneNumbers = e.target.checked; saveState(); renderScript(); };
       document.getElementById('set-auto-contd').onchange = e => { state.settings.autoContd = e.target.checked; saveState(); renderScript(); };
       document.getElementById('set-sprint-mins').onchange = e => { state.settings.sprintMinutes = Math.max(5, Math.min(90, Number(e.target.value)||25)); saveState(); };
+      const ensureTp = () => { if (!state.titlePage) state.titlePage = { enabled: true, byLabel: 'Écrit par', author: '', extra: '', contact: '' }; return state.titlePage; };
+      document.getElementById('tp-enabled').onchange = e => { ensureTp().enabled = e.target.checked; saveState(); };
+      document.getElementById('tp-title').oninput = e => { state.title = e.target.value; document.getElementById('script-title-input').value = state.title; saveState(); };
+      document.getElementById('tp-bylabel').oninput = e => { ensureTp().byLabel = e.target.value; saveState(); };
+      document.getElementById('tp-author').oninput = e => { ensureTp().author = e.target.value; saveState(); };
+      document.getElementById('tp-extra').oninput = e => { ensureTp().extra = e.target.value; saveState(); };
+      document.getElementById('tp-contact').oninput = e => { ensureTp().contact = e.target.value; saveState(); };
       document.getElementById('btn-reset-demo').onclick = () => {
         const def = createDefaultState();
         def.id = state.id || uid('script');
@@ -2773,8 +2830,12 @@
             const buf = await f.arrayBuffer();
             const blocks = await parseScreenplayPdf(buf);
             closeAllModals();
-            if (!blocks.length) {
-              toast('Aucun texte détecté dans ce PDF (PDF scanné en image ?).', 'error');
+            const joinedSample = blocks.slice(0, 12).map(b => b.text).join(' ');
+            const badChars = (joinedSample.match(/[^\x20-\x7EÀ-ÿœŒ’‘“”«»–—…]/g) || []).length;
+            const isGarbled = joinedSample.length > 20 && (badChars / joinedSample.length) > 0.18;
+            if (!blocks.length || isGarbled) {
+              toast('Encodage PDF complexe : copiez-collez le texte ici.', 'error');
+              openPasteImportModal();
             } else {
               showPdfImportPreview(f.name, blocks);
             }
@@ -2835,11 +2896,7 @@
   </script>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        try {
-          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-        } catch (e) {}
-      });
+      window.addEventListener('load', () => { try { navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}); } catch (e) {} });
     }
   </script>
 </body>
