@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MarcScript" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>MarcScript — Studio de scénarisation (iPad &amp; Hors-ligne)</title>
+  <style>
+    /* =========================================================
+       DESIGN SYSTEM (100% HORS-LIGNE, ZERO CDN, SYSTEM FONTS)
+       ========================================================= */
+    :root {
+      --desk-bg: #f2f3f7;
+      --chrome-bg: #ffffff;
+      --chrome-elev: #f4f5f8;
+      --paper-bg: #ffffff;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-text: #3730a3;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --emerald: #10b981;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --shadow-paper: 0 2px 6px rgba(0,0,0,0.05), 0 14px 36px rgba(0,0,0,0.06);
+      --shadow-pop: 0 10px 30px rgba(0,0,0,0.14);
+      --script-zoom: 1;
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+      --font-script: "Courier New", Courier, monospace;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    html.dark {
+      --desk-bg: #0e1015;
+      --chrome-bg: #151821;
+      --chrome-elev: #1f2330;
+      --paper-bg: #191c24;
+      --text: #f4f4f5;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
+      --border: #272b38;
+      --border-strong: #373d4f;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #c7d2fe;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow-paper: 0 2px 8px rgba(0,0,0,0.4), 0 16px 40px rgba(0,0,0,0.5);
+      --shadow-pop: 0 14px 38px rgba(0,0,0,0.6);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      height: 100%; width: 100%;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      background: var(--desk-bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; padding: 0; }
+    button:active { transform: scale(0.97); }
+    .hidden { display: none !important; }
+    .icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .icon-sm { width: 15px; height: 15px; }
+    .icon-xs { width: 13px; height: 13px; }
+
+    /* App Shell */
+    .app-shell {
+      display: flex; flex-direction: column;
+      height: 100dvh; width: 100vw;
+      padding-top: var(--sat);
+      padding-left: var(--sal);
+      padding-right: var(--sar);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      height: 52px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 12px;
+      background: var(--chrome-bg);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+    }
+    .brand-area { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .brand-badge {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .title-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .script-title-input {
+      background: transparent; border: none; outline: none;
+      font-weight: 600; font-size: 14px; letter-spacing: -0.01em;
+      padding: 2px 4px; margin-left: -4px; border-radius: 6px;
+      max-width: 220px; width: 100%;
+    }
+    .script-title-input:focus { background: var(--chrome-elev); }
+    .save-meta { font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; line-height: 1; padding-left: 1px; }
+    .offline-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); display: inline-block; }
+
+    /* View Tabs */
+    .view-tabs {
+      display: flex; align-items: center; gap: 2px;
+      background: var(--chrome-elev);
+      padding: 3px; border-radius: 10px; flex-shrink: 0;
+    }
+    .view-tab {
+      display: flex; align-items: center; gap: 5px;
+      height: 32px; padding: 0 12px; border-radius: 7px;
+      font-size: 12px; font-weight: 500; color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab.active {
+      background: var(--chrome-bg); color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      font-weight: 600;
+    }
+
+    /* Header Actions */
+    .top-actions { display: flex; align-items: center; gap: 4px; flex: 1; justify-content: flex-end; flex-shrink: 0; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--chrome-elev); color: var(--text); }
+    .icon-btn.active { background: var(--accent-soft); color: var(--accent-text); }
+    .btn-primary-sm {
+      height: 34px; padding: 0 12px; border-radius: 9px;
+      background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background 0.15s;
+    }
+    .btn-primary-sm:hover { background: var(--accent-hover); }
+    .btn-chip {
+      height: 32px; padding: 0 10px; border-radius: 8px;
+      background: var(--chrome-elev); color: var(--text-secondary);
+      font-size: 12px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .kbd {
+      font-family: var(--font-script); font-size: 10px; font-weight: 700;
+      padding: 2px 5px; border-radius: 4px;
+      background: var(--chrome-bg); border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+    .sprint-badge { font-family: var(--font-script); font-size: 11px; font-weight: 700; color: var(--accent); margin-left: 3px; }
+
+    /* Workspace */
+    .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
+
+    /* Left Rail */
+    .left-rail {
+      width: 52px; flex-shrink: 0;
+      background: var(--chrome-bg);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 8px 0; gap: 6px; z-index: 20;
+    }
+    .rail-btn {
+      position: relative; width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); transition: background 0.15s, color 0.15s;
+    }
+    .rail-btn:hover { background: var(--chrome-elev); color: var(--text); }
+    .rail-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .rail-badge {
+      position: absolute; top: 3px; right: 3px;
+      min-width: 15px; height: 15px; padding: 0 4px; border-radius: 99px;
+      background: var(--accent); color: #fff; font-size: 9px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .rail-badge.amber { background: var(--amber); }
+    .rail-spacer { flex: 1; }
+
+    /* Collapsible Sidebar Panel */
+    .sidebar-panel {
+      width: 300px; max-width: 82vw; flex-shrink: 0;
+      background: var(--chrome-bg);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; z-index: 25;
+      overflow: hidden;
+    }
+    .sidebar-head {
+      height: 46px; padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .sidebar-head h2 { margin: 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .sidebar-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+
+    /* Main Area */
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; position: relative; }
+
+    /* Script Formatting Toolbar (touch scrollable on iPad) */
+    .script-toolbar {
+      height: 46px; flex-shrink: 0;
+      background: var(--chrome-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 12px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .script-toolbar::-webkit-scrollbar { display: none; }
+    .toolbar-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .toolbar-div { width: 1px; height: 22px; background: var(--border); margin: 0 4px; flex-shrink: 0; }
+    .el-pill {
+      height: 32px; padding: 0 10px; border-radius: 7px;
+      font-size: 12px; font-weight: 500; color: var(--text-secondary);
+      white-space: nowrap; transition: background 0.12s, color 0.12s;
+    }
+    .el-pill:hover { background: var(--chrome-elev); color: var(--text); }
+    .el-pill.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+    /* Editor Scroll Area */
+    .view-section { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .editor-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 24px 16px 120px 16px;
+    }
+
+    /* Authentic Screenplay Paper Sheet */
+    .script-page {
+      background: var(--paper-bg);
+      color: var(--text);
+      box-shadow: var(--shadow-paper);
+      font-family: var(--font-script);
+      font-size: calc(15.5px * var(--script-zoom));
+      line-height: 1.44;
+      width: 100%;
+      max-width: 816px;
+      min-height: 1020px;
+      margin: 0 auto;
+      padding: calc(64px * var(--script-zoom)) calc(68px * var(--script-zoom)) calc(84px * var(--script-zoom)) calc(96px * var(--script-zoom));
+      border-radius: 8px;
+      position: relative;
+    }
+
+    /* Screenplay Block Rows */
+    .el-row { position: relative; border-radius: 5px; transition: background 0.12s; }
+    .el-row.is-active { background: rgba(79, 70, 229, 0.055); }
+    html.dark .el-row.is-active { background: rgba(129, 140, 248, 0.1); }
+    .el-row.has-comment { box-shadow: inset -3px 0 0 var(--amber); }
+    .el-row.is-match { background: rgba(250, 204, 21, 0.28) !important; }
+
+    .el-input {
+      outline: none; width: 100%; min-height: 1.44em;
+      white-space: pre-wrap; word-break: break-word;
+      caret-color: var(--accent);
+      user-select: text; -webkit-user-select: text;
+    }
+    .el-input:empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-muted); opacity: 0.45; pointer-events: none;
+    }
+
+    .el-type-scene_heading { margin-top: 1.55em; margin-bottom: 0.55em; font-weight: 700; text-transform: uppercase; }
+    .el-row:first-child .el-type-scene_heading { margin-top: 0; }
+    .el-type-action { margin-top: 0.65em; margin-bottom: 0.35em; }
+    .el-type-character { margin-top: 1.0em; margin-left: 33%; width: 62%; font-weight: 700; text-transform: uppercase; }
+    .el-type-parenthetical { margin-left: 24%; width: 56%; font-style: italic; }
+    .el-type-dialogue { margin-left: 15%; width: 70%; margin-bottom: 0.2em; }
+    .el-type-shot { margin-top: 0.95em; margin-bottom: 0.4em; font-weight: 700; text-transform: uppercase; }
+    .el-type-transition { margin-top: 0.9em; margin-bottom: 0.85em; text-align: right; font-weight: 700; text-transform: uppercase; }
+    .el-type-act_break { margin-top: 1.6em; margin-bottom: 1.1em; text-align: center; font-weight: 700; text-transform: uppercase; text-decoration: underline; letter-spacing: 0.08em; }
+
+    /* Dual Dialogue */
+    .dual-group {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+      margin: 1em 0 0.55em 0; padding: 10px;
+      border: 1px dashed rgba(79,70,229,0.35);
+      border-radius: 8px; background: rgba(79,70,229,0.025);
+      position: relative;
+    }
+    .dual-col .el-type-character,
+    .dual-col .el-type-parenthetical,
+    .dual-col .el-type-dialogue { margin-left: 0; width: 100%; }
+    .dual-col .el-type-character { text-align: center; margin-top: 0.15em; }
+    .dual-col .el-type-parenthetical { text-align: center; }
+    .dual-break-btn {
+      position: absolute; top: -10px; right: 8px;
+      background: var(--accent-soft); color: var(--accent-text);
+      font-family: var(--font-ui); font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 99px; border: 1px solid rgba(79,70,229,0.25);
+    }
+
+    /* Margin Controls */
+    .el-gutter-left {
+      position: absolute; left: -64px; top: 1px;
+      opacity: 0; transition: opacity 0.12s;
+      font-family: var(--font-ui);
+    }
+    .el-gutter-right {
+      position: absolute; right: -64px; top: 0;
+      display: flex; align-items: center; gap: 2px;
+      opacity: 0; transition: opacity 0.12s;
+      font-family: var(--font-ui);
+    }
+    .el-row.is-active .el-gutter-left,
+    .el-row.is-active .el-gutter-right,
+    .el-row:hover .el-gutter-left,
+    .el-row:hover .el-gutter-right { opacity: 1; }
+    .gutter-pill {
+      font-size: 10px; font-weight: 600;
+      padding: 2px 6px; border-radius: 5px;
+      background: var(--chrome-elev); color: var(--text-muted);
+    }
+    .gutter-icon {
+      width: 24px; height: 24px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+    }
+    .gutter-icon:hover { background: var(--chrome-elev); color: var(--text); }
+    .el-scene-num { position: absolute; left: -82px; top: 1px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .el-scene-num-r { position: absolute; right: -48px; top: 1px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+    .page-break-line {
+      display: flex; align-items: center; gap: 10px;
+      margin: 1.5em 0; font-family: var(--font-ui);
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-muted); user-select: none;
+    }
+    .page-break-line::before, .page-break-line::after { content: ''; flex: 1; border-top: 1px dashed var(--border-strong); }
+
+    /* iPad Touch Quick-Action Dock (always handy above safe area) */
+    .touch-dock {
+      flex-shrink: 0;
+      display: none;
+      align-items: center; gap: 6px;
+      padding: 6px 10px calc(6px + var(--sab)) 10px;
+      background: var(--chrome-bg);
+      border-top: 1px solid var(--border);
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .touch-dock::-webkit-scrollbar { display: none; }
+    .dock-btn {
+      height: 36px; padding: 0 12px; border-radius: 8px;
+      background: var(--chrome-elev); color: var(--text);
+      font-size: 12px; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .dock-btn.primary { background: var(--accent); color: #fff; }
+
+    /* Status Bar */
+    .status-bar {
+      height: 30px; flex-shrink: 0;
+      background: var(--chrome-bg);
+      border-top: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: var(--text-muted);
+    }
+    .status-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .status-type { color: var(--accent); font-weight: 600; }
+
+    /* Plot Board */
+    .board-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 16px; overflow: hidden; }
+    .board-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-shrink: 0; }
+    .board-head h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .board-head p { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+    .board-cols { flex: 1; display: flex; gap: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 12px; align-items: flex-start; }
+    .board-col {
+      width: 290px; flex-shrink: 0;
+      background: var(--chrome-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px; max-height: 100%;
+    }
+    .board-col.drag-over { outline: 2px dashed var(--accent); outline-offset: -4px; }
+    .col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .col-title-inp { background: transparent; border: none; outline: none; font-size: 13px; font-weight: 700; flex: 1; min-width: 0; }
+    .cards-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 48px; }
+    .beat-card {
+      background: var(--chrome-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      cursor: grab;
+    }
+    .beat-card.dragging { opacity: 0.45; }
+    .beat-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .beat-title { font-size: 13px; font-weight: 600; }
+    .beat-desc { font-size: 12px; color: var(--text-muted); margin: 5px 0 0; line-height: 1.4; }
+    .beat-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .beat-link { font-family: var(--font-script); font-size: 10px; font-weight: 700; color: var(--accent); display: inline-flex; align-items: center; gap: 3px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .beat-move-btns { display: flex; gap: 4px; }
+    .beat-move-btn { width: 26px; height: 26px; border-radius: 6px; background: var(--chrome-elev); color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+    .btn-add-dashed {
+      width: 100%; height: 38px; border-radius: 9px;
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted); font-size: 12px; font-weight: 500;
+    }
+    .btn-add-dashed:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Outline View */
+    .outline-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 24px 20px 80px; }
+    .outline-inner { max-width: 760px; margin: 0 auto; }
+    .outline-act-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 22px 0 10px; }
+    .outline-card {
+      background: var(--chrome-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 10px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .outline-num { width: 28px; height: 28px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Sidebar Cards */
+    .s-btn-full {
+      width: 100%; height: 38px; border-radius: 9px;
+      background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      margin-bottom: 12px;
+    }
+    .s-btn-full.amber { background: var(--amber); }
+    .s-card {
+      padding: 10px 11px; border-radius: 10px;
+      background: var(--chrome-elev);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .s-card.comment-open { background: var(--amber-soft); border-color: rgba(245,158,11,0.35); }
+    .s-card.resolved { opacity: 0.55; }
+    .s-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .s-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+    .s-mini-btn { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: var(--chrome-bg); border: 1px solid var(--border); color: var(--text-secondary); }
+    .s-mini-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .s-mini-btn.danger { color: var(--danger); }
+    .s-input, .s-textarea, .s-select {
+      width: 100%; background: var(--chrome-bg); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none;
+    }
+    .s-input:focus, .s-textarea:focus, .s-select:focus { border-color: var(--accent); }
+    .s-inline-inp { width: 100%; background: transparent; border: none; outline: none; font-size: 13px; font-weight: 600; }
+    .s-inline-ta { width: 100%; background: transparent; border: none; outline: none; font-size: 12px; color: var(--text-secondary); resize: none; line-height: 1.45; }
+
+    /* Focus Mode */
+    body.focus-mode .top-bar,
+    body.focus-mode .left-rail,
+    body.focus-mode .sidebar-panel,
+    body.focus-mode .script-toolbar,
+    body.focus-mode .status-bar { display: none !important; }
+    body.focus-mode .focus-overlay { display: flex !important; }
+    .focus-overlay {
+      display: none; position: fixed; bottom: calc(20px + var(--sab)); left: 50%; transform: translateX(-50%);
+      z-index: 45; align-items: center; gap: 14px;
+      background: rgba(24, 24, 27, 0.92); color: #fff;
+      padding: 10px 18px; border-radius: 999px;
+      box-shadow: var(--shadow-pop); font-size: 12px; font-weight: 500;
+    }
+    .focus-overlay button { color: #a5b4fc; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.top-align { align-items: flex-start; padding-top: 10vh; }
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 82vh;
+      background: var(--chrome-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: var(--shadow-pop);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-box.wide { max-width: 680px; }
+    .modal-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .modal-head h3 { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .modal-body { padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+    .modal-search-inp { flex: 1; background: transparent; border: none; outline: none; font-size: 14px; }
+    .cmd-item {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left; font-size: 13px;
+    }
+    .cmd-item:hover { background: var(--accent-soft); }
+    .cmd-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); width: 78px; flex-shrink: 0; }
+    .exp-btn {
+      width: 100%; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--chrome-bg);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left; margin-bottom: 8px;
+    }
+    .exp-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .stab-row { display: flex; gap: 18px; }
+    .stab-btn { font-size: 13px; font-weight: 600; color: var(--text-muted); padding-bottom: 4px; border-bottom: 2px solid transparent; }
+    .stab-btn.active { color: var(--accent); border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .field-label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; cursor: pointer; }
+    .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+
+    /* Autocomplete Popup */
+    .ac-popup {
+      position: fixed; z-index: 60;
+      background: var(--chrome-bg); border: 1px solid var(--border-strong);
+      border-radius: 10px; box-shadow: var(--shadow-pop);
+      padding: 4px; min-width: 200px; max-height: 220px; overflow-y: auto;
+      font-family: var(--font-script); font-size: 13px;
+    }
+    .ac-item { width: 100%; text-align: left; padding: 8px 12px; border-radius: 6px; display: block; }
+    .ac-item.active, .ac-item:hover { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed; bottom: calc(44px + var(--sab)); right: 16px;
+      z-index: 70; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: #18181b; color: #fff; box-shadow: var(--shadow-pop);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    html.dark .toast { background: #f4f4f5; color: #18181b; }
+    .toast.success { background: #059669; color: #fff; }
+    .toast.error { background: #dc2626; color: #fff; }
+
+    /* Responsive iPad & Mobile */
+    @media (max-width: 1024px) {
+      .script-page { padding: 48px 44px 72px 58px; }
+      .el-gutter-left, .el-gutter-right, .el-scene-num, .el-scene-num-r { display: none; }
+      .touch-dock { display: flex; }
+      .hide-tablet { display: none !important; }
+    }
+    @media (max-width: 720px) {
+      .view-tab span { display: none; }
+      .view-tab { padding: 0 9px; }
+      .btn-primary-sm span { display: none; }
+      .btn-primary-sm { padding: 0 9px; }
+      .sidebar-panel { position: fixed; top: calc(52px + var(--sat)); bottom: 0; left: 52px; box-shadow: var(--shadow-pop); }
+      .script-page { padding: 30px 18px 60px 22px; border-radius: 0; font-size: calc(14px * var(--script-zoom)); }
+      .el-type-character { margin-left: 22%; width: 72%; }
+      .el-type-parenthetical { margin-left: 14%; width: 74%; }
+      .el-type-dialogue { margin-left: 6%; width: 88%; }
+      .dual-group { grid-template-columns: 1fr; gap: 10px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Clean Print / PDF Screenplay Output */
+    @media print {
+      body { background: #fff !important; color: #000 !important; overflow: visible !important; }
+      .top-bar, .left-rail, .sidebar-panel, .script-toolbar, .touch-dock, .status-bar,
+      .focus-overlay, .modal-backdrop, .toast-container, .ac-popup,
+      .el-gutter-left, .el-gutter-right, #view-board, #view-outline, .dual-break-btn { display: none !important; }
+      .app-shell, .workspace, .main-area, #view-script, .editor-scroll {
+        display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; margin: 0 !important;
+      }
+      .script-page {
+        box-shadow: none !important; max-width: 100% !important; border-radius: 0 !important;
+        padding: 0.5in 0.55in 0.55in 0.85in !important; font-size: 12pt !important;
+        background: #fff !important; color: #000 !important;
+      }
+      .el-row.is-active { background: transparent !important; }
+      .page-break-line { display: none !important; }
+      .el-scene-num { display: block !important; left: -0.45in !important; color: #000 !important; }
+      .el-scene-num-r { display: block !important; right: -0.35in !important; color: #000 !important; }
+    }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="brand-area">
+        <button class="brand-badge" id="brand-icon" title="Mes scripts — MarcScript (⌘O / ⌘W)" style="cursor:pointer;"></button>
+        <button id="btn-scripts-desk" class="btn-chip" title="Ouvrir mes scripts ou créer un nouveau script (⌘O)" style="height:32px;padding:0 9px;flex-shrink:0;">
+          <span class="ico-slot" data-ico="folder"></span>
+          <span class="hide-tablet">Scripts</span>
+        </button>
+        <div class="title-wrap">
+          <input id="script-title-input" class="script-title-input" type="text" value="MINUIT À MONTRÉAL" aria-label="Titre du scénario" />
+          <span class="save-meta"><span class="offline-dot"></span><span id="save-status">Hors-ligne prêt · Local</span></span>
+        </div>
+      </div>
+
+      <nav class="view-tabs" aria-label="Vues">
+        <button data-view="script" class="view-tab active" title="Scénario"><span class="ico-slot" data-ico="file"></span><span>Scénario</span></button>
+        <button data-view="board" class="view-tab" title="Plot Board (⌥⌘B)"><span class="ico-slot" data-ico="board"></span><span>Plot Board</span></button>
+        <button data-view="outline" class="view-tab" title="Plan narratif"><span class="ico-slot" data-ico="outline"></span><span>Plan</span></button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btn-cmd-palette" class="btn-chip" title="Palette de commandes (⌘K / Ctrl+K)">
+          <span class="ico-slot" data-ico="search"></span>
+          <span class="hide-tablet">Commandes</span>
+          <kbd class="kbd hide-tablet" id="cmd-kbd">⌘K</kbd>
+        </button>
+        <button id="btn-sprint" class="icon-btn" title="Minuteur de sprint (⌥⌘T)">
+          <span class="ico-slot" data-ico="timer"></span>
+          <span id="sprint-display" class="sprint-badge hidden">25:00</span>
+        </button>
+        <button id="btn-focus" class="icon-btn" title="Mode Focus (⌘D)"><span class="ico-slot" data-ico="focus"></span></button>
+        <button id="btn-export" class="btn-primary-sm" title="Exporter / Imprimer (⌘E)"><span class="ico-slot" data-ico="download"></span><span>Exporter</span></button>
+        <button id="btn-theme" class="icon-btn" title="Thème clair / sombre"><span class="ico-slot" id="theme-ico-slot" data-ico="moon"></span></button>
+        <button id="btn-settings" class="icon-btn" title="Paramètres &amp; raccourcis (⌘,)"><span class="ico-slot" data-ico="settings"></span></button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT RAIL (Arc Studio 6 sidebars: ⌥⌘1..6) -->
+      <aside class="left-rail" aria-label="Panneaux latéraux">
+        <button data-sidebar="drafts" class="rail-btn" title="Versions &amp; Brouillons (⌥⌘1)"><span class="ico-slot" data-ico="history"></span></button>
+        <button data-sidebar="contents" class="rail-btn" title="Sommaire des scènes (⌥⌘2)"><span class="ico-slot" data-ico="list"></span></button>
+        <button data-sidebar="comments" class="rail-btn" title="Commentaires (⌥⌘3)">
+          <span class="ico-slot" data-ico="comment"></span>
+          <span id="badge-comments" class="rail-badge amber hidden">0</span>
+        </button>
+        <button data-sidebar="notes" class="rail-btn" title="Notes intégrées (⌥⌘4)"><span class="ico-slot" data-ico="note"></span></button>
+        <button data-sidebar="stash" class="rail-btn" title="Stash / Réserve (⌥⌘5)">
+          <span class="ico-slot" data-ico="stash"></span>
+          <span id="badge-stash" class="rail-badge hidden">0</span>
+        </button>
+        <button data-sidebar="elements" class="rail-btn" title="Personnages, lieux &amp; intrigues (⌥⌘6)"><span class="ico-slot" data-ico="users"></span></button>
+        <div class="rail-spacer"></div>
+        <button id="btn-shortcuts-help" class="rail-btn" title="Raccourcis clavier"><span class="ico-slot" data-ico="keyboard"></span></button>
+      </aside>
+
+      <!-- SIDEBAR PANEL -->
+      <aside id="sidebar-panel" class="sidebar-panel hidden">
+        <div class="sidebar-head">
+          <h2 id="sidebar-title">Sommaire</h2>
+          <button id="sidebar-close" class="icon-btn" style="width:30px;height:30px;" title="Fermer"><span class="ico-slot" data-ico="close"></span></button>
+        </div>
+        <div id="sidebar-body" class="sidebar-body"></div>
+      </aside>
+
+      <!-- MAIN AREA -->
+      <main class="main-area">
+        <!-- Script Formatting Bar -->
+        <div id="script-toolbar" class="script-toolbar">
+          <div class="toolbar-group">
+            <button data-eltype="scene_heading" class="el-pill" title="Scène (⌘1)">Scène</button>
+            <button data-eltype="action" class="el-pill" title="Action (⌘2)">Action</button>
+            <button data-eltype="character" class="el-pill" title="Personnage (⌘3)">Perso</button>
+            <button data-eltype="parenthetical" class="el-pill" title="Didascalie (⌘4)">Didascalie</button>
+            <button data-eltype="dialogue" class="el-pill" title="Dialogue (⌘5)">Dialogue</button>
+            <button data-eltype="shot" class="el-pill" title="Plan (⌘6)">Plan</button>
+            <button data-eltype="transition" class="el-pill" title="Transition (⌘7)">Transition</button>
+            <button data-eltype="act_break" id="btn-pill-act" class="el-pill hidden" title="Rupture d'acte">Acte</button>
+          </div>
+          <div class="toolbar-group">
+            <div class="toolbar-div"></div>
+            <button id="btn-fmt-bold" class="icon-btn" style="width:32px;height:32px;font-weight:800;font-size:13px;" title="Gras (⌘B)">B</button>
+            <button id="btn-fmt-italic" class="icon-btn" style="width:32px;height:32px;font-style:italic;font-family:Georgia,serif;font-size:14px;" title="Italique (⌘I)">I</button>
+            <button id="btn-fmt-underline" class="icon-btn" style="width:32px;height:32px;text-decoration:underline;font-size:13px;" title="Souligné (⌘U)">U</button>
+            <button id="btn-fmt-dual" class="icon-btn" style="width:32px;height:32px;" title="Double dialogue (⌥⌘U)"><span class="ico-slot" data-ico="dual"></span></button>
+            <button id="btn-stash-active" class="icon-btn" style="width:32px;height:32px;" title="Envoyer dans le Stash (⌥⌫)"><span class="ico-slot" data-ico="stash"></span></button>
+            <button id="btn-alt-active" class="icon-btn" style="width:32px;height:32px;" title="Alternatives du bloc (⇧⌘A)"><span class="ico-slot" data-ico="alt"></span></button>
+            <button id="btn-comment-active" class="icon-btn" style="width:32px;height:32px;" title="Commenter ce bloc (⌥⌘M)"><span class="ico-slot" data-ico="comment"></span></button>
+            <div class="toolbar-div hide-tablet"></div>
+            <button id="btn-zoom-out" class="icon-btn hide-tablet" style="width:28px;height:28px;font-size:15px;" title="Zoom - (⌘-)">−</button>
+            <span id="zoom-label" class="hide-tablet" style="font-size:11px;font-family:var(--font-script);width:38px;text-align:center;color:var(--text-muted);">100%</span>
+            <button id="btn-zoom-in" class="icon-btn hide-tablet" style="width:28px;height:28px;font-size:15px;" title="Zoom + (⌘=)">+</button>
+          </div>
+        </div>
+
+        <!-- VIEW 1: SCRIPT EDITOR -->
+        <section id="view-script" class="view-section">
+          <div id="editor-scroll" class="editor-scroll">
+            <div id="script-page" class="script-page"></div>
+          </div>
+          <!-- iPad Touch Quick-Action Dock -->
+          <div class="touch-dock" id="touch-dock" aria-label="Raccourcis tactiles iPad">
+            <button class="dock-btn" data-dock="tab">⇥ Tab</button>
+            <button class="dock-btn primary" data-dock="enter">↵ Suivant</button>
+            <button class="dock-btn" data-dock="scene">Scène</button>
+            <button class="dock-btn" data-dock="char">Perso</button>
+            <button class="dock-btn" data-dock="paren">(…)</button>
+            <button class="dock-btn" data-dock="dual">Double</button>
+            <button class="dock-btn" data-dock="stash">Stash</button>
+            <button class="dock-btn" data-dock="alt">Alt.</button>
+            <button class="dock-btn" data-dock="comment">Note</button>
+            <button class="dock-btn" data-dock="search">Chercher</button>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PLOT BOARD -->
+        <section id="view-board" class="view-section hidden">
+          <div class="board-wrap">
+            <div class="board-head">
+              <div>
+                <h1>Plot Board</h1>
+                <p>Glissez-déposez vos beats ou utilisez les flèches ◄ / ► sur iPad pour changer d'acte.</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button id="btn-add-act-col" class="btn-chip">+ Acte</button>
+                <button id="btn-add-beat-top" class="btn-primary-sm">+ Nouveau beat</button>
+              </div>
+            </div>
+            <div id="board-columns" class="board-cols"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: OUTLINE -->
+        <section id="view-outline" class="view-section hidden">
+          <div class="outline-wrap">
+            <div class="outline-inner">
+              <div class="board-head">
+                <div>
+                  <h1>Plan narratif</h1>
+                  <p>Vue linéaire synchronisée avec votre Plot Board et vos scènes.</p>
+                </div>
+                <button id="btn-outline-add-beat" class="btn-primary-sm">+ Ajouter un beat</button>
+              </div>
+              <div id="outline-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATUS BAR -->
+        <footer class="status-bar">
+          <div class="status-left">
+            <span id="status-el-type" class="status-type">Intitulé de scène</span>
+            <span style="opacity:0.35;">|</span>
+            <span id="status-stats">1 p. · ~1 min · 0 scènes</span>
+          </div>
+          <div id="status-word-counters" style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;">
+            <span id="status-total-words" style="color:var(--text-secondary);">Total : 0 mot</span>
+            <span style="opacity:0.35;">|</span>
+            <span id="status-today-words" style="color:var(--accent);" title="Mots écrits aujourd'hui (remis à zéro chaque jour à minuit)">Aujourd'hui : 0 mot</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- FOCUS MODE OVERLAY -->
+  <div class="focus-overlay">
+    <span id="focus-timer-text">25:00</span>
+    <span style="opacity:0.35;">|</span>
+    <span id="focus-words-text">0 mots</span>
+    <span style="opacity:0.35;">|</span>
+    <button id="btn-exit-focus">Quitter (⌘D)</button>
+  </div>
+
+  <!-- AUTOCOMPLETE POPUP -->
+  <div id="autocomplete-popup" class="ac-popup hidden"></div>
+
+  <!-- COMMAND PALETTE MODAL -->
+  <div id="modal-cmd" class="modal-backdrop top-align hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="ico-slot" data-ico="search"></span>
+        <input id="cmd-search-input" class="modal-search-inp" type="text" placeholder="Rechercher une commande ou un raccourci..." />
+        <button data-close-modal="modal-cmd" class="kbd">Esc</button>
+      </div>
+      <div id="cmd-list" class="modal-body" style="padding:8px;"></div>
+    </div>
+  </div>
+
+  <!-- GLOBAL SEARCH MODAL -->
+  <div id="modal-search" class="modal-backdrop top-align hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="ico-slot" data-ico="search"></span>
+        <input id="global-search-input" class="modal-search-inp" type="text" placeholder="Chercher dans scénario, notes, stash, alternatives, beats..." />
+        <button data-close-modal="modal-search" class="icon-btn" style="width:30px;height:30px;"><span class="ico-slot" data-ico="close"></span></button>
+      </div>
+      <div id="global-search-results" class="modal-body" style="padding:8px;"></div>
+    </div>
+  </div>
+
+  <!-- EXPORT / IMPORT MODAL -->
+  <div id="modal-export" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3>Exporter / Importer (Hors-ligne)</h3>
+        <button data-close-modal="modal-export" class="icon-btn" style="width:30px;height:30px;"><span class="ico-slot" data-ico="close"></span></button>
+      </div>
+      <div class="modal-body">
+        <button id="exp-pdf-file" class="exp-btn">
+          <div><div style="font-weight:600;font-size:13px;">Télécharger ce script en PDF (.pdf)</div><div style="font-size:11px;color:var(--text-muted);">Fichier PDF réel généré hors-ligne (Courier standard)</div></div>
+          <span class="ico-slot" data-ico="download"></span>
+        </button>
+        <button id="exp-all-pdf" class="exp-btn">
+          <div><div style="font-weight:600;font-size:13px;">Exporter TOUS mes scripts en PDF</div><div style="font-size:11px;color:var(--text-muted);">Regroupe tous vos scripts enregistrés en un seul PDF</div></div>
+          <span class="ico-slot" data-ico="folder"></span>
+        </button>
+        <button id="exp-pdf" class="exp-btn">
+          <div><div style="font-weight:600;font-size:13px;">Imprimer / AirPrint</div><div style="font-size:11px;color:var(--text-muted);">Aperçu d'impression natif iPad / Mac</div></div>
+          <span class="ico-slot" data-ico="print"></span>
+        </button>
+        <button id="exp-fountain" class="exp-btn">
+          <div><div style="font-weight:600;font-size:13px;">Fountain (.fountain)</div><div style="font-size:11px;color:var(--text-muted);">Format texte universel</div></div>
+          <span class="ico-slot" data-ico="file"></span>
+        </button>
+        <button id="exp-fdx" class="exp-btn">
+          <div><div style="font-weight:600;font-size:13px;">Final Draft (.fdx)</div><div style="font-size:11px;color:var(--text-muted);">Compatible Final Draft &amp; Arc Studio</div></div>
+          <span class="ico-slot" data-ico="download"></span>
+        </button>
+        <button id="exp-json" class="exp-btn">
+          <div><div style="font-weight:600;font-size:13px;">Sauvegarde complète (.json)</div><div style="font-size:11px;color:var(--text-muted);">Scénario, beats, notes, stash &amp; versions</div></div>
+          <span class="ico-slot" data-ico="stash"></span>
+        </button>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <label class="s-btn-full" style="background:var(--chrome-elev);color:var(--text);cursor:pointer;margin-bottom:8px;">
+            Importer un fichier (.pdf, .fountain, .txt, .json)
+            <input id="import-file-input" type="file" accept=".pdf,.fountain,.txt,.json,application/pdf" class="hidden" />
+          </label>
+          <button type="button" id="btn-open-paste-import" class="s-mini-btn" style="width:100%;height:34px;margin-bottom:6px;font-size:12px;">Ou coller le texte copié d'un PDF…</button>
+          <p style="font-size:10px;color:var(--text-muted);margin:0;text-align:center;">Compatible Final Draft, Arc Studio, Celtx, WriterDuet, Fade In, Word &amp; Google Docs. Détecte scènes, personnages, dialogues, didascalies, actions et transitions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & SHORTCUTS MODAL -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div class="stab-row">
+          <button data-stab="general" class="stab-btn active">Paramètres</button>
+          <button data-stab="shortcuts" class="stab-btn">Raccourcis clavier</button>
+          <button data-stab="ipad" class="stab-btn">Astuce iPad</button>
+        </div>
+        <button data-close-modal="modal-settings" class="icon-btn" style="width:30px;height:30px;"><span class="ico-slot" data-ico="close"></span></button>
+      </div>
+      <div class="modal-body">
+        <div id="stab-general">
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div>
+              <span class="field-label">Modèle</span>
+              <select id="set-template" class="s-select">
+                <option value="feature">Long-métrage (Cinéma)</option>
+                <option value="tv">Télévision (avec ruptures d'acte)</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-label">Après Action (Entrée)</span>
+              <select id="set-after-action" class="s-select">
+                <option value="action">Action</option>
+                <option value="character">Personnage</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-label">Après Dialogue (Entrée)</span>
+              <select id="set-after-dialogue" class="s-select">
+                <option value="character">Personnage</option>
+                <option value="action">Action</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-label">Durée du sprint (min)</span>
+              <input id="set-sprint-mins" type="number" min="5" max="90" value="25" class="s-input" />
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:10px;">
+            <label class="toggle-row">
+              <div><div style="font-weight:600;font-size:13px;">Numéros de scènes</div><div style="font-size:11px;color:var(--text-muted);">Affichés dans les marges et à l'impression PDF</div></div>
+              <input id="set-scene-numbers" type="checkbox" />
+            </label>
+            <label class="toggle-row">
+              <div><div style="font-weight:600;font-size:13px;">Marqueur automatique (CONT'D)</div><div style="font-size:11px;color:var(--text-muted);">Ajouté quand le même personnage reprend la parole</div></div>
+              <input id="set-auto-contd" type="checkbox" />
+            </label>
+          </div>
+          <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:12px;color:var(--text-muted);">Restaurer le scénario de démonstration</span>
+            <button id="btn-reset-demo" class="s-mini-btn danger">Réinitialiser</button>
+          </div>
+        </div>
+        <div id="stab-shortcuts" class="hidden">
+          <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px;">Compatible clavier iPad (Magic Keyboard / Bluetooth), Mac (<kbd class="kbd">⌘ / ⌥</kbd>) et Windows/Linux (<kbd class="kbd">Ctrl / Alt</kbd>).</p>
+          <div id="shortcuts-table-container"></div>
+        </div>
+        <div id="stab-ipad" class="hidden" style="font-size:13px;line-height:1.6;">
+          <p style="margin-top:0;"><strong>100 % autonome sans internet :</strong> ce fichier n'effectue aucune requête réseau. Tous vos scénarios, notes, beats, commentaires, versions et Stash sont enregistrés localement sur votre iPad.</p>
+          <p><strong>Utilisation hors-ligne sur iPad :</strong> enregistrez ce fichier <code>marcscript.html</code> dans l'app <em>Fichiers</em> (dans « Sur mon iPad ») ou ouvrez-le dans Safari puis touchez <em>Partager → Sur l'écran d'accueil</em> pour l'utiliser comme application plein écran.</p>
+          <p style="margin-bottom:0;"><strong>Sauvegarde de sécurité :</strong> utilisez <em>Exporter → Sauvegarde complète (.json)</em> régulièrement pour garder une copie dans vos fichiers locaux ou sur une clé USB.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL -->
+  <div id="modal-generic" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="generic-modal-title">Action</h3>
+        <button data-close-modal="modal-generic" class="icon-btn" style="width:30px;height:30px;"><span class="ico-slot" data-ico="close"></span></button>
+      </div>
+      <div id="generic-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS DESK / LIBRARY MODAL (⌘O / ⌘W) -->
+  <div id="modal-scripts" class="modal-backdrop hidden">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h3><span class="ico-slot" data-ico="folder"></span>Mes scripts — MarcScript</h3>
+        <button data-close-modal="modal-scripts" class="icon-btn" style="width:30px;height:30px;"><span class="ico-slot" data-ico="close"></span></button>
+      </div>
+      <div class="modal-body">
+        <form id="form-new-script" style="background:var(--chrome-elev);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:16px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--accent);">+ Créer un nouveau script</div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <span class="field-label">Titre du scénario</span>
+              <input id="new-script-title" class="s-input" required placeholder="Ex: NOUVEAU FILM" />
+            </div>
+            <div>
+              <span class="field-label">Modèle</span>
+              <select id="new-script-template" class="s-select">
+                <option value="feature">Long-métrage (Cinéma)</option>
+                <option value="tv">Télévision (avec ruptures d'acte)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-desk-import" class="s-mini-btn" style="height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:12px;">Importer un PDF / scénario…</button>
+            <button type="submit" class="btn-primary-sm">+ Nouveau script vierge</button>
+          </div>
+        </form>
+        <div class="s-label" style="margin-bottom:8px;">Scripts sauvegardés sur cet appareil</div>
+        <div id="scripts-library-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    (() => {
+      /* ---------- INLINE SVG ICONS (ZERO NETWORK) ---------- */
+      const ICONS = {
+        clapper: '<svg class="icon" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+        file: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>',
+        board: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="14" rx="1"/><rect x="10" y="3" width="5" height="9" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1"/></svg>',
+        outline: '<svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+        search: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+        timer: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M9 2h6"/></svg>',
+        focus: '<svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+        download: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+        moon: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+        sun: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+        settings: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        history: '<svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+        list: '<svg class="icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+        comment: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        note: '<svg class="icon" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/></svg>',
+        stash: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>',
+        users: '<svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        keyboard: '<svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>',
+        close: '<svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        dual: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 5h8v8H6l-3 3V5Z"/><path d="M13 11h8v8l-3-3h-5v-5Z"/></svg>',
+        alt: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>',
+        print: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+        folder: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+        trash: '<svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+      };
+
+      function hydrateIcons(root = document) {
+        root.querySelectorAll('.ico-slot[data-ico]').forEach(el => {
+          el.innerHTML = ICONS[el.dataset.ico] || '';
+          el.style.display = 'inline-flex';
+          el.style.alignItems = 'center';
+        });
+      }
+      document.getElementById('brand-icon').innerHTML = ICONS.clapper;
+
+      /* ---------- PLATFORM & CONSTANTS ---------- */
+      const STORAGE_KEY = 'marcscript_ipad_offline_v2';
+      const OLD_STORAGE_KEY = 'arcscript_ipad_offline_v2';
+      const LIBRARY_KEY = 'marcscript_library_v1';
+      const isApple = /Mac|iPod|iPhone|iPad/.test(navigator.platform || navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+      const MOD = isApple ? '⌘' : 'Ctrl+';
+      const ALT = isApple ? '⌥' : 'Alt+';
+      const SHIFT = isApple ? '⇧' : 'Shift+';
+      document.getElementById('cmd-kbd').textContent = MOD + 'K';
+
+      const ELEMENT_META = {
+        scene_heading: { label: 'Intitulé de scène', short: 'Scène', placeholder: 'INT. LIEU - JOUR', key: '1' },
+        action:        { label: 'Action',            short: 'Action', placeholder: 'Action… (tapez int. ou ext. pour créer une scène)', key: '2' },
+        character:     { label: 'Personnage',        short: 'Perso', placeholder: 'NOM DU PERSONNAGE', key: '3' },
+        parenthetical: { label: 'Didascalie',        short: 'Didascalie', placeholder: '(à voix basse)', key: '4' },
+        dialogue:      { label: 'Dialogue',          short: 'Dialogue', placeholder: 'Réplique…', key: '5' },
+        shot:          { label: 'Plan / Shot',       short: 'Plan', placeholder: 'GROS PLAN - ', key: '6' },
+        transition:    { label: 'Transition',        short: 'Transition', placeholder: 'FONDU AU NOIR.', key: '7' },
+        act_break:     { label: 'Rupture d\'acte',   short: 'Acte', placeholder: 'FIN DE L\'ACTE UN', key: '8' },
+      };
+
+      const TIMES_OF_DAY = ['JOUR', 'NUIT', 'MATIN', 'SOIR', 'AUBE', 'CRÉPUSCULE', 'CONTINU', 'PLUS TARD', 'MÊME INSTANT'];
+      const STORYLINE_COLORS = [
+        { id: 'indigo', label: 'Intrigue A', hex: '#4f46e5' },
+        { id: 'emerald', label: 'Intrigue B', hex: '#10b981' },
+        { id: 'amber', label: 'Enjeu perso', hex: '#f59e0b' },
+        { id: 'rose', label: 'Antagoniste', hex: '#f43f5e' },
+        { id: 'sky', label: 'Mystère', hex: '#0ea5e9' },
+      ];
+
+      function uid(p = 'id') { return p + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
+      function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function stripHtml(h) { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent || d.innerText || ''; }
+
+      function createDefaultState() {
+        const s1 = uid('el'), s2 = uid('el'), s3 = uid('el');
+        const blocks = [
+          { id: s1, type: 'scene_heading', text: 'INT. CAFÉ OLYMPIA - NUIT', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'La pluie fouette la vitrine embuée du boulevard Saint-Laurent. Une radio diffuse un vieux morceau de jazz. CLARA (32 ans), imperméable trempé, dépose une enveloppe jaune sur le comptoir.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'parenthetical', text: '(sans lever les yeux)', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Il reste du café filtre ? Ou juste du courage liquide ?', alternates: [{ id: uid('alt'), text: 'Dis-moi que la machine marche encore. Ma nuit vient juste de commencer.', ts: Date.now() - 3600000 }] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Pour toi, les deux. Mais à en croire cette enveloppe, tu vas préférer le café.', alternates: [] },
+          { id: uid('el'), type: 'transition', text: 'COUPE FRANCHE :', alternates: [] },
+          { id: s2, type: 'scene_heading', text: 'EXT. RUE SAINT-PAUL - NUIT', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Les pavés brillent sous les lampadaires. Clara et Marc marchent vite, se coupant la parole tandis que des sirènes résonnent au loin.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'On doit atteindre le port avant minuit.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', dual: true, alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Attends, tu vas trop vite, explique-moi !', dual: true, alternates: [] },
+          { id: s3, type: 'scene_heading', text: 'INT. QUAI DU VIEUX-PORT - AUBE', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'La brume se lève lentement sur le Saint-Laurent. Un cargo silencieux s\'éloigne vers l\'horizon.', alternates: [] },
+          { id: uid('el'), type: 'shot', text: 'GROS PLAN - L\'ENVELOPPE JAUNE', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Le cachet de cire est brisé. À l\'intérieur : une simple clé en laiton.', alternates: [] },
+          { id: uid('el'), type: 'transition', text: 'FONDU AU NOIR.', alternates: [] },
+        ];
+        return {
+          title: 'MINUIT À MONTRÉAL',
+          activeView: 'script',
+          activeSidebar: null,
+          activeBlockId: s1,
+          zoom: 1,
+          dark: false,
+          settings: { template: 'feature', afterAction: 'action', afterDialogue: 'character', sceneNumbers: false, autoContd: true, sprintMinutes: 25 },
+          blocks,
+          acts: [
+            { id: 'act1', title: 'Acte I — Mise en place' },
+            { id: 'act2', title: 'Acte II — Confrontation' },
+            { id: 'act3', title: 'Acte III — Résolution' },
+          ],
+          beats: [
+            { id: uid('b'), actId: 'act1', title: 'Le rendez-vous au café', desc: 'Clara retrouve Marc avec l\'enveloppe compromettante.', color: 'indigo', linkedSceneId: s1 },
+            { id: uid('b'), actId: 'act2', title: 'La fuite sur Saint-Paul', desc: 'Les sirènes approchent. Désaccord sur la marche à suivre.', color: 'rose', linkedSceneId: s2 },
+            { id: uid('b'), actId: 'act3', title: 'La clé du cargo', desc: 'À l\'aube : la clé ouvre bien plus qu\'un simple coffre.', color: 'emerald', linkedSceneId: s3 },
+          ],
+          notes: [
+            { id: uid('n'), category: 'Personnages', title: 'Clara Vance', content: 'Ancienne archiviste, méthodique mais prête à tout pour protéger la vérité.' },
+            { id: uid('n'), category: 'Lieux', title: 'Café Olympia', content: 'Refuge nocturne. Néon rouge chaud contrastant avec la pluie bleue dehors.' },
+            { id: uid('n'), category: 'Idées', title: 'Rebondissement acte II', content: 'La radio pourrait diffuser un message codé dans l\'émission de jazz.' },
+          ],
+          comments: [
+            { id: uid('c'), blockId: s1, label: 'Ambiance', text: 'Bien accentuer le contraste entre la pluie et le jazz.', resolved: false, ts: Date.now() - 1800000 },
+          ],
+          stash: [
+            { id: uid('st'), title: 'Réplique coupée — Marc', type: 'dialogue', text: 'La dernière fois que tu as dit « c\'est simple », on a fini au poste de police.', ts: Date.now() - 7200000 },
+          ],
+          drafts: [
+            { id: uid('dr'), name: 'Version initiale (Démo)', ts: Date.now() - 86400000, blocksSnapshot: JSON.parse(JSON.stringify(blocks)) },
+          ],
+          charColors: { 'CLARA': '#4f46e5', 'MARC': '#10b981' },
+        };
+      }
+
+      function createBlankScriptState(title, template = 'feature') {
+        const s1 = uid('el'), a1 = uid('el');
+        const blocks = template === 'tv'
+          ? [
+              { id: uid('el'), type: 'act_break', text: 'ACTE UN', alternates: [] },
+              { id: s1, type: 'scene_heading', text: 'INT. LIEU - JOUR', alternates: [] },
+              { id: a1, type: 'action', text: '', alternates: [] },
+            ]
+          : [
+              { id: s1, type: 'scene_heading', text: 'INT. LIEU - JOUR', alternates: [] },
+              { id: a1, type: 'action', text: '', alternates: [] },
+            ];
+        return {
+          id: uid('script'),
+          title: (title || 'SANS TITRE').toUpperCase(),
+          activeView: 'script',
+          activeSidebar: null,
+          activeBlockId: a1,
+          zoom: state ? (state.zoom || 1) : 1,
+          dark: state ? !!state.dark : false,
+          updatedAt: Date.now(),
+          settings: { template, afterAction: 'action', afterDialogue: 'character', sceneNumbers: false, autoContd: true, sprintMinutes: 25 },
+          blocks,
+          acts: [
+            { id: 'act1', title: 'Acte I — Mise en place' },
+            { id: 'act2', title: 'Acte II — Confrontation' },
+            { id: 'act3', title: 'Acte III — Résolution' },
+          ],
+          beats: [],
+          notes: [],
+          comments: [],
+          stash: [],
+          drafts: [
+            { id: uid('dr'), name: 'Version initiale', ts: Date.now(), blocksSnapshot: JSON.parse(JSON.stringify(blocks)) },
+          ],
+          charColors: {},
+          dailyStats: { date: getLocalDateKey(), baselineWords: blocks.reduce((acc, b) => { const t = stripHtml(b.text).trim(); return acc + (t ? t.split(/\s+/).length : 0); }, 0) },
+        };
+      }
+
+      let library = (function loadLibrary() {
+        try {
+          const rawLib = localStorage.getItem(LIBRARY_KEY);
+          if (rawLib) {
+            const parsed = JSON.parse(rawLib);
+            if (parsed && Array.isArray(parsed.scripts) && parsed.scripts.length) return parsed;
+          }
+          const rawOld = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_STORAGE_KEY);
+          if (rawOld) {
+            const s = JSON.parse(rawOld);
+            if (s && Array.isArray(s.blocks) && s.blocks.length) {
+              if (!s.id) s.id = uid('script');
+              s.updatedAt = s.updatedAt || Date.now();
+              return { activeId: s.id, scripts: [s] };
+            }
+          }
+        } catch (e) {}
+        const def = createDefaultState();
+        def.id = uid('script');
+        def.updatedAt = Date.now();
+        return { activeId: def.id, scripts: [def] };
+      })();
+
+      let state = library.scripts.find(s => s.id === library.activeId) || library.scripts[0];
+
+      function persistLibrary() {
+        state.updatedAt = Date.now();
+        const idx = library.scripts.findIndex(s => s.id === state.id);
+        if (idx >= 0) library.scripts[idx] = state;
+        else library.scripts.unshift(state);
+        library.activeId = state.id;
+        try {
+          localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let saveTimer = null;
+      function saveState() {
+        const st = document.getElementById('save-status');
+        if (st) st.textContent = 'Sauvegarde…';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          persistLibrary();
+          if (st) st.textContent = 'Hors-ligne · ' + new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+        }, 200);
+      }
+
+      function openScriptsDesk() {
+        persistLibrary();
+        renderScriptsLibrary();
+        openModal('modal-scripts');
+        setTimeout(() => document.getElementById('new-script-title')?.focus(), 50);
+      }
+
+      function renderScriptsLibrary() {
+        const list = document.getElementById('scripts-library-list');
+        if (!list) return;
+        const sorted = [...library.scripts].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        list.innerHTML = sorted.map(sc => {
+          const isCur = sc.id === state.id;
+          const sceneCount = (sc.blocks || []).filter(b => b.type === 'scene_heading').length;
+          let wc = 0;
+          (sc.blocks || []).forEach(b => { const t = stripHtml(b.text).trim(); if (t) wc += t.split(/\s+/).length; });
+          return `<div class="s-card" style="${isCur ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+            <div class="s-row">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;">
+                  <span>${escapeHtml(sc.title || 'SANS TITRE')}</span>
+                  ${isCur ? '<span style="font-size:9px;text-transform:uppercase;padding:2px 6px;border-radius:99px;background:var(--accent);color:#fff;">Ouvert</span>' : ''}
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+                  ${sc.settings?.template === 'tv' ? 'Télévision' : 'Long-métrage'} · ${sceneCount} scène${sceneCount > 1 ? 's' : ''} · ${wc} mots
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                ${!isCur ? `<button class="s-mini-btn primary" data-open-sc="${sc.id}">Ouvrir</button>` : ''}
+                <button class="s-mini-btn" data-pdf-sc="${sc.id}" title="Télécharger ce script en PDF">PDF</button>
+                <button class="s-mini-btn" data-dup-sc="${sc.id}">Dupliquer</button>
+                ${library.scripts.length > 1 ? `<button class="s-mini-btn danger" data-del-sc="${sc.id}">Suppr.</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+
+        list.querySelectorAll('[data-open-sc]').forEach(btn => btn.onclick = () => {
+          const target = library.scripts.find(s => s.id === btn.dataset.openSc);
+          if (!target) return;
+          state = target;
+          library.activeId = state.id;
+          persistLibrary();
+          document.getElementById('script-title-input').value = state.title;
+          applyTheme();
+          switchView(state.activeView || 'script');
+          renderSidebar();
+          closeAllModals();
+          toast(`« ${state.title} » ouvert.`);
+        });
+        list.querySelectorAll('[data-pdf-sc]').forEach(btn => btn.onclick = () => {
+          const target = library.scripts.find(s => s.id === btn.dataset.pdfSc);
+          if (!target) return;
+          const bytes = buildPdfFromScripts([target]);
+          downloadBinary(slugify(target.title) + '.pdf', bytes, 'application/pdf');
+          toast(`PDF « ${target.title} » téléchargé !`, 'success');
+        });
+        list.querySelectorAll('[data-dup-sc]').forEach(btn => btn.onclick = () => {
+          const src = library.scripts.find(s => s.id === btn.dataset.dupSc);
+          if (!src) return;
+          const copy = JSON.parse(JSON.stringify(src));
+          copy.id = uid('script');
+          copy.title = (src.title || 'SCRIPT') + ' (COPIE)';
+          copy.updatedAt = Date.now();
+          library.scripts.unshift(copy);
+          state = copy;
+          library.activeId = copy.id;
+          persistLibrary();
+          document.getElementById('script-title-input').value = state.title;
+          applyTheme(); switchView('script'); renderSidebar(); closeAllModals();
+          toast('Script dupliqué !', 'success');
+        });
+        list.querySelectorAll('[data-del-sc]').forEach(btn => btn.onclick = () => {
+          const delId = btn.dataset.delSc;
+          if (library.scripts.length <= 1) return;
+          library.scripts = library.scripts.filter(s => s.id !== delId);
+          if (state.id === delId) {
+            state = library.scripts[0];
+            library.activeId = state.id;
+            document.getElementById('script-title-input').value = state.title;
+            applyTheme(); switchView('script'); renderSidebar();
+          }
+          persistLibrary();
+          renderScriptsLibrary();
+          toast('Script supprimé.');
+        });
+      }
+
+      function toast(msg, type = 'info') {
+        const c = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; setTimeout(() => el.remove(), 220); }, 2300);
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', !!state.dark);
+        document.documentElement.style.setProperty('--script-zoom', state.zoom || 1);
+        document.getElementById('zoom-label').textContent = Math.round((state.zoom || 1) * 100) + '%';
+        document.getElementById('theme-ico-slot').innerHTML = state.dark ? ICONS.sun : ICONS.moon;
+        document.getElementById('btn-pill-act').classList.toggle('hidden', state.settings.template !== 'tv');
+      }
+
+      function getKnownCharacters() {
+        const set = new Set();
+        state.blocks.forEach(b => {
+          if (b.type === 'character') {
+            const n = stripHtml(b.text).replace(/\s*\((CONT'D|V\.O\.|O\.S\.)\)\s*/gi, '').trim().toUpperCase();
+            if (n) set.add(n);
+          }
+        });
+        return Array.from(set).sort();
+      }
+
+      function getKnownLocations() {
+        const set = new Set();
+        state.blocks.forEach(b => {
+          if (b.type === 'scene_heading') {
+            const clean = stripHtml(b.text).trim().toUpperCase().replace(/^(INT\.\/EXT\.|I\/E\.|INT\.|EXT\.)\s*/i, '').split(/\s*[-–—]\s*/)[0].trim();
+            if (clean) set.add(clean);
+          }
+        });
+        return Array.from(set).sort();
+      }
+
+      function computeStats() {
+        let words = 0, scenes = 0, lines = 0;
+        state.blocks.forEach(b => {
+          const t = stripHtml(b.text).trim();
+          if (t) words += t.split(/\s+/).length;
+          if (b.type === 'scene_heading') scenes++;
+          const cpl = b.type === 'dialogue' ? 35 : b.type === 'action' ? 60 : 40;
+          lines += Math.max(1, Math.ceil(Math.max(1, t.length) / cpl)) + (b.type === 'scene_heading' || b.type === 'character' ? 1 : 0.4);
+        });
+        const pages = Math.max(1, Math.ceil(lines / 50));
+        return { words, scenes, pages };
+      }
+
+      function getLocalDateKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function syncDailyWords(currentWords) {
+        const today = getLocalDateKey();
+        if (!state.dailyStats || state.dailyStats.date !== today) {
+          state.dailyStats = { date: today, baselineWords: currentWords };
+        } else if (currentWords < state.dailyStats.baselineWords) {
+          // If the user deletes below the start-of-day count, adjust baseline downward
+          state.dailyStats.baselineWords = currentWords;
+        }
+        return Math.max(0, currentWords - state.dailyStats.baselineWords);
+      }
+
+      function updateStatusBar() {
+        const s = computeStats();
+        const todayWords = syncDailyWords(s.words);
+        document.getElementById('status-stats').textContent = `${s.pages} p. · ~${s.pages} min · ${s.scenes} scène${s.scenes > 1 ? 's' : ''}`;
+        const twEl = document.getElementById('status-total-words');
+        if (twEl) twEl.textContent = `Total : ${s.words} mot${s.words > 1 ? 's' : ''}`;
+        const tdEl = document.getElementById('status-today-words');
+        if (tdEl) tdEl.textContent = `Aujourd'hui : ${todayWords > 0 ? '+' : ''}${todayWords} mot${todayWords > 1 ? 's' : ''}`;
+        document.getElementById('focus-words-text').textContent = `${s.words} mots (+${todayWords} auj.)`;
+        const ab = state.blocks.find(b => b.id === state.activeBlockId);
+        document.getElementById('status-el-type').textContent = ab ? (ELEMENT_META[ab.type]?.label || ab.type) : 'Scénario';
+        document.querySelectorAll('.el-pill').forEach(btn => btn.classList.toggle('active', !!(ab && btn.dataset.eltype === ab.type)));
+        const openC = state.comments.filter(c => !c.resolved).length;
+        const bc = document.getElementById('badge-comments');
+        bc.textContent = openC; bc.classList.toggle('hidden', openC === 0);
+        const bs = document.getElementById('badge-stash');
+        bs.textContent = state.stash.length; bs.classList.toggle('hidden', state.stash.length === 0);
+      }
+
+      /* ---------- RENDER SCRIPT ---------- */
+      let highlightBlockId = null;
+
+      function blockRowHtml(b, sceneNum, showContd) {
+        const meta = ELEMENT_META[b.type] || ELEMENT_META.action;
+        const hasC = state.comments.some(c => c.blockId === b.id && !c.resolved);
+        const hasAlt = b.alternates && b.alternates.length > 0;
+        const isAct = b.id === state.activeBlockId;
+        const content = b.html ? b.html : escapeHtml(b.text || '');
+        const scL = (b.type === 'scene_heading' && state.settings.sceneNumbers) ? `<span class="el-scene-num">${sceneNum}</span>` : '';
+        const scR = (b.type === 'scene_heading' && state.settings.sceneNumbers) ? `<span class="el-scene-num-r">${sceneNum}</span>` : '';
+        const contd = (b.type === 'character' && showContd && !stripHtml(b.text).includes("(CONT'D)"))
+          ? `<span style="margin-left:6px;font-size:0.8em;opacity:0.55;font-weight:400;">(CONT'D)</span>` : '';
+
+        return `<div class="el-row ${isAct ? 'is-active' : ''} ${hasC ? 'has-comment' : ''} ${highlightBlockId === b.id ? 'is-match' : ''}" data-id="${b.id}">
+          ${scL}
+          <div class="el-gutter-left"><button class="gutter-pill" data-action="cycle-type" data-id="${b.id}">${meta.short}</button></div>
+          <div class="el-input el-type-${b.type}" ${contd ? 'style="display:inline-block;width:auto;"' : ''} contenteditable="true" spellcheck="true" data-id="${b.id}" data-placeholder="${escapeHtml(meta.placeholder)}">${content}</div>${contd}
+          ${scR}
+          <div class="el-gutter-right">
+            ${hasAlt ? `<button class="gutter-icon" data-action="view-alts" data-id="${b.id}" title="Alternatives">${ICONS.alt}</button>` : ''}
+            <button class="gutter-icon" data-action="comment" data-id="${b.id}" title="Commenter">${ICONS.comment}</button>
+            <button class="gutter-icon" data-action="stash" data-id="${b.id}" title="Stash">${ICONS.stash}</button>
+            <button class="gutter-icon" data-action="delete" data-id="${b.id}" title="Supprimer">${ICONS.trash}</button>
+          </div>
+        </div>`;
+      }
+
+      function renderScript(focusId = null, atEnd = true) {
+        const container = document.getElementById('script-page');
+        let html = '', scNum = 0, lastSp = null, approxLines = 0, pageNum = 1, i = 0;
+
+        while (i < state.blocks.length) {
+          const b = state.blocks[i];
+          const t = stripHtml(b.text).trim();
+          const est = Math.max(1, Math.ceil(Math.max(1, t.length) / (b.type === 'dialogue' ? 35 : 58))) + (b.type === 'scene_heading' ? 2 : 0.6);
+          approxLines += est;
+          if (approxLines >= 50 && b.type === 'scene_heading') {
+            pageNum++; approxLines = est;
+            html += `<div class="page-break-line">Page ${pageNum}</div>`;
+          }
+          if (b.type === 'scene_heading') { scNum++; lastSp = null; }
+
+          if (b.type === 'character' && !b.dual) {
+            let j = i + 1;
+            while (j < state.blocks.length && (state.blocks[j].type === 'parenthetical' || state.blocks[j].type === 'dialogue') && !state.blocks[j].dual) j++;
+            if (j < state.blocks.length && state.blocks[j].type === 'character' && state.blocks[j].dual) {
+              const left = state.blocks.slice(i, j);
+              let k = j + 1;
+              while (k < state.blocks.length && (state.blocks[k].type === 'parenthetical' || state.blocks[k].type === 'dialogue')) k++;
+              const right = state.blocks.slice(j, k);
+              html += `<div class="dual-group">
+                <button class="dual-break-btn" data-action="break-dual" data-id="${right[0].id}">Double dialogue ×</button>
+                <div class="dual-col">${left.map(lb => blockRowHtml(lb, scNum, false)).join('')}</div>
+                <div class="dual-col">${right.map(rb => blockRowHtml(rb, scNum, false)).join('')}</div>
+              </div>`;
+              i = k; lastSp = null; continue;
+            }
+          }
+
+          let showContd = false;
+          if (b.type === 'character') {
+            const cn = stripHtml(b.text).replace(/\s*\(CONT'D\)\s*/i, '').trim().toUpperCase();
+            if (state.settings.autoContd && cn && lastSp === cn) showContd = true;
+            lastSp = cn || null;
+          }
+          html += blockRowHtml(b, scNum, showContd);
+          i++;
+        }
+
+        container.innerHTML = html;
+        updateStatusBar();
+        if (focusId) focusBlock(focusId, atEnd);
+      }
+
+      function focusBlock(id, atEnd = true) {
+        state.activeBlockId = id;
+        const el = document.querySelector(`.el-input[data-id="${id}"]`);
+        if (!el) return;
+        document.querySelectorAll('.el-row.is-active').forEach(r => r.classList.remove('is-active'));
+        el.closest('.el-row')?.classList.add('is-active');
+        el.focus();
+        try {
+          const r = document.createRange();
+          const s = window.getSelection();
+          r.selectNodeContents(el);
+          r.collapse(!atEnd);
+          s.removeAllRanges(); s.addRange(r);
+        } catch (e) {}
+        updateStatusBar();
+      }
+
+      function jumpToBlock(id) {
+        if (state.activeView !== 'script') switchView('script');
+        highlightBlockId = id;
+        renderScript(id, false);
+        const row = document.querySelector(`.el-row[data-id="${id}"]`);
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => { highlightBlockId = null; document.querySelectorAll('.is-match').forEach(x => x.classList.remove('is-match')); }, 1500);
+      }
+
+      /* ---------- AUTOCOMPLETE ---------- */
+      let ac = { open: false, items: [], idx: 0, blockId: null, mode: null };
+      function showAc(el, items, mode) {
+        const pop = document.getElementById('autocomplete-popup');
+        if (!items.length) return hideAc();
+        ac = { open: true, items, idx: 0, blockId: el.dataset.id, mode };
+        const rect = el.getBoundingClientRect();
+        pop.style.left = Math.min(rect.left, window.innerWidth - 215) + 'px';
+        pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 230) + 'px';
+        pop.innerHTML = items.map((it, i) => `<button class="ac-item ${i === 0 ? 'active' : ''}" data-ac-i="${i}">${escapeHtml(it)}</button>`).join('');
+        pop.classList.remove('hidden');
+      }
+      function hideAc() { ac.open = false; document.getElementById('autocomplete-popup').classList.add('hidden'); }
+      function applyAc(val) {
+        const b = state.blocks.find(x => x.id === ac.blockId);
+        if (!b) return hideAc();
+        if (ac.mode === 'tod') {
+          b.text = stripHtml(b.text).replace(/\s*[-–—]\s*$/, '').trim() + ' - ' + val;
+          b.html = null; hideAc(); saveState();
+          const na = { id: uid('el'), type: 'action', text: '', alternates: [] };
+          state.blocks.splice(state.blocks.findIndex(x => x.id === b.id) + 1, 0, na);
+          renderScript(na.id, true);
+        } else {
+          b.text = val; b.html = null; hideAc(); saveState(); renderScript(b.id, true);
+        }
+      }
+      document.getElementById('autocomplete-popup').addEventListener('mousedown', e => {
+        const btn = e.target.closest('[data-ac-i]');
+        if (!btn) return; e.preventDefault(); applyAc(ac.items[Number(btn.dataset.acI)]);
+      });
+
+      /* ---------- CORE SCRIPT ACTIONS ---------- */
+      function setBlockType(id, type) {
+        const b = state.blocks.find(x => x.id === id);
+        if (!b) return;
+        b.type = type;
+        if (type === 'parenthetical' && b.text && !b.text.startsWith('(')) { b.text = '(' + b.text.replace(/[()]/g, '') + ')'; b.html = null; }
+        saveState(); renderScript(id, true);
+      }
+
+      function performTabAction() {
+        const b = state.blocks.find(x => x.id === state.activeBlockId);
+        if (!b) return;
+        const idx = state.blocks.findIndex(x => x.id === b.id);
+        const inp = document.querySelector(`.el-input[data-id="${b.id}"]`);
+        const trimmed = stripHtml(b.text).trim();
+        if (b.type === 'scene_heading' && inp) showAc(inp, TIMES_OF_DAY, 'tod');
+        else if (b.type === 'action') setBlockType(b.id, 'character');
+        else if (b.type === 'character') {
+          if (!trimmed) setBlockType(b.id, 'action');
+          else { const p = { id: uid('el'), type: 'parenthetical', text: '(', alternates: [] }; state.blocks.splice(idx + 1, 0, p); saveState(); renderScript(p.id, true); }
+        } else if (b.type === 'dialogue') {
+          if (!trimmed) setBlockType(b.id, 'parenthetical');
+          else { const p = { id: uid('el'), type: 'parenthetical', text: '(', alternates: [] }; state.blocks.splice(idx + 1, 0, p); saveState(); renderScript(p.id, true); }
+        } else if (b.type === 'parenthetical') setBlockType(b.id, 'dialogue');
+        else setBlockType(b.id, 'action');
+      }
+
+      function performEnterAction() {
+        const b = state.blocks.find(x => x.id === state.activeBlockId);
+        if (!b) return;
+        const idx = state.blocks.findIndex(x => x.id === b.id);
+        const trimmed = stripHtml(b.text).trim();
+        if (b.type === 'parenthetical' && trimmed && !trimmed.endsWith(')')) { b.text = trimmed + ')'; b.html = null; }
+        if (!trimmed && (b.type === 'character' || b.type === 'dialogue')) { setBlockType(b.id, 'action'); return; }
+        let nt = 'action';
+        if (b.type === 'scene_heading' || b.type === 'shot') nt = 'action';
+        else if (b.type === 'action') nt = state.settings.afterAction || 'action';
+        else if (b.type === 'character' || b.type === 'parenthetical') nt = 'dialogue';
+        else if (b.type === 'dialogue') nt = state.settings.afterDialogue || 'character';
+        else if (b.type === 'transition' || b.type === 'act_break') nt = 'scene_heading';
+        const nb = { id: uid('el'), type: nt, text: '', alternates: [] };
+        state.blocks.splice(idx + 1, 0, nb);
+        saveState(); renderScript(nb.id, true);
+      }
+
+      function toggleDualDialogue(id) {
+        let ci = state.blocks.findIndex(b => b.id === id);
+        while (ci >= 0 && state.blocks[ci].type !== 'character' && state.blocks[ci].type !== 'scene_heading') ci--;
+        if (ci < 0 || state.blocks[ci].type !== 'character') return toast('Placez le curseur sur un personnage ou dialogue.', 'error');
+        const cb = state.blocks[ci];
+        if (cb.dual) { cb.dual = false; toast('Double dialogue dissocié.'); }
+        else {
+          let p = ci - 1;
+          while (p >= 0 && state.blocks[p].type !== 'character' && state.blocks[p].type !== 'scene_heading') p--;
+          if (p < 0 || state.blocks[p].type !== 'character') return toast('Un dialogue précédent est requis.', 'error');
+          cb.dual = true; toast('Double dialogue activé !');
+        }
+        saveState(); renderScript(id, true);
+      }
+
+      function stashBlock(id) {
+        const idx = state.blocks.findIndex(b => b.id === id);
+        if (idx < 0) return;
+        const b = state.blocks[idx];
+        const t = stripHtml(b.text).trim();
+        if (!t) return toast('Bloc vide.', 'error');
+        state.stash.unshift({ id: uid('st'), title: t.slice(0, 32) + (t.length > 32 ? '…' : ''), type: b.type, text: t, ts: Date.now() });
+        if (state.blocks.length > 1) { state.blocks.splice(idx, 1); state.activeBlockId = state.blocks[Math.max(0, idx - 1)].id; }
+        else { b.text = ''; b.html = null; }
+        saveState(); renderScript(state.activeBlockId, true);
+        if (state.activeSidebar === 'stash') renderSidebar();
+        toast('Déplacé dans le Stash !', 'success');
+      }
+
+      function saveAlternate(id) {
+        const b = state.blocks.find(x => x.id === id);
+        if (!b || !stripHtml(b.text).trim()) return toast('Bloc vide.', 'error');
+        b.alternates = b.alternates || [];
+        b.alternates.unshift({ id: uid('alt'), text: stripHtml(b.text).trim(), ts: Date.now() });
+        saveState(); renderScript(id, true); toast('Alternative sauvegardée !', 'success');
+      }
+
+      function openAlternatesModal(id) {
+        const b = state.blocks.find(x => x.id === id);
+        if (!b) return;
+        const alts = b.alternates || [];
+        openGenericModal('Alternatives du bloc', `
+          <div class="s-card" style="background:var(--accent-soft);">
+            <div class="s-label">Version actuelle</div>
+            <div style="font-family:var(--font-script);font-size:12px;margin-top:4px;">${escapeHtml(stripHtml(b.text))}</div>
+          </div>
+          ${alts.length === 0 ? '<p style="font-size:12px;color:var(--text-muted);">Aucune alternative pour ce bloc.</p>' : alts.map((a, i) => `
+            <div class="s-card">
+              <div style="font-family:var(--font-script);font-size:12px;margin-bottom:8px;">${escapeHtml(a.text)}</div>
+              <div style="display:flex;gap:6px;">
+                <button class="s-mini-btn primary" data-swap="${i}">Utiliser</button>
+                <button class="s-mini-btn danger" data-dela="${i}">Suppr.</button>
+              </div>
+            </div>
+          `).join('')}
+          <button id="btn-add-alt-m" class="s-btn-full" style="margin-top:8px;margin-bottom:0;">+ Sauver la version actuelle</button>
+        `);
+        const body = document.getElementById('generic-modal-body');
+        body.querySelectorAll('[data-swap]').forEach(btn => btn.onclick = () => {
+          const i = Number(btn.dataset.swap), old = stripHtml(b.text);
+          b.text = alts[i].text; b.html = null; alts[i].text = old;
+          saveState(); closeAllModals(); renderScript(id, true); toast('Alternative restaurée !');
+        });
+        body.querySelectorAll('[data-dela]').forEach(btn => btn.onclick = () => {
+          alts.splice(Number(btn.dataset.dela), 1); saveState(); openAlternatesModal(id); renderScript();
+        });
+        document.getElementById('btn-add-alt-m').onclick = () => { saveAlternate(id); openAlternatesModal(id); };
+      }
+
+      /* ---------- EDITOR DOM EVENTS ---------- */
+      const sp = document.getElementById('script-page');
+      sp.addEventListener('focusin', e => {
+        const inp = e.target.closest('.el-input');
+        if (!inp) return;
+        state.activeBlockId = inp.dataset.id;
+        document.querySelectorAll('.el-row.is-active').forEach(r => r.classList.remove('is-active'));
+        inp.closest('.el-row')?.classList.add('is-active');
+        updateStatusBar();
+      });
+      sp.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const a = btn.dataset.action, id = btn.dataset.id;
+        if (a === 'delete') {
+          if (state.blocks.length <= 1) { state.blocks[0].text = ''; state.blocks[0].html = null; renderScript(state.blocks[0].id); return; }
+          const idx = state.blocks.findIndex(x => x.id === id);
+          state.blocks.splice(idx, 1); saveState(); renderScript(state.blocks[Math.max(0, idx - 1)].id, true);
+        } else if (a === 'stash') stashBlock(id);
+        else if (a === 'comment') openNewCommentModal(id);
+        else if (a === 'view-alts') openAlternatesModal(id);
+        else if (a === 'break-dual') toggleDualDialogue(id);
+        else if (a === 'cycle-type') {
+          const order = ['scene_heading','action','character','parenthetical','dialogue','shot','transition'];
+          const b = state.blocks.find(x => x.id === id);
+          if (b) setBlockType(id, order[(order.indexOf(b.type) + 1) % order.length]);
+        }
+      });
+      sp.addEventListener('input', e => {
+        const inp = e.target.closest('.el-input');
+        if (!inp) return;
+        const b = state.blocks.find(x => x.id === inp.dataset.id);
+        if (!b) return;
+        const plain = inp.textContent || '';
+        b.text = plain; b.html = inp.innerHTML.includes('<') ? inp.innerHTML : null;
+        if (b.type === 'action' && /^(int\.|ext\.|i\/e\.|int\.\/ext\.)\s?$/i.test(plain.trim())) {
+          b.type = 'scene_heading'; b.text = plain.toUpperCase(); b.html = null; renderScript(b.id, true); saveState(); return;
+        }
+        if (b.type === 'dialogue' && plain === '(') {
+          b.type = 'parenthetical'; b.text = '('; b.html = null; renderScript(b.id, true); saveState(); return;
+        }
+        if (b.type === 'character' && plain.trim().length >= 1) {
+          const q = plain.trim().toUpperCase();
+          const m = getKnownCharacters().filter(c => c.startsWith(q) && c !== q).slice(0, 6);
+          m.length ? showAc(inp, m, 'char') : hideAc();
+        } else hideAc();
+        saveState(); updateStatusBar();
+      });
+      sp.addEventListener('keydown', e => {
+        const inp = e.target.closest('.el-input');
+        if (!inp) return;
+        const b = state.blocks.find(x => x.id === inp.dataset.id);
+        if (!b) return;
+        const idx = state.blocks.findIndex(x => x.id === b.id);
+        if (ac.open) {
+          if (e.key === 'ArrowDown') { e.preventDefault(); ac.idx = (ac.idx + 1) % ac.items.length; document.querySelectorAll('.ac-item').forEach((el, i) => el.classList.toggle('active', i === ac.idx)); return; }
+          if (e.key === 'ArrowUp') { e.preventDefault(); ac.idx = (ac.idx - 1 + ac.items.length) % ac.items.length; document.querySelectorAll('.ac-item').forEach((el, i) => el.classList.toggle('active', i === ac.idx)); return; }
+          if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); applyAc(ac.items[ac.idx]); return; }
+          if (e.key === 'Escape') { e.preventDefault(); hideAc(); return; }
+        }
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); performTabAction(); return; }
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); hideAc(); performEnterAction(); return; }
+        if (e.key === 'Backspace' && (inp.textContent || '') === '' && state.blocks.length > 1) {
+          e.preventDefault(); state.blocks.splice(idx, 1); saveState(); renderScript(state.blocks[Math.max(0, idx - 1)].id, true);
+        }
+      });
+
+      /* ---------- SIDEBARS ---------- */
+      function toggleSidebar(name) { state.activeSidebar = state.activeSidebar === name ? null : name; renderSidebar(); }
+      function renderSidebar() {
+        const panel = document.getElementById('sidebar-panel');
+        const body = document.getElementById('sidebar-body');
+        const title = document.getElementById('sidebar-title');
+        document.querySelectorAll('.rail-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.sidebar === state.activeSidebar));
+        if (!state.activeSidebar) { panel.classList.add('hidden'); return; }
+        panel.classList.remove('hidden');
+
+        if (state.activeSidebar === 'drafts') {
+          title.textContent = 'Versions & brouillons';
+          body.innerHTML = `<button id="btn-snap" class="s-btn-full">+ Créer un instantané (${SHIFT}${MOD}S)</button>` +
+            state.drafts.map((d, i) => `<div class="s-card">
+              <div class="s-row"><strong style="font-size:12px;">${escapeHtml(d.name)}</strong><span style="font-size:10px;color:var(--text-muted);">${d.blocksSnapshot?.length || 0} blocs</span></div>
+              <div style="font-size:10px;color:var(--text-muted);margin:3px 0 8px;">${new Date(d.ts).toLocaleString('fr-CA',{dateStyle:'short',timeStyle:'short'})}</div>
+              <div style="display:flex;gap:6px;"><button class="s-mini-btn" data-rst="${i}">Restaurer</button><button class="s-mini-btn danger" data-dd="${i}">Suppr.</button></div>
+            </div>`).join('');
+          document.getElementById('btn-snap').onclick = takeSnapshot;
+          body.querySelectorAll('[data-rst]').forEach(btn => btn.onclick = () => {
+            const d = state.drafts[Number(btn.dataset.rst)];
+            if (d?.blocksSnapshot) { state.blocks = JSON.parse(JSON.stringify(d.blocksSnapshot)); state.activeBlockId = state.blocks[0]?.id; saveState(); renderScript(); toast('Version restaurée !', 'success'); }
+          });
+          body.querySelectorAll('[data-dd]').forEach(btn => btn.onclick = () => { state.drafts.splice(Number(btn.dataset.dd), 1); saveState(); renderSidebar(); });
+        } else if (state.activeSidebar === 'contents') {
+          title.textContent = 'Sommaire des scènes';
+          let n = 0;
+          const items = state.blocks.filter(b => b.type === 'scene_heading' || b.type === 'act_break');
+          body.innerHTML = items.length ? items.map(sc => {
+            if (sc.type === 'act_break') return `<button class="s-card" style="width:100%;text-align:left;color:var(--accent);font-weight:700;font-size:11px;" data-jmp="${sc.id}">${escapeHtml(stripHtml(sc.text))}</button>`;
+            n++;
+            const bt = state.beats.find(x => x.linkedSceneId === sc.id);
+            return `<button class="s-card" style="width:100%;text-align:left;" data-jmp="${sc.id}">
+              <div style="font-family:var(--font-script);font-size:11px;font-weight:700;">${n}. ${escapeHtml(stripHtml(sc.text))}</div>
+              ${bt ? `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">● ${escapeHtml(bt.title)}</div>` : ''}
+            </button>`;
+          }).join('') : '<p style="font-size:12px;color:var(--text-muted);">Aucune scène détectée.</p>';
+          body.querySelectorAll('[data-jmp]').forEach(btn => btn.onclick = () => jumpToBlock(btn.dataset.jmp));
+        } else if (state.activeSidebar === 'comments') {
+          title.textContent = 'Commentaires';
+          body.innerHTML = `<button id="btn-nc" class="s-btn-full amber">+ Commentaire (${MOD}M)</button>` +
+            (state.comments.length ? state.comments.map((c, i) => `<div class="s-card ${c.resolved ? 'resolved' : 'comment-open'}">
+              <div class="s-row" style="margin-bottom:5px;">
+                <span class="s-label" style="color:var(--amber);">${escapeHtml(c.label || 'Note')}</span>
+                <div style="display:flex;gap:5px;">
+                  ${c.blockId ? `<button class="s-mini-btn" data-jc="${c.blockId}">Voir</button>` : ''}
+                  <button class="s-mini-btn" data-tc="${i}">${c.resolved ? 'Rouvrir' : 'Résolu'}</button>
+                  <button class="s-mini-btn danger" data-dc="${i}">×</button>
+                </div>
+              </div>
+              <div style="font-size:12px;white-space:pre-wrap;">${escapeHtml(c.text)}</div>
+            </div>`).join('') : '<p style="font-size:12px;color:var(--text-muted);">Aucun commentaire.</p>');
+          document.getElementById('btn-nc').onclick = () => openNewCommentModal(null);
+          body.querySelectorAll('[data-jc]').forEach(b => b.onclick = () => jumpToBlock(b.dataset.jc));
+          body.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { state.comments[Number(b.dataset.tc)].resolved = !state.comments[Number(b.dataset.tc)].resolved; saveState(); renderSidebar(); renderScript(); });
+          body.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { state.comments.splice(Number(b.dataset.dc), 1); saveState(); renderSidebar(); renderScript(); });
+        } else if (state.activeSidebar === 'notes') {
+          title.textContent = 'Notes intégrées';
+          body.innerHTML = `<button id="btn-an" class="s-btn-full">+ Nouvelle note</button>` +
+            state.notes.map((n, i) => `<div class="s-card">
+              <div class="s-row" style="margin-bottom:4px;">
+                <select class="s-label" style="background:transparent;border:none;" data-ncat="${i}">
+                  ${['Personnages','Lieux','Recherche','Idées'].map(c => `<option value="${c}" ${n.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+                <button class="s-mini-btn danger" data-dn="${i}">×</button>
+              </div>
+              <input class="s-inline-inp" data-nt="${i}" value="${escapeHtml(n.title)}" placeholder="Titre…" />
+              <textarea class="s-inline-ta" rows="3" data-nc="${i}" placeholder="Contenu…">${escapeHtml(n.content)}</textarea>
+            </div>`).join('');
+          document.getElementById('btn-an').onclick = () => { state.notes.unshift({ id: uid('n'), category: 'Idées', title: 'Nouvelle note', content: '' }); saveState(); renderSidebar(); };
+          body.querySelectorAll('[data-ncat]').forEach(el => el.onchange = () => { state.notes[el.dataset.ncat].category = el.value; saveState(); });
+          body.querySelectorAll('[data-nt]').forEach(el => el.oninput = () => { state.notes[el.dataset.nt].title = el.value; saveState(); });
+          body.querySelectorAll('[data-nc]').forEach(el => el.oninput = () => { state.notes[el.dataset.nc].content = el.value; saveState(); });
+          body.querySelectorAll('[data-dn]').forEach(el => el.onclick = () => { state.notes.splice(Number(el.dataset.dn), 1); saveState(); renderSidebar(); });
+        } else if (state.activeSidebar === 'stash') {
+          title.textContent = 'Stash (Réserve)';
+          body.innerHTML = `<p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;">Touchez <strong>Stash</strong> (ou ${ALT}${isApple ? '⌫' : 'Back'}) pour ranger un bloc et le réinsérer plus tard.</p>` +
+            (state.stash.length ? state.stash.map((st, i) => `<div class="s-card">
+              <div class="s-row" style="margin-bottom:4px;">
+                <input class="s-inline-inp" data-stt="${i}" value="${escapeHtml(st.title)}" />
+                <span class="s-label">${ELEMENT_META[st.type]?.short || 'Bloc'}</span>
+              </div>
+              <textarea class="s-inline-ta" style="font-family:var(--font-script);" rows="2" data-stx="${i}">${escapeHtml(st.text)}</textarea>
+              <div style="display:flex;gap:6px;margin-top:6px;">
+                <button class="s-mini-btn primary" data-sti="${i}">Insérer</button>
+                <button class="s-mini-btn danger" data-std="${i}">Suppr.</button>
+              </div>
+            </div>`).join('') : '<p style="font-size:12px;color:var(--text-muted);">Votre Stash est vide.</p>');
+          body.querySelectorAll('[data-stt]').forEach(el => el.oninput = () => { state.stash[el.dataset.stt].title = el.value; saveState(); });
+          body.querySelectorAll('[data-stx]').forEach(el => el.oninput = () => { state.stash[el.dataset.stx].text = el.value; saveState(); });
+          body.querySelectorAll('[data-sti]').forEach(btn => btn.onclick = () => {
+            const idx = Number(btn.dataset.sti), st = state.stash[idx];
+            const nb = { id: uid('el'), type: st.type || 'action', text: st.text, alternates: [] };
+            const ci = state.blocks.findIndex(x => x.id === state.activeBlockId);
+            state.blocks.splice(ci >= 0 ? ci + 1 : state.blocks.length, 0, nb);
+            state.stash.splice(idx, 1); saveState(); renderScript(nb.id, true); renderSidebar(); toast('Réinséré !', 'success');
+          });
+          body.querySelectorAll('[data-std]').forEach(btn => btn.onclick = () => { state.stash.splice(Number(btn.dataset.std), 1); saveState(); renderSidebar(); updateStatusBar(); });
+        } else if (state.activeSidebar === 'elements') {
+          title.textContent = 'Éléments de l\'histoire';
+          const chars = getKnownCharacters(), locs = getKnownLocations(), cc = {};
+          state.blocks.forEach(b => { if (b.type === 'character') { const n = stripHtml(b.text).replace(/\s*\(CONT'D\)\s*/i,'').trim().toUpperCase(); if (n) cc[n] = (cc[n] || 0) + 1; } });
+          body.innerHTML = `<div class="s-label" style="margin-bottom:6px;">Personnages (${chars.length})</div>` +
+            chars.map((c, idx) => `<div class="s-card s-row" style="padding:8px 10px;"><span style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;"><span style="width:9px;height:9px;border-radius:50%;background:${state.charColors[c] || STORYLINE_COLORS[idx % 5].hex};"></span>${escapeHtml(c)}</span><span style="font-size:11px;color:var(--text-muted);">${cc[c] || 0} répl.</span></div>`).join('') +
+            `<div class="s-label" style="margin:14px 0 6px;">Lieux (${locs.length})</div>` +
+            locs.map(l => `<div class="s-card" style="padding:8px 10px;font-family:var(--font-script);font-size:12px;">${escapeHtml(l)}</div>`).join('');
+        }
+      }
+
+      function takeSnapshot() {
+        state.drafts.unshift({ id: uid('dr'), name: `Version ${state.drafts.length + 1} · ${new Date().toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}`, ts: Date.now(), blocksSnapshot: JSON.parse(JSON.stringify(state.blocks)) });
+        saveState(); if (state.activeSidebar === 'drafts') renderSidebar(); toast('Instantané sauvegardé !', 'success');
+      }
+
+      function openNewCommentModal(blockId) {
+        openGenericModal(blockId ? 'Commenter ce bloc' : 'Commentaire global', `
+          <form id="form-comment" style="display:flex;flex-direction:column;gap:10px;">
+            <input id="c-label" class="s-input" placeholder="Étiquette (ex: Dialogue, Rythme)" />
+            <textarea id="c-text" class="s-textarea" rows="3" required placeholder="Votre commentaire…"></textarea>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" data-close-modal="modal-generic" class="s-mini-btn">Annuler</button>
+              <button type="submit" class="s-mini-btn primary" style="background:var(--amber);border-color:var(--amber);">Ajouter</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('c-text').focus();
+        document.getElementById('form-comment').onsubmit = e => {
+          e.preventDefault();
+          state.comments.unshift({ id: uid('c'), blockId, label: document.getElementById('c-label').value.trim() || 'Note', text: document.getElementById('c-text').value.trim(), resolved: false, ts: Date.now() });
+          saveState(); closeAllModals(); state.activeSidebar = 'comments'; renderSidebar(); renderScript(); toast('Commentaire ajouté.');
+        };
+      }
+
+      /* ---------- PLOT BOARD & OUTLINE (WITH IPAD TOUCH MOVE ◄ / ►) ---------- */
+      let draggedBeatId = null;
+      function renderBoard() {
+        const container = document.getElementById('board-columns');
+        container.innerHTML = state.acts.map((act, actIdx) => {
+          const beats = state.beats.filter(b => b.actId === act.id);
+          return `<div class="board-col" data-act-id="${act.id}">
+            <div class="col-head">
+              <input class="col-title-inp" data-at="${act.id}" value="${escapeHtml(act.title)}" />
+              <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-script);">${beats.length}</span>
+            </div>
+            <div class="cards-list">
+              ${beats.map(bt => {
+                const hex = STORYLINE_COLORS.find(c => c.id === bt.color)?.hex || '#4f46e5';
+                const sc = bt.linkedSceneId ? state.blocks.find(b => b.id === bt.linkedSceneId) : null;
+                return `<div class="beat-card" draggable="true" data-bid="${bt.id}" style="border-left:4px solid ${hex};">
+                  <div class="beat-top">
+                    <span class="beat-title">${escapeHtml(bt.title)}</span>
+                    <button class="s-mini-btn" style="padding:2px 6px;font-size:10px;" data-eb="${bt.id}">Éditer</button>
+                  </div>
+                  <p class="beat-desc">${escapeHtml(bt.desc)}</p>
+                  <div class="beat-footer">
+                    ${sc ? `<button class="beat-link" data-js="${sc.id}">↳ ${escapeHtml(stripHtml(sc.text))}</button>` : '<span></span>'}
+                    <div class="beat-move-btns">
+                      ${actIdx > 0 ? `<button class="beat-move-btn" data-mv="${bt.id}" data-dir="-1" title="Acte précédent">◄</button>` : ''}
+                      ${actIdx < state.acts.length - 1 ? `<button class="beat-move-btn" data-mv="${bt.id}" data-dir="1" title="Acte suivant">►</button>` : ''}
+                    </div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+            <button class="btn-add-dashed" data-ab="${act.id}">+ Ajouter un beat</button>
+          </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-at]').forEach(el => el.oninput = () => { const a = state.acts.find(x => x.id === el.dataset.at); if (a) { a.title = el.value; saveState(); } });
+        container.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => openBeatModal(null, b.dataset.ab));
+        container.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => openBeatModal(b.dataset.eb));
+        container.querySelectorAll('[data-js]').forEach(b => b.onclick = () => jumpToBlock(b.dataset.js));
+        container.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+          const bt = state.beats.find(x => x.id === b.dataset.mv);
+          if (!bt) return;
+          const curIdx = state.acts.findIndex(a => a.id === bt.actId);
+          const nextAct = state.acts[curIdx + Number(b.dataset.dir)];
+          if (nextAct) { bt.actId = nextAct.id; saveState(); renderBoard(); }
+        });
+        container.querySelectorAll('.beat-card').forEach(card => {
+          card.addEventListener('dragstart', () => { draggedBeatId = card.dataset.bid; card.classList.add('dragging'); });
+          card.addEventListener('dragend', () => { draggedBeatId = null; card.classList.remove('dragging'); container.querySelectorAll('.board-col').forEach(c => c.classList.remove('drag-over')); });
+        });
+        container.querySelectorAll('.board-col').forEach(col => {
+          col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
+          col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+          col.addEventListener('drop', e => {
+            e.preventDefault(); col.classList.remove('drag-over');
+            const bt = state.beats.find(x => x.id === draggedBeatId);
+            if (bt) { bt.actId = col.dataset.actId; saveState(); renderBoard(); }
+          });
+        });
+      }
+
+      function renderOutline() {
+        const c = document.getElementById('outline-list');
+        c.innerHTML = state.acts.map(act => {
+          const beats = state.beats.filter(b => b.actId === act.id);
+          return `<div class="outline-act-title">${escapeHtml(act.title)}</div>` +
+            (beats.length ? beats.map((bt, idx) => {
+              const hex = STORYLINE_COLORS.find(x => x.id === bt.color)?.hex || '#4f46e5';
+              const sc = bt.linkedSceneId ? state.blocks.find(b => b.id === bt.linkedSceneId) : null;
+              return `<div class="outline-card">
+                <div class="outline-num" style="background:${hex};">${idx + 1}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:14px;">${escapeHtml(bt.title)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin:3px 0 8px;">${escapeHtml(bt.desc)}</div>
+                  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                    ${sc ? `<button class="beat-link" data-oj="${sc.id}">→ ${escapeHtml(stripHtml(sc.text))}</button>` : `<button class="s-mini-btn primary" data-ocs="${bt.id}">+ Créer la scène</button>`}
+                    <button class="s-mini-btn" data-oe="${bt.id}">Modifier</button>
+                  </div>
+                </div>
+              </div>`;
+            }).join('') : '<p style="font-size:12px;color:var(--text-muted);font-style:italic;">Aucun beat dans cet acte.</p>');
+        }).join('');
+        c.querySelectorAll('[data-oj]').forEach(b => b.onclick = () => jumpToBlock(b.dataset.oj));
+        c.querySelectorAll('[data-oe]').forEach(b => b.onclick = () => openBeatModal(b.dataset.oe));
+        c.querySelectorAll('[data-ocs]').forEach(b => b.onclick = () => {
+          const bt = state.beats.find(x => x.id === b.dataset.ocs);
+          if (!bt) return;
+          const sc = { id: uid('el'), type: 'scene_heading', text: 'INT. ' + bt.title.toUpperCase() + ' - JOUR', alternates: [] };
+          state.blocks.push(sc, { id: uid('el'), type: 'action', text: bt.desc || '', alternates: [] });
+          bt.linkedSceneId = sc.id; saveState(); jumpToBlock(sc.id); toast('Scène créée !', 'success');
+        });
+      }
+
+      function openBeatModal(beatId = null, defaultActId = null) {
+        const bt = beatId ? state.beats.find(b => b.id === beatId) : null;
+        const scenes = state.blocks.filter(b => b.type === 'scene_heading');
+        openGenericModal(bt ? 'Modifier le beat' : 'Nouveau beat', `
+          <form id="form-beat" style="display:flex;flex-direction:column;gap:10px;">
+            <div><span class="field-label">Titre</span><input id="bt-title" class="s-input" required value="${escapeHtml(bt?.title || '')}" /></div>
+            <div><span class="field-label">Résumé / Notes</span><textarea id="bt-desc" class="s-textarea" rows="3">${escapeHtml(bt?.desc || '')}</textarea></div>
+            <div class="grid-2">
+              <div><span class="field-label">Acte</span><select id="bt-act" class="s-select">${state.acts.map(a => `<option value="${a.id}" ${(bt?.actId || defaultActId || state.acts[0].id) === a.id ? 'selected' : ''}>${escapeHtml(a.title)}</option>`).join('')}</select></div>
+              <div><span class="field-label">Intrigue</span><select id="bt-color" class="s-select">${STORYLINE_COLORS.map(c => `<option value="${c.id}" ${(bt?.color || 'indigo') === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select></div>
+            </div>
+            <div><span class="field-label">Scène liée</span><select id="bt-scene" class="s-select" style="font-family:var(--font-script);"><option value="">— Aucune —</option>${scenes.map(sc => `<option value="${sc.id}" ${bt?.linkedSceneId === sc.id ? 'selected' : ''}>${escapeHtml(stripHtml(sc.text))}</option>`).join('')}</select></div>
+            <div class="s-row" style="margin-top:6px;">
+              ${bt ? `<button type="button" id="btn-del-beat" class="s-mini-btn danger">Supprimer</button>` : '<span></span>'}
+              <div style="display:flex;gap:8px;"><button type="button" data-close-modal="modal-generic" class="s-mini-btn">Annuler</button><button type="submit" class="s-mini-btn primary">${bt ? 'Enregistrer' : 'Créer'}</button></div>
+            </div>
+          </form>
+        `);
+        document.getElementById('bt-title').focus();
+        if (bt) document.getElementById('btn-del-beat').onclick = () => { state.beats = state.beats.filter(x => x.id !== bt.id); saveState(); closeAllModals(); renderBoard(); renderOutline(); };
+        document.getElementById('form-beat').onsubmit = e => {
+          e.preventDefault();
+          const data = { title: document.getElementById('bt-title').value.trim(), desc: document.getElementById('bt-desc').value.trim(), actId: document.getElementById('bt-act').value, color: document.getElementById('bt-color').value, linkedSceneId: document.getElementById('bt-scene').value || null };
+          if (bt) Object.assign(bt, data); else state.beats.push({ id: uid('b'), ...data });
+          saveState(); closeAllModals(); renderBoard(); renderOutline(); toast(bt ? 'Beat mis à jour.' : 'Beat créé !', 'success');
+        };
+      }
+
+      /* ---------- VIEW SWITCHING, FOCUS & SPRINT ---------- */
+      function switchView(view) {
+        state.activeView = view;
+        document.querySelectorAll('.view-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+        document.getElementById('view-script').classList.toggle('hidden', view !== 'script');
+        document.getElementById('script-toolbar').classList.toggle('hidden', view !== 'script');
+        document.getElementById('view-board').classList.toggle('hidden', view !== 'board');
+        document.getElementById('view-outline').classList.toggle('hidden', view !== 'outline');
+        if (view === 'board') renderBoard();
+        if (view === 'outline') renderOutline();
+        if (view === 'script') renderScript();
+        saveState();
+      }
+
+      function toggleFocusMode() {
+        document.body.classList.toggle('focus-mode');
+        toast(document.body.classList.contains('focus-mode') ? 'Mode Focus activé' : 'Mode Focus désactivé');
+      }
+
+      let sprintInterval = null, sprintSec = 0;
+      function toggleSprintTimer() {
+        const d = document.getElementById('sprint-display'), ft = document.getElementById('focus-timer-text');
+        if (sprintInterval) { clearInterval(sprintInterval); sprintInterval = null; d.classList.add('hidden'); return toast('Sprint arrêté.'); }
+        sprintSec = (state.settings.sprintMinutes || 25) * 60;
+        const startW = computeStats().words;
+        const fmt = () => { const s = String(Math.floor(sprintSec/60)).padStart(2,'0') + ':' + String(sprintSec%60).padStart(2,'0'); d.textContent = s; ft.textContent = s; };
+        fmt(); d.classList.remove('hidden'); toast(`Sprint de ${state.settings.sprintMinutes || 25} min lancé !`, 'success');
+        sprintInterval = setInterval(() => {
+          sprintSec--; fmt();
+          if (sprintSec <= 0) { clearInterval(sprintInterval); sprintInterval = null; d.classList.add('hidden'); toast(`Sprint terminé ! +${Math.max(0, computeStats().words - startW)} mots.`, 'success'); }
+        }, 1000);
+      }
+
+      /* ---------- MODALS, COMMAND PALETTE & SEARCH ---------- */
+      function openModal(id) { closeAllModals(); document.getElementById(id)?.classList.remove('hidden'); }
+      function closeAllModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden')); }
+      function openGenericModal(title, html) {
+        document.getElementById('generic-modal-title').textContent = title;
+        document.getElementById('generic-modal-body').innerHTML = html;
+        openModal('modal-generic');
+      }
+
+      const COMMANDS = [
+        { label: 'Élément : Intitulé de scène', shortcut: `${MOD}1`, cat: 'Éléments', run: () => setBlockType(state.activeBlockId, 'scene_heading') },
+        { label: 'Élément : Action', shortcut: `${MOD}2`, cat: 'Éléments', run: () => setBlockType(state.activeBlockId, 'action') },
+        { label: 'Élément : Personnage', shortcut: `${MOD}3`, cat: 'Éléments', run: () => setBlockType(state.activeBlockId, 'character') },
+        { label: 'Élément : Didascalie', shortcut: `${MOD}4`, cat: 'Éléments', run: () => setBlockType(state.activeBlockId, 'parenthetical') },
+        { label: 'Élément : Dialogue', shortcut: `${MOD}5`, cat: 'Éléments', run: () => setBlockType(state.activeBlockId, 'dialogue') },
+        { label: 'Élément : Plan / Shot', shortcut: `${MOD}6`, cat: 'Éléments', run: () => setBlockType(state.activeBlockId, 'shot') },
+        { label: 'Élément : Transition', shortcut: `${MOD}7`, cat: 'Éléments', run: () => setBlockType(state.activeBlockId, 'transition') },
+        { label: 'Double dialogue (activer/dissocier)', shortcut: `${ALT}${MOD}U`, cat: 'Format', run: () => toggleDualDialogue(state.activeBlockId) },
+        { label: 'Bloc en MAJUSCULES', shortcut: `${SHIFT}${MOD}U`, cat: 'Format', run: () => { const b = state.blocks.find(x => x.id === state.activeBlockId); if (b) { b.text = stripHtml(b.text).toUpperCase(); b.html = null; saveState(); renderScript(b.id); } } },
+        { label: 'Envoyer dans le Stash', shortcut: `${ALT}${isApple ? '⌫' : 'Back'}`, cat: 'Outils', run: () => stashBlock(state.activeBlockId) },
+        { label: 'Sauver comme alternative', shortcut: `${ALT}${MOD}A`, cat: 'Outils', run: () => saveAlternate(state.activeBlockId) },
+        { label: 'Voir les alternatives du bloc', shortcut: `${SHIFT}${MOD}A`, cat: 'Outils', run: () => openAlternatesModal(state.activeBlockId) },
+        { label: 'Nouveau commentaire global', shortcut: `${MOD}M`, cat: 'Outils', run: () => openNewCommentModal(null) },
+        { label: 'Commenter le bloc actif', shortcut: `${ALT}${MOD}M`, cat: 'Outils', run: () => openNewCommentModal(state.activeBlockId) },
+        { label: 'Créer un instantané (version)', shortcut: `${SHIFT}${MOD}S`, cat: 'Versions', run: takeSnapshot },
+        { label: 'Vue : Plot Board', shortcut: `${ALT}${MOD}B`, cat: 'Vues', run: () => switchView('board') },
+        { label: 'Vue suivante (Scénario/Board/Plan)', shortcut: `${ALT}${MOD}→`, cat: 'Vues', run: () => { const o = ['script','board','outline']; switchView(o[(o.indexOf(state.activeView)+1)%3]); } },
+        { label: 'Panneau : Versions / Brouillons', shortcut: `${ALT}${MOD}1`, cat: 'Panneaux', run: () => toggleSidebar('drafts') },
+        { label: 'Panneau : Sommaire des scènes', shortcut: `${ALT}${MOD}2`, cat: 'Panneaux', run: () => toggleSidebar('contents') },
+        { label: 'Panneau : Commentaires', shortcut: `${ALT}${MOD}3`, cat: 'Panneaux', run: () => toggleSidebar('comments') },
+        { label: 'Panneau : Notes', shortcut: `${ALT}${MOD}4`, cat: 'Panneaux', run: () => toggleSidebar('notes') },
+        { label: 'Panneau : Stash (Réserve)', shortcut: `${ALT}${MOD}5`, cat: 'Panneaux', run: () => toggleSidebar('stash') },
+        { label: 'Panneau : Éléments (Perso/Lieux)', shortcut: `${ALT}${MOD}6`, cat: 'Panneaux', run: () => toggleSidebar('elements') },
+        { label: 'Recherche globale', shortcut: `${MOD}F`, cat: 'Nav', run: openGlobalSearch },
+        { label: 'Mode Focus', shortcut: `${MOD}D`, cat: 'Focus', run: toggleFocusMode },
+        { label: 'Minuteur de sprint (25 min)', shortcut: `${ALT}${MOD}T`, cat: 'Focus', run: toggleSprintTimer },
+        { label: 'Zoom avant / arrière', shortcut: `${MOD}= / -`, cat: 'Vue', run: () => setZoom(state.zoom + 0.1) },
+        { label: 'Exporter / Imprimer', shortcut: `${MOD}E`, cat: 'Fichier', run: () => openModal('modal-export') },
+        { label: 'Nouveau script / Mes scripts', shortcut: `${MOD}O`, cat: 'Fichier', run: openScriptsDesk },
+        { label: 'Retour au bureau (Mes scripts)', shortcut: `${MOD}W`, cat: 'Fichier', run: openScriptsDesk },
+        { label: 'Paramètres & raccourcis', shortcut: `${MOD},`, cat: 'Fichier', run: () => openSettingsTab('general') },
+        { label: 'Thème clair / sombre', shortcut: '', cat: 'Vue', run: () => { state.dark = !state.dark; applyTheme(); saveState(); } },
+      ];
+
+      function openCommandPalette() { openModal('modal-cmd'); const i = document.getElementById('cmd-search-input'); i.value = ''; renderCmdList(''); i.focus(); }
+      function renderCmdList(q) {
+        const s = q.trim().toLowerCase();
+        const fl = COMMANDS.filter(c => !s || c.label.toLowerCase().includes(s) || c.cat.toLowerCase().includes(s));
+        const list = document.getElementById('cmd-list');
+        list.innerHTML = fl.map(c => `<button class="cmd-item" data-ci="${COMMANDS.indexOf(c)}">
+          <span style="display:flex;align-items:center;gap:8px;"><span class="cmd-cat">${c.cat}</span><span>${c.label}</span></span>
+          ${c.shortcut ? `<kbd class="kbd">${c.shortcut}</kbd>` : ''}
+        </button>`).join('') || '<p style="text-align:center;font-size:12px;color:var(--text-muted);padding:16px;">Aucune commande trouvée.</p>';
+        list.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { closeAllModals(); COMMANDS[Number(b.dataset.ci)].run(); });
+      }
+
+      function openGlobalSearch() { openModal('modal-search'); const i = document.getElementById('global-search-input'); i.value = ''; renderGlobalSearch(''); i.focus(); }
+      function renderGlobalSearch(q) {
+        const s = q.trim().toLowerCase(), out = document.getElementById('global-search-results');
+        if (!s) { out.innerHTML = '<p style="text-align:center;font-size:12px;color:var(--text-muted);padding:16px;">Tapez un mot-clé pour chercher partout.</p>'; return; }
+        const res = [];
+        state.blocks.forEach(b => {
+          const t = stripHtml(b.text);
+          if (t.toLowerCase().includes(s)) res.push({ g: 'Scénario', t, fn: () => jumpToBlock(b.id) });
+          (b.alternates || []).forEach(a => { if (a.text.toLowerCase().includes(s)) res.push({ g: 'Alternative', t: a.text, fn: () => { jumpToBlock(b.id); openAlternatesModal(b.id); } }); });
+        });
+        state.notes.forEach(n => { if ((n.title+' '+n.content).toLowerCase().includes(s)) res.push({ g: 'Note', t: n.title + ' — ' + n.content, fn: () => { state.activeSidebar='notes'; renderSidebar(); } }); });
+        state.stash.forEach(st => { if ((st.title+' '+st.text).toLowerCase().includes(s)) res.push({ g: 'Stash', t: st.text, fn: () => { state.activeSidebar='stash'; renderSidebar(); } }); });
+        state.beats.forEach(bt => { if ((bt.title+' '+bt.desc).toLowerCase().includes(s)) res.push({ g: 'Beat', t: bt.title + ' — ' + bt.desc, fn: () => switchView('board') }); });
+        out.innerHTML = res.map((r, i) => `<button class="cmd-item" style="flex-direction:column;align-items:flex-start;gap:2px;" data-gs="${i}">
+          <span class="s-label">${r.g}</span><span style="font-size:12px;color:var(--text-secondary);">${escapeHtml(r.t.slice(0,95))}</span>
+        </button>`).join('') || '<p style="text-align:center;font-size:12px;color:var(--text-muted);padding:16px;">Aucun résultat.</p>';
+        out.querySelectorAll('[data-gs]').forEach(b => b.onclick = () => { closeAllModals(); res[Number(b.dataset.gs)].fn(); });
+      }
+
+      function openSettingsTab(tab) {
+        openModal('modal-settings');
+        document.getElementById('set-template').value = state.settings.template;
+        document.getElementById('set-after-action').value = state.settings.afterAction;
+        document.getElementById('set-after-dialogue').value = state.settings.afterDialogue;
+        document.getElementById('set-scene-numbers').checked = !!state.settings.sceneNumbers;
+        document.getElementById('set-auto-contd').checked = !!state.settings.autoContd;
+        document.getElementById('set-sprint-mins').value = state.settings.sprintMinutes || 25;
+        document.querySelectorAll('.stab-btn').forEach(b => b.classList.toggle('active', b.dataset.stab === tab));
+        ['general','shortcuts','ipad'].forEach(t => document.getElementById('stab-' + t).classList.toggle('hidden', t !== tab));
+        if (tab === 'shortcuts') {
+          document.getElementById('shortcuts-table-container').innerHTML = COMMANDS.filter(c => c.shortcut).map(c =>
+            `<div class="shortcut-row"><span>${c.label}</span><kbd class="kbd">${c.shortcut}</kbd></div>`
+          ).join('');
+        }
+      }
+
+      function setZoom(z) { state.zoom = Math.max(0.75, Math.min(1.5, Math.round(z * 10) / 10)); applyTheme(); saveState(); }
+
+      /* ---------- PURE-JS OFFLINE PDF GENERATOR & PARSER ---------- */
+      function slugify(s) {
+        return String(s || 'scenario').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'scenario';
+      }
+
+      function downloadBinary(name, uint8, mime = 'application/pdf') {
+        const blob = new Blob([uint8], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function pdfEscapeStr(str) {
+        // WinAnsi safe encoding for French accents in Type1 Courier PDF
+        let out = '';
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          const code = ch.charCodeAt(0);
+          if (ch === '\\') out += '\\\\';
+          else if (ch === '(') out += '\\(';
+          else if (ch === ')') out += '\\)';
+          else if (code >= 32 && code <= 126) out += ch;
+          else if (code === 0x2019 || code === 0x2018) out += "'";
+          else if (code === 0x201C || code === 0x201D || code === 0x00AB || code === 0x00BB) out += '"';
+          else if (code === 0x2013 || code === 0x2014) out += '-';
+          else if (code === 0x2026) out += '...';
+          else if (code === 0x0153) out += 'oe';
+          else if (code === 0x0152) out += 'OE';
+          else if (code >= 160 && code <= 255) out += '\\' + code.toString(8).padStart(3, '0');
+          else out += ' ';
+        }
+        return out;
+      }
+
+      function wrapLines(text, maxChars) {
+        const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
+        if (!words.length || !words[0]) return [''];
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          if (!cur) cur = w;
+          else if (cur.length + 1 + w.length <= maxChars) cur += ' ' + w;
+          else { lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function buildPdfFromScripts(scriptsArray) {
+        // Standard US Letter: 612 x 792 pt, Courier 12pt (~7.2pt char width)
+        const PAGE_W = 612, PAGE_H = 792, TOP_Y = 720, BOT_Y = 64, LINE_H = 14;
+        const pageStreams = [];
+
+        scriptsArray.forEach(sc => {
+          // Title page
+          const tLines = [];
+          const titleText = (sc.title || 'SANS TITRE').toUpperCase();
+          tLines.push('BT');
+          tLines.push('/F2 16 Tf');
+          const tx = Math.max(72, Math.round((PAGE_W - titleText.length * 9.6) / 2));
+          tLines.push(`1 0 0 1 ${tx} 480 Tm (${pdfEscapeStr(titleText)}) Tj`);
+          tLines.push('/F1 10 Tf');
+          const sub = 'Cree avec MarcScript';
+          tLines.push(`1 0 0 1 ${Math.round((PAGE_W - sub.length * 6) / 2)} 440 Tm (${pdfEscapeStr(sub)}) Tj`);
+          tLines.push('ET');
+          pageStreams.push(tLines.join('\n'));
+
+          let cmds = [];
+          let y = TOP_Y;
+          let pageNum = 1;
+          let sceneNum = 0;
+
+          const finishPage = () => {
+            if (cmds.length) {
+              cmds.push(`BT /F1 10 Tf 1 0 0 1 540 752 Tm (${pageNum}.) Tj ET`);
+              pageStreams.push(cmds.join('\n'));
+              cmds = [];
+            }
+            pageNum++;
+            y = TOP_Y;
+          };
+
+          const emitLine = (text, x, font = '/F1', size = 12) => {
+            if (y < BOT_Y) finishPage();
+            cmds.push(`BT ${font} ${size} Tf 1 0 0 1 ${x} ${y} Tm (${pdfEscapeStr(text)}) Tj ET`);
+            y -= LINE_H;
+          };
+
+          const blocks = sc.blocks || [];
+          blocks.forEach(b => {
+            let txt = stripHtml(b.text || '').trim();
+            if (!txt) return;
+            if (b.type === 'scene_heading') {
+              sceneNum++;
+              if (y !== TOP_Y) y -= LINE_H;
+              if (y < BOT_Y + LINE_H * 2) finishPage();
+              const upper = txt.toUpperCase();
+              const lines = wrapLines(upper, 60);
+              if (sc.settings?.sceneNumbers) {
+                cmds.push(`BT /F2 11 Tf 1 0 0 1 54 ${y} Tm (${sceneNum}) Tj ET`);
+                cmds.push(`BT /F2 11 Tf 1 0 0 1 552 ${y} Tm (${sceneNum}) Tj ET`);
+              }
+              lines.forEach(ln => emitLine(ln, 108, '/F2', 12));
+              y -= Math.round(LINE_H * 0.4);
+            } else if (b.type === 'action') {
+              if (y !== TOP_Y) y -= Math.round(LINE_H * 0.4);
+              wrapLines(txt, 61).forEach(ln => emitLine(ln, 108, '/F1', 12));
+            } else if (b.type === 'character') {
+              if (y !== TOP_Y) y -= Math.round(LINE_H * 0.7);
+              if (y < BOT_Y + LINE_H * 2) finishPage();
+              emitLine(txt.toUpperCase(), 266, '/F2', 12);
+            } else if (b.type === 'parenthetical') {
+              if (!txt.startsWith('(')) txt = '(' + txt;
+              if (!txt.endsWith(')')) txt += ')';
+              wrapLines(txt, 28).forEach(ln => emitLine(ln, 224, '/F3', 11.5));
+            } else if (b.type === 'dialogue') {
+              wrapLines(txt, 36).forEach(ln => emitLine(ln, 180, '/F1', 12));
+            } else if (b.type === 'shot') {
+              if (y !== TOP_Y) y -= Math.round(LINE_H * 0.5);
+              wrapLines(txt.toUpperCase(), 60).forEach(ln => emitLine(ln, 108, '/F2', 12));
+            } else if (b.type === 'transition') {
+              if (y !== TOP_Y) y -= Math.round(LINE_H * 0.5);
+              const up = txt.toUpperCase();
+              const x = Math.max(260, 540 - Math.round(up.length * 7.2));
+              emitLine(up, x, '/F2', 12);
+              y -= Math.round(LINE_H * 0.4);
+            } else if (b.type === 'act_break') {
+              if (y !== TOP_Y) y -= LINE_H;
+              const up = txt.toUpperCase();
+              const x = Math.max(108, Math.round((PAGE_W - up.length * 7.2) / 2));
+              emitLine(up, x, '/F2', 12);
+              y -= Math.round(LINE_H * 0.6);
+            }
+          });
+          if (cmds.length) finishPage();
+        });
+
+        // Assemble PDF 1.4 objects
+        const objects = [];
+        const addObj = body => { objects.push(body); return objects.length; };
+        const catalogId = addObj(''); // 1
+        const pagesId = addObj('');   // 2
+        const f1Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>'); // 3
+        const f2Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>'); // 4
+        const f3Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Oblique /Encoding /WinAnsiEncoding >>'); // 5
+
+        const pageIds = [];
+        pageStreams.forEach(st => {
+          const contentId = addObj(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+          const pId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R /F3 ${f3Id} 0 R >> >> /Contents ${contentId} 0 R >>`);
+          pageIds.push(`${pId} 0 R`);
+        });
+
+        objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+        objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.join(' ')}] /Count ${pageIds.length} >>`;
+
+        let pdf = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+        const offsets = [0];
+        objects.forEach((body, idx) => {
+          offsets.push(pdf.length);
+          pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+        });
+        const xrefPos = pdf.length;
+        pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objects.length; i++) {
+          pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        }
+        pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+        const bytes = new Uint8Array(pdf.length);
+        for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+        return bytes;
+      }
+
+      async function inflateBytes(u8) {
+        if (typeof DecompressionStream === 'undefined') return null;
+        for (const fmt of ['deflate', 'deflate-raw']) {
+          try {
+            const ds = new DecompressionStream(fmt);
+            const writer = ds.writable.getWriter();
+            writer.write(u8);
+            writer.close();
+            const res = new Response(ds.readable);
+            const buf = await res.arrayBuffer();
+            return new Uint8Array(buf);
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      function decodePdfLiteral(raw) {
+        let out = '';
+        for (let i = 0; i < raw.length; i++) {
+          const ch = raw[i];
+          if (ch === '\\' && i + 1 < raw.length) {
+            const next = raw[++i];
+            if (next === 'n') out += ' ';
+            else if (next === 'r') out += ' ';
+            else if (next === 't') out += ' ';
+            else if (next === '(' || next === ')' || next === '\\') out += next;
+            else if (/[0-7]/.test(next)) {
+              let oct = next;
+              while (oct.length < 3 && i + 1 < raw.length && /[0-7]/.test(raw[i + 1])) oct += raw[++i];
+              out += String.fromCharCode(parseInt(oct, 8));
+            } else out += next;
+          } else out += ch;
+        }
+        return out;
+      }
+
+      function parseToUnicodeCMap(text) {
+        const map = new Map();
+        const bfcharRe = /beginbfchar([\s\S]*?)endbfchar/g;
+        let m;
+        while ((m = bfcharRe.exec(text)) !== null) {
+          const lineRe = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+          let lm;
+          while ((lm = lineRe.exec(m[1])) !== null) {
+            const code = lm[1].toUpperCase();
+            const uni = lm[2];
+            let ch = '';
+            for (let i = 0; i + 3 < uni.length; i += 4) ch += String.fromCharCode(parseInt(uni.slice(i, i + 4), 16));
+            if (ch) map.set(code, ch);
+          }
+        }
+        const bfrangeRe = /beginbfrange([\s\S]*?)endbfrange/g;
+        while ((m = bfrangeRe.exec(text)) !== null) {
+          const lineRe = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+          let lm;
+          while ((lm = lineRe.exec(m[1])) !== null) {
+            const start = parseInt(lm[1], 16);
+            const end = parseInt(lm[2], 16);
+            const dst = parseInt(lm[3], 16);
+            const padLen = lm[1].length;
+            const limit = Math.min(end, start + 512);
+            for (let c = start; c <= limit; c++) {
+              map.set(c.toString(16).toUpperCase().padStart(padLen, '0'), String.fromCharCode(dst + (c - start)));
+            }
+          }
+        }
+        return map;
+      }
+
+      function decodePdfHex(hex, cmap = null) {
+        const clean = hex.replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
+        if (!clean) return '';
+        if (cmap && cmap.size > 0) {
+          // Try 4-hex-digit (CID) lookup first, then 2-hex-digit
+          let out = '';
+          for (let i = 0; i < clean.length;) {
+            const k4 = clean.slice(i, i + 4);
+            const k2 = clean.slice(i, i + 2);
+            if (k4.length === 4 && cmap.has(k4)) { out += cmap.get(k4); i += 4; }
+            else if (k2.length === 2 && cmap.has(k2)) { out += cmap.get(k2); i += 2; }
+            else if (k4.length === 4) { out += String.fromCharCode(parseInt(k4, 16)); i += 4; }
+            else { out += String.fromCharCode(parseInt(k2, 16)); i += 2; }
+          }
+          return out;
+        }
+        let out = '';
+        if (clean.length >= 4 && clean.slice(0, 4) === 'FEFF') {
+          for (let i = 4; i + 3 < clean.length; i += 4) out += String.fromCharCode(parseInt(clean.slice(i, i + 4), 16));
+        } else {
+          for (let i = 0; i + 1 < clean.length; i += 2) {
+            const code = parseInt(clean.slice(i, i + 2), 16);
+            if (code >= 32 && code <= 255) out += String.fromCharCode(code);
+          }
+        }
+        return out;
+      }
+
+      function extractPdfTextItemsFromStream(str, cmap = null) {
+        const items = [];
+        const btRe = /BT([\s\S]*?)ET/g;
+        let m;
+        while ((m = btRe.exec(str)) !== null) {
+          const block = m[1];
+          let x = 108, y = 700, leading = 14;
+          const tokenRe = /([-+]?\d*\.?\d+)\s+TL|([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+Tm|([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+T[dD]|T\*|\((?:\\.|[^\\)])*\)\s*Tj|\[([\s\S]*?)\]\s*TJ|<([0-9A-Fa-f\s]+)>\s*Tj/g;
+          let t;
+          while ((t = tokenRe.exec(block)) !== null) {
+            if (t[1] !== undefined) { leading = Math.abs(parseFloat(t[1])) || 14; }
+            else if (t[2] !== undefined) { x = parseFloat(t[6]); y = parseFloat(t[7]); }
+            else if (t[8] !== undefined) { x += parseFloat(t[8]); y += parseFloat(t[9]); }
+            else if (t[0] === 'T*') { y -= leading; }
+            else if (t[11] !== undefined) {
+              const txt = decodePdfHex(t[11], cmap);
+              if (txt.trim()) items.push({ x, y, text: txt });
+            } else if (t[0].endsWith('Tj')) {
+              const inner = t[0].slice(1, t[0].lastIndexOf(')'));
+              const txt = decodePdfLiteral(inner);
+              if (txt.trim()) items.push({ x, y, text: txt });
+            } else if (t[10] !== undefined || t[0].endsWith('TJ')) {
+              const arrMatch = t[0].match(/\[([\s\S]*?)\]/);
+              if (arrMatch) {
+                let combined = '';
+                const partRe = /\((?:\\.|[^\\)])*\)|<([0-9A-Fa-f\s]+)>|([-+]?\d*\.?\d+)/g;
+                let pm;
+                while ((pm = partRe.exec(arrMatch[1])) !== null) {
+                  if (pm[1] !== undefined) combined += decodePdfHex(pm[1], cmap);
+                  else if (pm[2] !== undefined) {
+                    const kern = parseFloat(pm[2]);
+                    if (kern <= -120 && combined && !combined.endsWith(' ')) combined += ' ';
+                  } else {
+                    combined += decodePdfLiteral(pm[0].slice(1, -1));
+                  }
+                }
+                if (combined.trim()) items.push({ x, y, text: combined });
+              }
+            }
+          }
+        }
+        return items;
+      }
+
+      function latin1ToString(u8) {
+        let s = '';
+        for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+        return s;
+      }
+
+      async function parseScreenplayPdf(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const raw = latin1ToString(bytes);
+        const streams = [];
+        const streamRe = /stream\r?\n/g;
+        let sm;
+
+        while ((sm = streamRe.exec(raw)) !== null) {
+          const start = sm.index + sm[0].length;
+          const end = raw.indexOf('endstream', start);
+          if (end < 0) break;
+          let endTrim = end;
+          if (raw[endTrim - 1] === '\n') endTrim--;
+          if (raw[endTrim - 1] === '\r') endTrim--;
+          const headerChunk = raw.slice(Math.max(0, sm.index - 260), sm.index);
+          const isFlate = /FlateDecode/i.test(headerChunk);
+          const slice = bytes.subarray(start, endTrim);
+          let streamText = '';
+          if (isFlate) {
+            const inflated = await inflateBytes(slice);
+            if (!inflated) continue;
+            streamText = latin1ToString(inflated);
+          } else {
+            streamText = raw.slice(start, endTrim);
+          }
+          streams.push(streamText);
+        }
+
+        // First pass: merge any ToUnicode CMaps found in the PDF
+        const globalCmap = new Map();
+        streams.forEach(st => {
+          if (st.includes('beginbfchar') || st.includes('beginbfrange')) {
+            const cm = parseToUnicodeCMap(st);
+            cm.forEach((v, k) => globalCmap.set(k, v));
+          }
+        });
+
+        // Second pass: extract text items page-stream by page-stream, sorted top-to-bottom
+        const allItems = [];
+        streams.forEach(st => {
+          if (!st.includes('BT') || (!st.includes('Tj') && !st.includes('TJ'))) return;
+          const items = extractPdfTextItemsFromStream(st, globalCmap);
+          if (!items.length) return;
+          items.sort((a, b) => Math.abs(b.y - a.y) > 3 ? b.y - a.y : a.x - b.x);
+          const filtered = items.filter(it => !(it.y > 730 && /^\d+\.?$/.test(it.text.trim())));
+          filtered.forEach(it => allItems.push(it));
+        });
+
+        if (!allItems.length) return [];
+        return classifyPdfLinesToBlocks(allItems);
+      }
+
+      function classifyPdfLinesToBlocks(items) {
+        // Merge fragments on the same horizontal line (within 3.5pt Y)
+        const lines = [];
+        for (const it of items) {
+          const txt = it.text.replace(/\s+/g, ' ').trim();
+          if (!txt) continue;
+          const last = lines[lines.length - 1];
+          if (last && Math.abs(last.y - it.y) <= 3.5 && it.x >= last.x - 6 && Math.abs(it.x - last.x) < 340) {
+            const gap = it.x - (last.endX || last.x);
+            last.text += (gap > 3 && !last.text.endsWith(' ') ? ' ' : '') + txt;
+            last.endX = it.x + txt.length * 6;
+          } else {
+            lines.push({ x: it.x, endX: it.x + txt.length * 6, y: it.y, text: txt });
+          }
+        }
+
+        const clean = lines.filter(it => it.text && !/^Cree avec MarcScript$/i.test(it.text) && !/^\d+\.$/.test(it.text));
+        if (!clean.length) return [];
+
+        // Auto-detect left margin (baseX) relative to this specific PDF (US Letter, A4, Final Draft, Arc Studio, Word, etc.)
+        const xBuckets = {};
+        clean.forEach(l => {
+          const bx = Math.round(l.x / 6) * 6;
+          xBuckets[bx] = (xBuckets[bx] || 0) + 1;
+        });
+        const sortedXs = Object.keys(xBuckets).map(Number).sort((a, b) => a - b);
+        // Ignore lone margin scene numbers on the far left (<= 65pt if main action lines exist further right)
+        const mainActionX = sortedXs.find(x => xBuckets[x] >= 2 && x >= 60) ?? sortedXs[0];
+        const baseX = mainActionX;
+
+        const blocks = [];
+        let prevType = 'action';
+        let prevY = clean[0].y;
+        let prevX = clean[0].x;
+
+        for (let i = 0; i < clean.length; i++) {
+          const it = clean[i];
+          const t = it.text.trim();
+          const dx = it.x - baseX; // relative horizontal offset from document's left margin
+          const isUpper = t === t.toUpperCase() && /[A-ZÀ-Ÿ]/.test(t);
+          const next = clean[i + 1];
+          const nextIsDialogueLike = next && !/^(INT\.|EXT\.|I\/E\.)/i.test(next.text);
+          const yGap = Math.abs(prevY - it.y);
+
+          // Skip isolated production scene numbers in left/right margins
+          if (/^\d+[A-Z]?\.?$/.test(t) && (it.x < baseX - 10 || it.x > baseX + 410)) continue;
+
+          let type = 'action';
+          if (/^(INT\.?\/?EXT\.?|I\/E\.?|INT\.|EXT\.)\s+/i.test(t) || /^(INTÉRIEUR|EXTÉRIEUR)\s+/i.test(t)) {
+            type = 'scene_heading';
+          } else if (/^(ACTE\s+|FIN DE L'ACTE|ACT\s+|END OF ACT|TEASER|TAG)/i.test(t) && isUpper && t.length < 40) {
+            type = 'act_break';
+          } else if ((dx >= 230 && isUpper) || (isUpper && (/:$/.test(t) || /^(FONDU AU NOIR|FONDU ENCHA[ÎI]N[ÉE]|FADE OUT|FADE IN|CUT TO|COUPE FRANCHE|DISSOLVE TO)/i.test(t)))) {
+            type = 'transition';
+          } else if (/^(GROS PLAN|PLAN SERR[EÉ]|PLAN LARGE|TR[EÈ]S GROS PLAN|INSERT|ANGLE SUR|CAMERA|CAMÉRA)/i.test(t) && isUpper) {
+            type = 'shot';
+          } else if (t.startsWith('(') && t.endsWith(')') && t.length < 90) {
+            type = 'parenthetical';
+          } else if (isUpper && t.length <= 44 && !/[.!?]$/.test(t) && !/^\d+$/.test(t) && ((dx >= 95 && dx <= 245) || (nextIsDialogueLike && (yGap >= 16 || i === 0 || prevType !== 'character')))) {
+            type = 'character';
+          } else if (prevType === 'character' || prevType === 'parenthetical' || (dx >= 45 && dx <= 145 && prevType === 'dialogue' && yGap <= 22)) {
+            type = 'dialogue';
+          } else {
+            type = 'action';
+          }
+
+          const prevBlock = blocks[blocks.length - 1];
+          const sameWrap = prevBlock && prevBlock.type === type && (type === 'action' || type === 'dialogue') &&
+            yGap > 0 && yGap <= 19 && Math.abs(prevX - it.x) <= 14;
+
+          if (sameWrap) {
+            prevBlock.text += ' ' + t;
+          } else {
+            blocks.push({ id: uid('el'), type, text: t, alternates: [] });
+          }
+          prevType = type;
+          prevY = it.y;
+          prevX = it.x;
+        }
+        return blocks;
+      }
+
+      function showPdfImportPreview(filename, blocks) {
+        const typeOrder = ['scene_heading', 'action', 'character', 'parenthetical', 'dialogue', 'shot', 'transition', 'act_break'];
+        const badgeColors = {
+          scene_heading: '#4f46e5', action: '#52525b', character: '#059669',
+          parenthetical: '#d97706', dialogue: '#0284c7', shot: '#7c3aed', transition: '#e11d48', act_break: '#18181b'
+        };
+        const renderPreview = () => {
+          const counts = {};
+          blocks.forEach(b => { counts[b.type] = (counts[b.type] || 0) + 1; });
+          const sample = blocks.slice(0, 24);
+          openGenericModal('Analyse du scénario importé', `
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;"><strong>${escapeHtml(filename)}</strong> — touchez un badge pour corriger son type si besoin :</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:11px;">
+              <span class="s-card" style="margin:0;padding:4px 8px;"><strong>${counts.scene_heading || 0}</strong> scène(s)</span>
+              <span class="s-card" style="margin:0;padding:4px 8px;"><strong>${counts.character || 0}</strong> perso.</span>
+              <span class="s-card" style="margin:0;padding:4px 8px;"><strong>${counts.dialogue || 0}</strong> dialogue(s)</span>
+              <span class="s-card" style="margin:0;padding:4px 8px;"><strong>${counts.action || 0}</strong> action(s)</span>
+              <span class="s-card" style="margin:0;padding:4px 8px;"><strong>${counts.parenthetical || 0}</strong> didasc.</span>
+            </div>
+            <div style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:6px;margin-bottom:12px;background:var(--chrome-elev);">
+              ${sample.map((b, i) => `
+                <div style="display:flex;align-items:flex-start;gap:8px;padding:5px 6px;border-bottom:1px solid var(--border);font-size:11px;">
+                  <button type="button" data-fix-type="${i}" style="background:${badgeColors[b.type] || '#52525b'};color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;flex-shrink:0;text-transform:uppercase;">${ELEMENT_META[b.type]?.short || b.type}</button>
+                  <span style="font-family:var(--font-script);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(b.text)}</span>
+                </div>
+              `).join('')}
+              ${blocks.length > sample.length ? `<div style="text-align:center;font-size:10px;color:var(--text-muted);padding:6px;">… et ${blocks.length - sample.length} autres blocs prêts à modifier</div>` : ''}
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" data-close-modal="modal-generic" class="s-mini-btn">Annuler</button>
+              <button type="button" id="btn-confirm-pdf-import" class="s-mini-btn primary">Importer et modifier</button>
+            </div>
+          `);
+          document.getElementById('generic-modal-body').querySelectorAll('[data-fix-type]').forEach(btn => {
+            btn.onclick = () => {
+              const b = blocks[Number(btn.dataset.fixType)];
+              b.type = typeOrder[(typeOrder.indexOf(b.type) + 1) % typeOrder.length];
+              renderPreview();
+            };
+          });
+          document.getElementById('btn-confirm-pdf-import').onclick = () => {
+            const fresh = createBlankScriptState(filename.replace(/\.(pdf|txt|fountain)$/i, ''), 'feature');
+            fresh.blocks = blocks;
+            fresh.activeBlockId = blocks[0]?.id;
+            fresh.drafts = [{ id: uid('dr'), name: 'Import initial', ts: Date.now(), blocksSnapshot: JSON.parse(JSON.stringify(blocks)) }];
+            fresh.dailyStats = { date: getLocalDateKey(), baselineWords: blocks.reduce((acc, b) => { const tt = stripHtml(b.text).trim(); return acc + (tt ? tt.split(/\s+/).length : 0); }, 0) };
+            library.scripts.unshift(fresh);
+            state = fresh;
+            library.activeId = fresh.id;
+            persistLibrary();
+            document.getElementById('script-title-input').value = state.title;
+            applyTheme();
+            switchView('script');
+            renderSidebar();
+            closeAllModals();
+            toast(`Scénario importé (${blocks.length} blocs modifiables) !`, 'success');
+          };
+        };
+        renderPreview();
+      }
+
+      function openPasteImportModal() {
+        openGenericModal('Coller le texte d\'un scénario / PDF', `
+          <form id="form-paste-import" style="display:flex;flex-direction:column;gap:10px;">
+            <input id="paste-title" class="s-input" placeholder="Titre du scénario (ex: MON FILM)" />
+            <textarea id="paste-text" class="s-textarea" rows="8" required placeholder="Collez ici tout le texte copié depuis votre PDF, Word, Google Docs ou Final Draft…"></textarea>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" data-close-modal="modal-generic" class="s-mini-btn">Annuler</button>
+              <button type="submit" class="s-mini-btn primary">Analyser &amp; importer</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('form-paste-import').onsubmit = e => {
+          e.preventDefault();
+          const title = document.getElementById('paste-title').value.trim() || 'SCÉNARIO IMPORTÉ';
+          const txt = document.getElementById('paste-text').value || '';
+          const lines = txt.replace(/\r/g, '').split('\n').map((line, i) => ({ x: 108, y: 700 - i * 14, text: line }));
+          const blocks = classifyPdfLinesToBlocks(lines.filter(l => l.text.trim()));
+          if (!blocks.length) return toast('Aucun texte à analyser.', 'error');
+          showPdfImportPreview(title, blocks);
+        };
+      }
+
+      /* ---------- EXPORT / IMPORT ---------- */
+      function downloadFile(name, content, mime = 'text/plain;charset=utf-8') {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function toFountain() {
+        const out = [`Title: ${state.title}`, ''];
+        state.blocks.forEach(b => {
+          const t = stripHtml(b.text).trim(); if (!t) return;
+          if (b.type === 'scene_heading') out.push('', t.toUpperCase(), '');
+          else if (b.type === 'character') out.push('', t.toUpperCase() + (b.dual ? ' ^' : ''));
+          else if (b.type === 'parenthetical') out.push(t.startsWith('(') ? t : `(${t})`);
+          else if (b.type === 'dialogue') out.push(t);
+          else if (b.type === 'transition') out.push('', `> ${t.toUpperCase()}`, '');
+          else if (b.type === 'act_break') out.push('', `= ${t.toUpperCase()} =`, '');
+          else out.push('', t, '');
+        });
+        return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      }
+      function toFdx() {
+        const map = { scene_heading:'Scene Heading', action:'Action', character:'Character', parenthetical:'Parenthetical', dialogue:'Dialogue', shot:'Shot', transition:'Transition', act_break:'General' };
+        return `<?xml version="1.0" encoding="UTF-8"?>\n<FinalDraft DocumentType="Script" Template="No" Version="5">\n  <Content>\n` +
+          state.blocks.map(b => `    <Paragraph Type="${map[b.type]||'Action'}"><Text>${escapeHtml(stripHtml(b.text))}</Text></Paragraph>`).join('\n') +
+          `\n  </Content>\n</FinalDraft>`;
+      }
+      function parseFountain(txt) {
+        const blocks = []; let prev = 'blank';
+        for (const raw of txt.replace(/\r/g, '').split('\n')) {
+          const line = raw.trim();
+          if (!line) { prev = 'blank'; continue; }
+          if (/^(Title|Author|Credit|Draft date):/i.test(line)) continue;
+          if (/^(INT\.|EXT\.|I\/E\.|INT\.\/EXT\.)/i.test(line)) { blocks.push({ id: uid('el'), type: 'scene_heading', text: line.toUpperCase(), alternates: [] }); prev = 'scene_heading'; }
+          else if (line.startsWith('>')) { blocks.push({ id: uid('el'), type: 'transition', text: line.slice(1).trim().toUpperCase(), alternates: [] }); prev = 'transition'; }
+          else if (line.startsWith('(') && line.endsWith(')')) { blocks.push({ id: uid('el'), type: 'parenthetical', text: line, alternates: [] }); prev = 'parenthetical'; }
+          else if (prev === 'blank' && line === line.toUpperCase() && line.length < 40 && /[A-Z]/.test(line)) { blocks.push({ id: uid('el'), type: 'character', text: line.replace(/\^$/,'').trim(), dual: line.endsWith('^'), alternates: [] }); prev = 'character'; }
+          else if (prev === 'character' || prev === 'parenthetical') { blocks.push({ id: uid('el'), type: 'dialogue', text: line, alternates: [] }); prev = 'dialogue'; }
+          else { blocks.push({ id: uid('el'), type: 'action', text: line, alternates: [] }); prev = 'action'; }
+        }
+        return blocks.length ? blocks : [{ id: uid('el'), type: 'action', text: '', alternates: [] }];
+      }
+
+      /* ---------- GLOBAL HARDWARE SHORTCUTS (iPad Magic Keyboard / Mac / Win) ---------- */
+      document.addEventListener('keydown', e => {
+        const mod = isApple ? e.metaKey : e.ctrlKey;
+        const alt = e.altKey, shift = e.shiftKey, k = e.key.toLowerCase();
+        if (e.key === 'Escape') { if (document.body.classList.contains('focus-mode')) toggleFocusMode(); closeAllModals(); hideAc(); return; }
+        if (alt && e.key === 'Backspace' && !mod && state.activeView === 'script') { e.preventDefault(); stashBlock(state.activeBlockId); return; }
+        if (!mod) return;
+        if (k === 'k' && !alt) { e.preventDefault(); openCommandPalette(); return; }
+        if (k === 'f' && !alt && !shift) { e.preventDefault(); openGlobalSearch(); return; }
+        if (k === 'd' && !alt) { e.preventDefault(); toggleFocusMode(); return; }
+        if (k === 'e' && !alt && !shift) { e.preventDefault(); openModal('modal-export'); return; }
+        if ((k === 'o' || k === 'w') && !alt && !shift) { e.preventDefault(); openScriptsDesk(); return; }
+        if (e.key === ',') { e.preventDefault(); openSettingsTab('general'); return; }
+        if (e.key === '=' || e.key === '+') { e.preventDefault(); setZoom(state.zoom + 0.1); return; }
+        if (e.key === '-') { e.preventDefault(); setZoom(state.zoom - 0.1); return; }
+        if (!alt && !shift && ['1','2','3','4','5','6','7'].includes(k) && state.activeView === 'script') {
+          e.preventDefault(); setBlockType(state.activeBlockId, {'1':'scene_heading','2':'action','3':'character','4':'parenthetical','5':'dialogue','6':'shot','7':'transition'}[k]); return;
+        }
+        if (alt && !shift && ['1','2','3','4','5','6'].includes(k)) {
+          e.preventDefault(); toggleSidebar({'1':'drafts','2':'contents','3':'comments','4':'notes','5':'stash','6':'elements'}[k]); return;
+        }
+        if (alt && k === 'u') { e.preventDefault(); toggleDualDialogue(state.activeBlockId); return; }
+        if (alt && k === 'b') { e.preventDefault(); switchView(state.activeView === 'board' ? 'script' : 'board'); return; }
+        if (alt && k === 't') { e.preventDefault(); toggleSprintTimer(); return; }
+        if (alt && k === 'm') { e.preventDefault(); openNewCommentModal(state.activeBlockId); return; }
+        if (!alt && k === 'm') { e.preventDefault(); openNewCommentModal(null); return; }
+        if (alt && k === 'a') { e.preventDefault(); saveAlternate(state.activeBlockId); return; }
+        if (shift && k === 'a') { e.preventDefault(); openAlternatesModal(state.activeBlockId); return; }
+        if (shift && k === 's') { e.preventDefault(); takeSnapshot(); return; }
+        if (shift && k === 'u') { e.preventDefault(); const b = state.blocks.find(x => x.id === state.activeBlockId); if (b) { b.text = stripHtml(b.text).toUpperCase(); b.html = null; saveState(); renderScript(b.id, true); } return; }
+        if (alt && e.key === 'ArrowRight') { e.preventDefault(); const o = ['script','board','outline']; switchView(o[(o.indexOf(state.activeView)+1)%3]); }
+      });
+
+      /* ---------- UI WIRING ---------- */
+      document.getElementById('script-title-input').value = state.title;
+      document.getElementById('script-title-input').oninput = e => { state.title = e.target.value; saveState(); };
+      document.querySelectorAll('.view-tab').forEach(b => b.onclick = () => switchView(b.dataset.view));
+      document.querySelectorAll('.rail-btn[data-sidebar]').forEach(b => b.onclick = () => toggleSidebar(b.dataset.sidebar));
+      document.getElementById('sidebar-close').onclick = () => { state.activeSidebar = null; renderSidebar(); };
+      document.querySelectorAll('.el-pill').forEach(b => b.onclick = () => setBlockType(state.activeBlockId, b.dataset.eltype));
+      document.getElementById('btn-fmt-bold').onclick = () => document.execCommand('bold');
+      document.getElementById('btn-fmt-italic').onclick = () => document.execCommand('italic');
+      document.getElementById('btn-fmt-underline').onclick = () => document.execCommand('underline');
+      document.getElementById('btn-fmt-dual').onclick = () => toggleDualDialogue(state.activeBlockId);
+      document.getElementById('btn-stash-active').onclick = () => stashBlock(state.activeBlockId);
+      document.getElementById('btn-alt-active').onclick = () => openAlternatesModal(state.activeBlockId);
+      document.getElementById('btn-comment-active').onclick = () => openNewCommentModal(state.activeBlockId);
+      document.getElementById('btn-zoom-in').onclick = () => setZoom(state.zoom + 0.1);
+      document.getElementById('btn-zoom-out').onclick = () => setZoom(state.zoom - 0.1);
+
+      // iPad Touch Dock
+      document.getElementById('touch-dock').addEventListener('click', e => {
+        const btn = e.target.closest('[data-dock]');
+        if (!btn) return;
+        const d = btn.dataset.dock;
+        if (d === 'tab') performTabAction();
+        else if (d === 'enter') performEnterAction();
+        else if (d === 'scene') setBlockType(state.activeBlockId, 'scene_heading');
+        else if (d === 'char') setBlockType(state.activeBlockId, 'character');
+        else if (d === 'paren') setBlockType(state.activeBlockId, 'parenthetical');
+        else if (d === 'dual') toggleDualDialogue(state.activeBlockId);
+        else if (d === 'stash') stashBlock(state.activeBlockId);
+        else if (d === 'alt') openAlternatesModal(state.activeBlockId);
+        else if (d === 'comment') openNewCommentModal(state.activeBlockId);
+        else if (d === 'search') openGlobalSearch();
+      });
+
+      document.getElementById('btn-cmd-palette').onclick = openCommandPalette;
+      document.getElementById('cmd-search-input').oninput = e => renderCmdList(e.target.value);
+      document.getElementById('global-search-input').oninput = e => renderGlobalSearch(e.target.value);
+      document.getElementById('btn-focus').onclick = toggleFocusMode;
+      document.getElementById('btn-exit-focus').onclick = toggleFocusMode;
+      document.getElementById('btn-sprint').onclick = toggleSprintTimer;
+      document.getElementById('btn-theme').onclick = () => { state.dark = !state.dark; applyTheme(); saveState(); };
+      document.getElementById('btn-settings').onclick = () => openSettingsTab('general');
+      document.getElementById('btn-shortcuts-help').onclick = () => openSettingsTab('shortcuts');
+      document.getElementById('btn-export').onclick = () => openModal('modal-export');
+      document.getElementById('btn-scripts-desk').onclick = openScriptsDesk;
+      document.getElementById('btn-desk-import').onclick = () => {
+        openModal('modal-export');
+        setTimeout(() => document.getElementById('import-file-input')?.click(), 120);
+      };
+      document.getElementById('btn-open-paste-import').onclick = openPasteImportModal;
+      document.getElementById('brand-icon').onclick = openScriptsDesk;
+      document.getElementById('form-new-script').onsubmit = e => {
+        e.preventDefault();
+        const titleVal = document.getElementById('new-script-title').value.trim();
+        const tplVal = document.getElementById('new-script-template').value;
+        const fresh = createBlankScriptState(titleVal || 'NOUVEAU SCÉNARIO', tplVal);
+        library.scripts.unshift(fresh);
+        state = fresh;
+        library.activeId = fresh.id;
+        persistLibrary();
+        document.getElementById('script-title-input').value = state.title;
+        document.getElementById('new-script-title').value = '';
+        applyTheme();
+        switchView('script');
+        renderSidebar();
+        closeAllModals();
+        toast(`Nouveau script « ${state.title} » créé !`, 'success');
+      };
+      document.getElementById('btn-add-act-col').onclick = () => { state.acts.push({ id: uid('act'), title: `Acte ${state.acts.length + 1}` }); saveState(); renderBoard(); };
+      document.getElementById('btn-add-beat-top').onclick = () => openBeatModal();
+      document.getElementById('btn-outline-add-beat').onclick = () => openBeatModal();
+
+      document.querySelectorAll('.stab-btn').forEach(b => b.onclick = () => openSettingsTab(b.dataset.stab));
+      document.getElementById('set-template').onchange = e => { state.settings.template = e.target.value; applyTheme(); saveState(); };
+      document.getElementById('set-after-action').onchange = e => { state.settings.afterAction = e.target.value; saveState(); };
+      document.getElementById('set-after-dialogue').onchange = e => { state.settings.afterDialogue = e.target.value; saveState(); };
+      document.getElementById('set-scene-numbers').onchange = e => { state.settings.sceneNumbers = e.target.checked; saveState(); renderScript(); };
+      document.getElementById('set-auto-contd').onchange = e => { state.settings.autoContd = e.target.checked; saveState(); renderScript(); };
+      document.getElementById('set-sprint-mins').onchange = e => { state.settings.sprintMinutes = Math.max(5, Math.min(90, Number(e.target.value)||25)); saveState(); };
+      document.getElementById('btn-reset-demo').onclick = () => {
+        const def = createDefaultState();
+        def.id = state.id || uid('script');
+        def.updatedAt = Date.now();
+        state = def;
+        persistLibrary(); closeAllModals();
+        document.getElementById('script-title-input').value = state.title;
+        applyTheme(); renderScript(); renderSidebar(); toast('Démo restaurée.');
+      };
+
+      const safeName = () => (state.title || 'scenario').toLowerCase().replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+      document.getElementById('exp-pdf-file').onclick = () => {
+        const bytes = buildPdfFromScripts([state]);
+        downloadBinary(safeName() + '.pdf', bytes, 'application/pdf');
+        closeAllModals();
+        toast('Fichier PDF téléchargé !', 'success');
+      };
+      document.getElementById('exp-all-pdf').onclick = () => {
+        persistLibrary();
+        const bytes = buildPdfFromScripts(library.scripts);
+        downloadBinary('marcscript_tous_les_scripts.pdf', bytes, 'application/pdf');
+        closeAllModals();
+        toast(`${library.scripts.length} script(s) exporté(s) en un seul PDF !`, 'success');
+      };
+      document.getElementById('exp-pdf').onclick = () => { closeAllModals(); switchView('script'); setTimeout(() => window.print(), 150); };
+      document.getElementById('exp-fountain').onclick = () => { downloadFile(safeName()+'.fountain', toFountain()); closeAllModals(); toast('Fountain exporté !', 'success'); };
+      document.getElementById('exp-fdx').onclick = () => { downloadFile(safeName()+'.fdx', toFdx(), 'application/xml'); closeAllModals(); toast('Final Draft (.fdx) exporté !', 'success'); };
+      document.getElementById('exp-json').onclick = () => { downloadFile(safeName()+'_projet.json', JSON.stringify(state, null, 2), 'application/json'); closeAllModals(); toast('Sauvegarde JSON exportée !', 'success'); };
+      document.getElementById('import-file-input').onchange = async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const lower = f.name.toLowerCase();
+        if (lower.endsWith('.pdf') || f.type === 'application/pdf') {
+          try {
+            const buf = await f.arrayBuffer();
+            const blocks = await parseScreenplayPdf(buf);
+            closeAllModals();
+            if (!blocks.length) {
+              toast('Aucun texte détecté dans ce PDF (PDF scanné en image ?).', 'error');
+            } else {
+              showPdfImportPreview(f.name, blocks);
+            }
+          } catch (err) {
+            closeAllModals();
+            toast('Impossible de lire ce PDF hors-ligne.', 'error');
+          }
+          e.target.value = '';
+          return;
+        }
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const c = String(ev.target.result || '');
+            if (lower.endsWith('.json')) {
+              const imp = JSON.parse(c);
+              if (!imp || !Array.isArray(imp.blocks)) throw new Error();
+              if (!imp.id) imp.id = uid('script');
+              library.scripts.unshift(imp);
+              state = imp;
+              library.activeId = imp.id;
+            } else {
+              const fresh = createBlankScriptState(f.name.replace(/\.(fountain|txt)$/i, ''), 'feature');
+              fresh.blocks = parseFountain(c);
+              fresh.activeBlockId = fresh.blocks[0]?.id;
+              library.scripts.unshift(fresh);
+              state = fresh;
+              library.activeId = fresh.id;
+            }
+            document.getElementById('script-title-input').value = state.title;
+            persistLibrary(); applyTheme(); switchView('script'); renderSidebar();
+            toast('Import réussi !', 'success');
+          } catch (err) { toast('Erreur lors de l\'import.', 'error'); }
+          closeAllModals(); e.target.value = '';
+        };
+        r.readAsText(f);
+      };
+
+      document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('mousedown', e => { if (e.target === bd) closeAllModals(); }));
+      document.addEventListener('click', e => {
+        const cb = e.target.closest('[data-close-modal]'); if (cb) closeAllModals();
+        if (!e.target.closest('#autocomplete-popup')) hideAc();
+      });
+
+      setInterval(() => {
+        if (state.dailyStats && state.dailyStats.date !== getLocalDateKey()) {
+          updateStatusBar();
+          saveState();
+        }
+      }, 60000);
+
+      /* ---------- INIT ---------- */
+      hydrateIcons();
+      applyTheme();
+      switchView(state.activeView || 'script');
+      renderSidebar();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        try {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        } catch (e) {}
+      });
+    }
+  </script>
+</body>
+</html>

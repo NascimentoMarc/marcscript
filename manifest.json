@@ -1,0 +1,19 @@
+{
+  "name": "MarcScript",
+  "short_name": "MarcScript",
+  "description": "Studio de scénarisation 100% hors-ligne pour iPad",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f3f7",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
