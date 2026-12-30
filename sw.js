@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcscript-offline-v17';
+const CACHE_NAME = 'marcscript-offline-v31';
 const ASSETS = [
   './',
   './index.html',

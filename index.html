@@ -93,14 +93,14 @@
 
     /* Top Bar */
     .top-bar {
-      height: 52px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: 52px; flex-shrink: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 0 12px;
       background: var(--chrome-bg);
       border-bottom: 1px solid var(--border);
       z-index: 30;
     }
-    .brand-area { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .brand-area { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 0 1 auto; max-width: 320px; overflow: hidden; }
     .brand-badge {
       width: 32px; height: 32px; border-radius: 9px;
       background: var(--accent); color: #fff;
@@ -111,7 +111,7 @@
       background: transparent; border: none; outline: none;
       font-weight: 600; font-size: 14px; letter-spacing: -0.01em;
       padding: 2px 4px; margin-left: -4px; border-radius: 6px;
-      max-width: 220px; width: 100%;
+      max-width: 270px; width: 100%;
     }
     .script-title-input:focus { background: var(--chrome-elev); }
     .save-meta { font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; line-height: 1; padding-left: 1px; }
@@ -121,12 +121,14 @@
     .view-tabs {
       display: flex; align-items: center; gap: 2px;
       background: var(--chrome-elev);
-      padding: 3px; border-radius: 10px; flex-shrink: 0;
+      padding: 3px; border-radius: 10px;
+      flex: 1 1 auto; min-width: 0; max-width: fit-content;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     .view-tab {
       display: flex; align-items: center; gap: 5px;
-      height: 32px; padding: 0 12px; border-radius: 7px;
-      font-size: 12px; font-weight: 500; color: var(--text-muted);
+      height: 32px; padding: 0 9px; border-radius: 7px;
+      font-size: 11.5px; font-weight: 500; color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
       transition: background 0.15s, color 0.15s;
     }
     .view-tab.active {
@@ -136,7 +138,7 @@
     }
 
     /* Header Actions */
-    .top-actions { display: flex; align-items: center; gap: 4px; flex: 1; justify-content: flex-end; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; justify-content: flex-end; }
     .icon-btn {
       width: 36px; height: 36px; border-radius: 9px;
       display: inline-flex; align-items: center; justify-content: center;
@@ -859,6 +861,119 @@
       .home-script-card, .home-new-card { min-height: 184px; }
     }
 
+  
+    /* ---------- SYNOPSIS & TRAITEMENT (BLANK PAPER + SIDE TOOLS) ---------- */
+    .view-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .view-tabs::-webkit-scrollbar { display: none; }
+    .view-tab { flex-shrink: 0; }
+    .writer-split {
+      flex: 1; display: flex; min-height: 0; overflow: hidden;
+      background: var(--desk-bg);
+    }
+    .writer-canvas {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: clamp(20px, 3vw, 40px) clamp(14px, 3vw, 32px) 64px;
+      display: flex; justify-content: center; align-items: flex-start;
+    }
+    .writer-sheet {
+      width: 100%; max-width: 780px; min-height: 76vh;
+      background: var(--paper-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--paper-shadow);
+      padding: clamp(32px, 5vw, 60px) clamp(24px, 6vw, 72px);
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .writer-sheet-kicker {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); display: flex; align-items: center; justify-content: space-between;
+    }
+    .writer-sheet-title {
+      font-family: var(--font-script); font-size: 24px; font-weight: 700;
+      letter-spacing: 0.02em; color: var(--text); margin: 0;
+      border: none; border-bottom: 1px solid var(--border); padding-bottom: 12px;
+      background: transparent; outline: none; width: 100%;
+    }
+    .writer-editor {
+      flex: 1; width: 100%; min-height: 54vh; resize: none;
+      border: none; outline: none; background: transparent;
+      color: var(--text);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 15.5px; line-height: 1.72;
+      white-space: pre-wrap;
+    }
+    .writer-editor::placeholder { color: var(--text-muted); opacity: 0.65; }
+    .writer-side {
+      width: 280px; flex-shrink: 0;
+      background: var(--chrome-bg);
+      border-left: 1px solid var(--border);
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 16px 14px 36px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .writer-side-sec {
+      display: flex; flex-direction: column; gap: 7px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .writer-side-sec:last-child { border-bottom: none; padding-bottom: 0; }
+    .writer-tip-list {
+      margin: 0; padding-left: 0; list-style: none; font-size: 11px; line-height: 1.48;
+      color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px;
+    }
+    .writer-stat-box {
+      background: var(--chrome-elev); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 10px;
+      font-size: 11.5px; font-weight: 600; color: var(--text-secondary);
+      display: flex; justify-content: space-between;
+    }
+    .writer-tool-btn {
+      width: 100%; text-align: left; font-size: 11.5px; font-weight: 600;
+      padding: 7px 10px; border-radius: 8px;
+      background: var(--chrome-elev); border: 1px solid var(--border);
+      color: var(--text-secondary); cursor: pointer; transition: all 0.12s;
+    }
+    .writer-tool-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    @media (max-width: 900px) {
+      .writer-split { flex-direction: column; overflow-y: auto; }
+      .writer-canvas { overflow-y: visible; padding: 16px 12px 12px; }
+      .writer-sheet { min-height: 460px; padding: 26px 20px; }
+      .writer-side { width: 100%; border-left: none; border-top: 1px solid var(--border); }
+    }
+  
+    /* Flat Scene Post-it Grid (no acts) */
+    .board-postit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      align-content: start;
+      width: 100%;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 28px;
+    }
+    .board-postit-grid .beat-card {
+      min-height: 148px;
+      display: flex; flex-direction: column;
+    }
+    .postit-num {
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-soft);
+      padding: 2px 7px; border-radius: 999px;
+    }
+
+  
+    /* Touch-friendly Drag & Drop for Plan */
+    .plan-drag-handle {
+      width: 28px; min-height: 44px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 16px; line-height: 1;
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+      border-radius: 7px;
+    }
+    .plan-drag-handle:hover, .plan-drag-handle:active { background: var(--accent-soft); color: var(--accent); cursor: grabbing; }
+    .outline-card.is-dragging { opacity: 0.45; transform: scale(0.99); border-color: var(--accent); }
+    .outline-card.drop-before { box-shadow: 0 -4px 0 0 var(--accent); }
+    .outline-card.drop-after { box-shadow: 0 4px 0 0 var(--accent); }
+
   </style>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -925,11 +1040,8 @@
     <!-- TOP BAR -->
     <header class="top-bar">
       <div class="brand-area">
-        <button class="brand-badge" id="brand-icon" title="Mes scripts — MarcScript (⌘O / ⌘W)" style="cursor:pointer;"></button>
-        <button id="btn-scripts-desk" class="btn-chip" title="Ouvrir mes scripts ou créer un nouveau script (⌘O)" style="height:32px;padding:0 9px;flex-shrink:0;">
-          <span class="ico-slot" data-ico="folder"></span>
-          <span class="hide-tablet">Scripts</span>
-        </button>
+        <button class="brand-badge" id="brand-icon" title="Accueil — Mes scripts (⌘O / ⌘W)" style="cursor:pointer;"></button>
+
         <div class="title-wrap">
           <input id="script-title-input" class="script-title-input" type="text" value="MINUIT À MONTRÉAL" aria-label="Titre du scénario" />
           <span class="save-meta"><span class="offline-dot"></span><span id="save-status">Hors-ligne prêt · Local</span></span>
@@ -937,8 +1049,10 @@
       </div>
 
       <nav class="view-tabs" aria-label="Vues">
+        <button data-view="ideas" class="view-tab" title="Carnet d'idées / Brainstorming libre"><span class="ico-slot" data-ico="stash"></span><span>Idées</span></button>
+        <button data-view="synopsis" class="view-tab" title="Synopsis (Format producteur)"><span class="ico-slot" data-ico="note"></span><span>Synopsis</span></button>
+        <button data-view="treatment" class="view-tab" title="Traitement (Cinéma / Série)"><span class="ico-slot" data-ico="outline"></span><span>Traitement</span></button>
         <button data-view="script" class="view-tab active" title="Scénario"><span class="ico-slot" data-ico="file"></span><span>Scénario</span></button>
-        <button data-view="board" class="view-tab" title="Plot Board (⌥⌘B)"><span class="ico-slot" data-ico="board"></span><span>Plot Board</span></button>
         <button data-view="outline" class="view-tab" title="Plan narratif"><span class="ico-slot" data-ico="outline"></span><span>Plan</span></button>
         <button data-view="shotlist" class="view-tab" title="Découpage technique (StudioBinder)"><span class="ico-slot" data-ico="shotlist"></span><span>Découpage</span></button>
         <button data-view="lighting" class="view-tab" title="Plans d'éclairage"><span class="ico-slot" data-ico="light"></span><span>Éclairage</span></button>
@@ -1041,16 +1155,113 @@
         </section>
 
         <!-- VIEW 2: PLOT BOARD -->
+        <!-- VIEW: IDÉES (PAGE VIERGE — BRAINSTORMING LIBRE) -->
+        <section id="view-ideas" class="view-section hidden">
+          <div class="writer-split">
+            <div class="writer-canvas">
+              <div class="writer-sheet" style="max-width:860px;min-height:80vh;">
+                <div class="writer-sheet-kicker">
+                  <span>CARNET D’IDÉES · BRAINSTORM</span>
+                  <span style="display:flex;align-items:center;gap:10px;">
+                    <span id="ideas-sheet-count">0 mot</span>
+                    <button type="button" id="btn-ideas-pdf" class="s-mini-btn" style="font-size:10.5px;padding:3px 9px;">PDF</button>
+                  </span>
+                </div>
+                <input id="ideas-doc-title" class="writer-sheet-title" type="text" placeholder="TITRE DU PROJET" readonly />
+                <textarea id="ideas-editor" class="writer-editor" style="min-height:62vh;" placeholder="Pose toutes tes idées en vrac ici : images, scènes, répliques, personnages, pistes, questions…"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SYNOPSIS (PAGE BLANCHE + OUTILS PRODUCTEUR) -->
+        <section id="view-synopsis" class="view-section hidden">
+          <div class="writer-split">
+            <div class="writer-canvas">
+              <div class="writer-sheet">
+                <div class="writer-sheet-kicker">
+                  <span id="syn-format-badge">SYNOPSIS · FILM</span>
+                  <span id="syn-sheet-count">0 mot</span>
+                </div>
+                <input id="syn-doc-title" class="writer-sheet-title" type="text" placeholder="TITRE DU PROJET" readonly />
+                <textarea id="syn-editor" class="writer-editor" placeholder="Écris ton synopsis librement ici…"></textarea>
+              </div>
+            </div>
+            <aside class="writer-side" aria-label="Outils synopsis">
+              <div class="writer-side-sec">
+                <div class="field-label">Export &amp; volume</div>
+                <div class="writer-stat-box"><span id="syn-side-words">0 mot</span><span id="syn-side-pages">~0 p.</span></div>
+                <button type="button" id="btn-syn-pdf" class="btn-primary-sm" style="width:100%;height:34px;justify-content:center;">Exporter PDF producteur</button>
+              </div>
+              <div class="writer-side-sec">
+                <div class="field-label">Fiche de présentation</div>
+                <input id="syn-genre" class="s-input" style="font-size:11.5px;" placeholder="Genre (Thriller, Drame…)" />
+                <input id="syn-duration" class="s-input" style="font-size:11.5px;" placeholder="Durée / Format" />
+                <input id="syn-audience" class="s-input" style="font-size:11.5px;" placeholder="Public cible" />
+                <input id="syn-comps" class="s-input" style="font-size:11.5px;" placeholder="Comparables (X rencontre Y)" />
+                <input id="syn-tone" class="s-input" style="font-size:11.5px;" placeholder="Ton &amp; thème" />
+                <textarea id="syn-logline" class="s-textarea" rows="2" style="font-size:11.5px;" placeholder="Logline (1–2 phrases)"></textarea>
+              </div>
+              <div class="writer-side-sec">
+                <div class="field-label">Insérer sur la page (optionnel)</div>
+                <div id="syn-insert-tools" style="display:flex;flex-direction:column;gap:5px;"></div>
+              </div>
+              <div class="writer-side-sec">
+                <div class="field-label">Anatomie du scénario (Truby)</div>
+                <ul id="syn-tips-list" class="writer-tip-list"></ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW: TRAITEMENT (PAGE BLANCHE + OUTILS PRODUCTEUR) -->
+        <section id="view-treatment" class="view-section hidden">
+          <div class="writer-split">
+            <div class="writer-canvas">
+              <div class="writer-sheet">
+                <div class="writer-sheet-kicker">
+                  <span id="trt-format-badge">TRAITEMENT · FILM</span>
+                  <span id="trt-sheet-count">0 mot</span>
+                </div>
+                <input id="trt-doc-title" class="writer-sheet-title" type="text" placeholder="TITRE DU PROJET" readonly />
+                <textarea id="trt-editor" class="writer-editor" placeholder="Écris ton traitement librement ici, au présent, comme si tu racontais le film…"></textarea>
+              </div>
+            </div>
+            <aside class="writer-side" aria-label="Outils traitement">
+              <div class="writer-side-sec">
+                <div class="field-label">Export &amp; volume</div>
+                <div class="writer-stat-box"><span id="trt-side-words">0 mot</span><span id="trt-side-pages">~0 p.</span></div>
+                <button type="button" id="btn-trt-pdf" class="btn-primary-sm" style="width:100%;height:34px;justify-content:center;">Exporter PDF producteur</button>
+              </div>
+              <div class="writer-side-sec">
+                <div class="field-label">En-tête</div>
+                <input id="trt-writer" class="s-input" style="font-size:11.5px;" placeholder="Auteur / Scénariste" />
+                <textarea id="trt-logline" class="s-textarea" rows="2" style="font-size:11.5px;" placeholder="Logline (optionnelle)"></textarea>
+              </div>
+              <div class="writer-side-sec">
+                <div class="field-label">Insérer sur la page (optionnel)</div>
+                <div id="trt-insert-tools" style="display:flex;flex-direction:column;gap:5px;"></div>
+                <button type="button" id="btn-trt-from-script" class="writer-tool-btn">+ Insérer les scènes du scénario</button>
+              </div>
+              <div class="writer-side-sec">
+                <div class="field-label">Anatomie du scénario (Truby)</div>
+                <ul id="trt-tips-list" class="writer-tip-list"></ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PLOT BOARD -->
         <section id="view-board" class="view-section hidden">
           <div class="board-wrap">
             <div class="board-head">
               <div>
                 <h1>Plot Board</h1>
-                <p>Glissez-déposez vos beats ou utilisez les flèches ◄ / ► sur iPad pour changer d'acte.</p>
+                <p>Un post-it par scène — glissez-déposez ou utilisez ◄ / ► pour réorganiser directement l’ordre dans le scénario.</p>
               </div>
               <div style="display:flex;gap:8px;">
-                <button id="btn-add-act-col" class="btn-chip">+ Acte</button>
-                <button id="btn-add-beat-top" class="btn-primary-sm">+ Nouveau beat</button>
+                <button id="btn-add-act-col" class="btn-chip" style="display:none;">+ Acte</button>
+                <button id="btn-add-beat-top" class="btn-primary-sm">+ Post-it</button>
               </div>
             </div>
             <div id="board-columns" class="board-cols"></div>
@@ -1063,10 +1274,10 @@
             <div class="outline-inner">
               <div class="board-head">
                 <div>
-                  <h1>Plan narratif</h1>
-                  <p>Vue linéaire synchronisée avec votre Plot Board et vos scènes.</p>
+                  <h1>Plan des scènes</h1>
+                  <p>Glisse la poignée <strong>⋮⋮</strong> avec ton doigt (ou utilise ▲ / ▼) pour réorganiser directement l’ordre dans le scénario.</p>
                 </div>
-                <button id="btn-outline-add-beat" class="btn-primary-sm">+ Ajouter un beat</button>
+                <button id="btn-outline-add-beat" class="btn-primary-sm">+ Note / Scène</button>
               </div>
               <div id="outline-list"></div>
             </div>
@@ -2398,94 +2609,338 @@
 
       /* ---------- PLOT BOARD & OUTLINE (WITH IPAD TOUCH MOVE ◄ / ►) ---------- */
       let draggedBeatId = null;
-      function renderBoard() {
-        const container = document.getElementById('board-columns');
-        container.innerHTML = state.acts.map((act, actIdx) => {
-          const beats = state.beats.filter(b => b.actId === act.id);
-          return `<div class="board-col" data-act-id="${act.id}">
-            <div class="col-head">
-              <input class="col-title-inp" data-at="${act.id}" value="${escapeHtml(act.title)}" />
-              <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-script);">${beats.length}</span>
-            </div>
-            <div class="cards-list">
-              ${beats.map(bt => {
-                const hex = STORYLINE_COLORS.find(c => c.id === bt.color)?.hex || '#4f46e5';
-                const sc = bt.linkedSceneId ? state.blocks.find(b => b.id === bt.linkedSceneId) : null;
-                return `<div class="beat-card" draggable="true" data-bid="${bt.id}" style="border-left:4px solid ${hex};">
-                  <div class="beat-top">
-                    <span class="beat-title">${escapeHtml(bt.title)}</span>
-                    <button class="s-mini-btn" style="padding:2px 6px;font-size:10px;" data-eb="${bt.id}">Éditer</button>
-                  </div>
-                  <p class="beat-desc">${escapeHtml(bt.desc)}</p>
-                  <div class="beat-footer">
-                    ${sc ? `<button class="beat-link" data-js="${sc.id}">↳ ${escapeHtml(stripHtml(sc.text))}</button>` : '<span></span>'}
-                    <div class="beat-move-btns">
-                      ${actIdx > 0 ? `<button class="beat-move-btn" data-mv="${bt.id}" data-dir="-1" title="Acte précédent">◄</button>` : ''}
-                      ${actIdx < state.acts.length - 1 ? `<button class="beat-move-btn" data-mv="${bt.id}" data-dir="1" title="Acte suivant">►</button>` : ''}
-                    </div>
-                  </div>
-                </div>`;
-              }).join('')}
-            </div>
-            <button class="btn-add-dashed" data-ab="${act.id}">+ Ajouter un beat</button>
-          </div>`;
-        }).join('');
+      function syncScenesToBoard() {
+        if (!Array.isArray(state.acts)) state.acts = [];
+        if (!Array.isArray(state.beats)) state.beats = [];
+        if (!state.acts.length) state.acts.push({ id: uid('act'), title: 'SCÈNES' });
+        const defaultActId = state.acts[0].id;
 
-        container.querySelectorAll('[data-at]').forEach(el => el.oninput = () => { const a = state.acts.find(x => x.id === el.dataset.at); if (a) { a.title = el.value; saveState(); } });
-        container.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => openBeatModal(null, b.dataset.ab));
+        const scenes = state.blocks.filter(b => b.type === 'scene_heading');
+        const sceneIds = new Set(scenes.map(s => s.id));
+
+        // Clean stale links for deleted scenes
+        state.beats = state.beats.filter(bt => {
+          if (bt.linkedSceneId && !sceneIds.has(bt.linkedSceneId)) {
+            if (bt.autoScene) return false;
+            bt.linkedSceneId = null;
+          }
+          return true;
+        });
+
+        // Flatten all beats to the single board order (preserving existing post-it order)
+        state.beats.forEach(bt => { bt.actId = defaultActId; });
+
+        // Auto-create 1 post-it for every scene written in Scénario
+        scenes.forEach(sc => {
+          const existing = state.beats.find(bt => bt.linkedSceneId === sc.id);
+          const heading = stripHtml(sc.text || '').trim() || 'NOUVELLE SCÈNE';
+          if (existing) {
+            if (existing.autoScene) existing.title = heading;
+          } else {
+            state.beats.push({
+              id: uid('bt'),
+              actId: defaultActId,
+              title: heading,
+              desc: '',
+              color: 'indigo',
+              linkedSceneId: sc.id,
+              autoScene: true,
+            });
+          }
+        });
+      }
+
+      function syncBoardOrderToScript() {
+        const scenes = state.blocks.filter(b => b.type === 'scene_heading');
+        if (scenes.length < 2) return;
+
+        const prefix = [];
+        const groups = new Map();
+        let curId = null;
+        state.blocks.forEach(b => {
+          if (b.type === 'scene_heading') {
+            curId = b.id;
+            groups.set(curId, [b]);
+          } else if (curId) {
+            groups.get(curId).push(b);
+          } else {
+            prefix.push(b);
+          }
+        });
+
+        const orderedIds = [];
+        const seen = new Set();
+        state.beats.forEach(bt => {
+          if (bt.linkedSceneId && groups.has(bt.linkedSceneId) && !seen.has(bt.linkedSceneId)) {
+            orderedIds.push(bt.linkedSceneId);
+            seen.add(bt.linkedSceneId);
+          }
+        });
+        groups.forEach((_, id) => { if (!seen.has(id)) orderedIds.push(id); });
+
+        const rebuilt = [...prefix];
+        orderedIds.forEach(id => rebuilt.push(...groups.get(id)));
+        if (rebuilt.length === state.blocks.length) {
+          state.blocks = rebuilt;
+          saveState();
+          toast('Scènes réorganisées dans le scénario !', 'success');
+        }
+      }
+
+      function renderBoard() {
+        syncScenesToBoard();
+        const container = document.getElementById('board-columns');
+        container.className = 'board-postit-grid';
+
+        let scCounter = 0;
+        container.innerHTML = state.beats.length ? state.beats.map((bt, idx) => {
+          const hex = STORYLINE_COLORS.find(c => c.id === bt.color)?.hex || '#4f46e5';
+          const sc = bt.linkedSceneId ? state.blocks.find(b => b.id === bt.linkedSceneId) : null;
+          if (sc) scCounter++;
+          // Auto-preview first action line of linked scene if beat has no custom description
+          let preview = bt.desc || '';
+          if (!preview && sc) {
+            const sIdx = state.blocks.indexOf(sc);
+            for (let k = sIdx + 1; k < state.blocks.length; k++) {
+              const blk = state.blocks[k];
+              if (blk.type === 'scene_heading') break;
+              const txt = stripHtml(blk.text || '').trim();
+              if (txt) { preview = txt.slice(0, 110) + (txt.length > 110 ? '…' : ''); break; }
+            }
+          }
+          return `<div class="beat-card" draggable="true" data-bid="${bt.id}" style="border-top:4px solid ${hex};border-left:1px solid var(--border);">
+            <div class="beat-top" style="align-items:center;margin-bottom:6px;">
+              ${sc ? `<span class="postit-num">Scène ${scCounter}</span>` : `<span class="postit-num" style="opacity:0.65;">Note</span>`}
+              <div style="display:flex;gap:4px;">
+                <button class="s-mini-btn" style="padding:2px 6px;font-size:10px;" data-eb="${bt.id}">Éditer</button>
+                <button class="s-mini-btn danger" style="padding:2px 6px;font-size:10px;" data-del-beat="${bt.id}" title="Supprimer ce post-it">✕</button>
+              </div>
+            </div>
+            ${sc ? `<div style="font-family:var(--font-script);font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.02em;margin-bottom:4px;line-height:1.3;">${escapeHtml(stripHtml(sc.text || '').trim() || 'SCÈNE SANS EN-TÊTE')}</div>` : ''}
+            ${(!sc || (bt.title && stripHtml(bt.title).trim().toUpperCase() !== stripHtml(sc.text || '').trim().toUpperCase())) ? `<div class="beat-title" style="margin-bottom:5px;font-size:12.5px;">${escapeHtml(bt.title)}</div>` : ''}
+            <p class="beat-desc" style="flex:1;margin:0 0 10px;">${escapeHtml(preview || 'Cliquez pour ouvrir ou éditer…')}</p>
+            <div class="beat-footer">
+              ${sc ? `<button class="beat-link" data-js="${sc.id}">↳ Ouvrir</button>` : '<span></span>'}
+              <div class="beat-move-btns">
+                ${idx > 0 ? `<button class="beat-move-btn" data-mv-pos="${bt.id}" data-dir="-1" title="Avancer (repositionne la scène)">◄</button>` : ''}
+                ${idx < state.beats.length - 1 ? `<button class="beat-move-btn" data-mv-pos="${bt.id}" data-dir="1" title="Reculer (repositionne la scène)">►</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--text-muted);font-size:13px;">Aucune scène pour le moment. Écris une scène dans <strong>Scénario</strong> ou touche <strong>+ Post-it</strong>.</div>`;
+
         container.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => openBeatModal(b.dataset.eb));
         container.querySelectorAll('[data-js]').forEach(b => b.onclick = () => jumpToBlock(b.dataset.js));
-        container.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
-          const bt = state.beats.find(x => x.id === b.dataset.mv);
-          if (!bt) return;
-          const curIdx = state.acts.findIndex(a => a.id === bt.actId);
-          const nextAct = state.acts[curIdx + Number(b.dataset.dir)];
-          if (nextAct) { bt.actId = nextAct.id; saveState(); renderBoard(); }
+        container.querySelectorAll('[data-del-beat]').forEach(btn => btn.onclick = () => {
+          if (btn.dataset.confirm !== '1') {
+            btn.dataset.confirm = '1'; btn.textContent = 'Conf. ?';
+            btn.style.background = '#ef4444'; btn.style.color = '#fff'; btn.style.borderColor = '#ef4444';
+            setTimeout(() => { if (btn.dataset.confirm === '1') { delete btn.dataset.confirm; btn.textContent = '✕'; btn.style.background = ''; btn.style.color = ''; btn.style.borderColor = ''; } }, 3500);
+            return;
+          }
+          const bid = btn.dataset.delBeat;
+          state.beats = state.beats.filter(b => b.id !== bid);
+          saveState(); renderBoard(); toast('Post-it supprimé.');
+        });
+        container.querySelectorAll('[data-mv-pos]').forEach(b => b.onclick = () => {
+          const i = state.beats.findIndex(x => x.id === b.dataset.mvPos);
+          const n = i + Number(b.dataset.dir);
+          if (i < 0 || n < 0 || n >= state.beats.length) return;
+          const [item] = state.beats.splice(i, 1);
+          state.beats.splice(n, 0, item);
+          syncBoardOrderToScript();
+          saveState(); renderBoard();
         });
         container.querySelectorAll('.beat-card').forEach(card => {
           card.addEventListener('dragstart', () => { draggedBeatId = card.dataset.bid; card.classList.add('dragging'); });
-          card.addEventListener('dragend', () => { draggedBeatId = null; card.classList.remove('dragging'); container.querySelectorAll('.board-col').forEach(c => c.classList.remove('drag-over')); });
-        });
-        container.querySelectorAll('.board-col').forEach(col => {
-          col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
-          col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
-          col.addEventListener('drop', e => {
-            e.preventDefault(); col.classList.remove('drag-over');
-            const bt = state.beats.find(x => x.id === draggedBeatId);
-            if (bt) { bt.actId = col.dataset.actId; saveState(); renderBoard(); }
+          card.addEventListener('dragend', () => {
+            draggedBeatId = null; card.classList.remove('dragging');
+            container.querySelectorAll('.beat-card').forEach(c => c.style.boxShadow = '');
+          });
+          card.addEventListener('dragover', e => { e.preventDefault(); card.style.boxShadow = '-4px 0 0 0 var(--accent)'; });
+          card.addEventListener('dragleave', () => { card.style.boxShadow = ''; });
+          card.addEventListener('drop', e => {
+            e.preventDefault(); card.style.boxShadow = '';
+            const dragged = state.beats.find(x => x.id === draggedBeatId);
+            const target = state.beats.find(x => x.id === card.dataset.bid);
+            if (!dragged || !target || dragged.id === target.id) return;
+            state.beats = state.beats.filter(x => x.id !== dragged.id);
+            const tIdx = state.beats.indexOf(target);
+            state.beats.splice(tIdx, 0, dragged);
+            syncBoardOrderToScript();
+            saveState(); renderBoard();
           });
         });
       }
 
       function renderOutline() {
+        syncScenesToBoard();
         const c = document.getElementById('outline-list');
-        c.innerHTML = state.acts.map(act => {
-          const beats = state.beats.filter(b => b.actId === act.id);
-          return `<div class="outline-act-title">${escapeHtml(act.title)}</div>` +
-            (beats.length ? beats.map((bt, idx) => {
-              const hex = STORYLINE_COLORS.find(x => x.id === bt.color)?.hex || '#4f46e5';
-              const sc = bt.linkedSceneId ? state.blocks.find(b => b.id === bt.linkedSceneId) : null;
-              return `<div class="outline-card">
-                <div class="outline-num" style="background:${hex};">${idx + 1}</div>
-                <div style="flex:1;min-width:0;">
-                  <div style="font-weight:700;font-size:14px;">${escapeHtml(bt.title)}</div>
-                  <div style="font-size:12px;color:var(--text-muted);margin:3px 0 8px;">${escapeHtml(bt.desc)}</div>
-                  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-                    ${sc ? `<button class="beat-link" data-oj="${sc.id}">→ ${escapeHtml(stripHtml(sc.text))}</button>` : `<button class="s-mini-btn primary" data-ocs="${bt.id}">+ Créer la scène</button>`}
-                    <button class="s-mini-btn" data-oe="${bt.id}">Modifier</button>
-                  </div>
-                </div>
-              </div>`;
-            }).join('') : '<p style="font-size:12px;color:var(--text-muted);font-style:italic;">Aucun beat dans cet acte.</p>');
-        }).join('');
+        let scCounter = 0;
+
+        c.innerHTML = state.beats.length ? state.beats.map((bt, idx) => {
+          const hex = STORYLINE_COLORS.find(x => x.id === bt.color)?.hex || '#4f46e5';
+          const sc = bt.linkedSceneId ? state.blocks.find(b => b.id === bt.linkedSceneId) : null;
+          if (sc) scCounter++;
+          const headingText = sc ? (stripHtml(sc.text || '').trim() || 'SCÈNE SANS EN-TÊTE') : '';
+          let preview = bt.desc || '';
+          if (!preview && sc) {
+            const sIdx = state.blocks.indexOf(sc);
+            for (let k = sIdx + 1; k < state.blocks.length; k++) {
+              const blk = state.blocks[k];
+              if (blk.type === 'scene_heading') break;
+              const txt = stripHtml(blk.text || '').trim();
+              if (txt) { preview = txt.slice(0, 140) + (txt.length > 140 ? '…' : ''); break; }
+            }
+          }
+          const showCustomTitle = bt.title && (!sc || stripHtml(bt.title).trim().toUpperCase() !== headingText.toUpperCase());
+
+          return `<div class="outline-card" data-obid="${bt.id}" style="align-items:stretch;gap:10px;border-left:4px solid ${hex};transition:transform 0.12s, box-shadow 0.12s;">
+            <div class="plan-drag-handle" data-odrag="${bt.id}" title="Maintenir et glisser pour déplacer">⋮⋮</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${sc ? `<span class="postit-num">Scène ${scCounter}</span>` : `<span class="postit-num" style="opacity:0.65;">Note</span>`}
+                ${sc ? `<span style="font-family:var(--font-script);font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;">${escapeHtml(headingText)}</span>` : ''}
+              </div>
+              ${showCustomTitle ? `<div style="font-weight:700;font-size:14px;">${escapeHtml(bt.title)}</div>` : ''}
+              <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">${escapeHtml(preview || 'Aucun aperçu — clique sur Modifier pour ajouter une note.')}</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
+                ${sc ? `<button class="beat-link" data-oj="${sc.id}">→ Ouvrir</button>` : `<button class="s-mini-btn primary" data-ocs="${bt.id}">+ Créer la scène</button>`}
+                <button class="s-mini-btn" data-oe="${bt.id}">Modifier</button>
+                <div style="flex:1;"></div>
+                ${idx > 0 ? `<button class="beat-move-btn" data-omv="${bt.id}" data-dir="-1" title="Monter">▲</button>` : ''}
+                ${idx < state.beats.length - 1 ? `<button class="beat-move-btn" data-omv="${bt.id}" data-dir="1" title="Descendre">▼</button>` : ''}
+                <button class="s-mini-btn danger" style="padding:3px 7px;font-size:10.5px;" data-odel="${bt.id}" title="Supprimer">✕</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);font-size:13px;">Aucune scène pour le moment. Écris une scène dans <strong>Scénario</strong> ou touche <strong>+ Note / Scène</strong>.</div>`;
+
         c.querySelectorAll('[data-oj]').forEach(b => b.onclick = () => jumpToBlock(b.dataset.oj));
         c.querySelectorAll('[data-oe]').forEach(b => b.onclick = () => openBeatModal(b.dataset.oe));
         c.querySelectorAll('[data-ocs]').forEach(b => b.onclick = () => {
           const bt = state.beats.find(x => x.id === b.dataset.ocs);
           if (!bt) return;
-          const sc = { id: uid('el'), type: 'scene_heading', text: 'INT. ' + bt.title.toUpperCase() + ' - JOUR', alternates: [] };
-          state.blocks.push(sc, { id: uid('el'), type: 'action', text: bt.desc || '', alternates: [] });
-          bt.linkedSceneId = sc.id; saveState(); jumpToBlock(sc.id); toast('Scène créée !', 'success');
+          const scId = uid('el');
+          state.blocks.push({ id: scId, type: 'scene_heading', text: (bt.title || 'INT. LIEU - JOUR').toUpperCase(), alternates: [] });
+          state.blocks.push({ id: uid('el'), type: 'action', text: bt.desc || '', alternates: [] });
+          bt.linkedSceneId = scId;
+          saveState();
+          syncBoardOrderToScript();
+          renderOutline();
+          toast('Scène créée dans le scénario !', 'success');
+        });
+        c.querySelectorAll('[data-omv]').forEach(b => b.onclick = () => {
+          const i = state.beats.findIndex(x => x.id === b.dataset.omv);
+          const n = i + Number(b.dataset.dir);
+          if (i < 0 || n < 0 || n >= state.beats.length) return;
+          const [item] = state.beats.splice(i, 1);
+          state.beats.splice(n, 0, item);
+          syncBoardOrderToScript();
+          saveState(); renderOutline();
+        });
+        c.querySelectorAll('[data-odel]').forEach(btn => btn.onclick = () => {
+          if (btn.dataset.confirm !== '1') {
+            btn.dataset.confirm = '1'; btn.textContent = 'Conf. ?';
+            btn.style.background = '#ef4444'; btn.style.color = '#fff'; btn.style.borderColor = '#ef4444';
+            setTimeout(() => { if (btn.dataset.confirm === '1') { delete btn.dataset.confirm; btn.textContent = '✕'; btn.style.background = ''; btn.style.color = ''; btn.style.borderColor = ''; } }, 3500);
+            return;
+          }
+          const bid = btn.dataset.odel;
+          state.beats = state.beats.filter(b => b.id !== bid);
+          saveState(); renderOutline(); toast('Élément supprimé.');
+        });
+
+        // Silky-smooth iOS-grade LIVE floating drag-and-drop (works above Scene 1 & below last scene!)
+        c.querySelectorAll('[data-odrag]').forEach(handle => {
+          handle.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            const card = handle.closest('.outline-card');
+            if (!card) return;
+            const dragId = card.dataset.obid;
+            const rect = card.getBoundingClientRect();
+            const offsetY = e.clientY - rect.top;
+            const offsetX = e.clientX - rect.left;
+            const scrollParent = c.closest('.outline-wrap') || document.documentElement;
+
+            // Create clean dashed placeholder where the card will land
+            const placeholder = document.createElement('div');
+            placeholder.className = 'outline-card';
+            placeholder.style.cssText = `height:${rect.height}px;border:2px dashed var(--accent);background:var(--accent-soft);opacity:0.65;box-shadow:none;pointer-events:none;`;
+            card.parentNode.insertBefore(placeholder, card);
+
+            // Float the real card directly under the user's finger / Pencil
+            card.style.position = 'fixed';
+            card.style.left = rect.left + 'px';
+            card.style.top = rect.top + 'px';
+            card.style.width = rect.width + 'px';
+            card.style.zIndex = '1200';
+            card.style.margin = '0';
+            card.style.pointerEvents = 'none';
+            card.style.transform = 'scale(1.02)';
+            card.style.boxShadow = '0 18px 40px rgba(0,0,0,0.28)';
+            card.style.transition = 'none';
+
+            try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+
+            const onMove = ev => {
+              card.style.top = (ev.clientY - offsetY) + 'px';
+              card.style.left = (ev.clientX - offsetX * 0.15) + 'px';
+
+              // Gentle auto-scroll near top/bottom edges
+              const spRect = scrollParent.getBoundingClientRect ? scrollParent.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+              if (ev.clientY < spRect.top + 60) scrollParent.scrollTop -= 12;
+              else if (ev.clientY > spRect.bottom - 60) scrollParent.scrollTop += 12;
+
+              // Move placeholder live between cards (handles above Scene 1 & below last scene cleanly!)
+              const siblings = Array.from(c.querySelectorAll('.outline-card')).filter(el => el !== card && el !== placeholder && el.dataset.obid);
+              let insertBeforeEl = null;
+              for (const sib of siblings) {
+                const sr = sib.getBoundingClientRect();
+                const mid = sr.top + sr.height / 2;
+                if (ev.clientY < mid) {
+                  insertBeforeEl = sib;
+                  break;
+                }
+              }
+              if (insertBeforeEl) {
+                if (placeholder.nextSibling !== insertBeforeEl) {
+                  c.insertBefore(placeholder, insertBeforeEl);
+                }
+              } else {
+                if (c.lastElementChild !== placeholder) {
+                  c.appendChild(placeholder);
+                }
+              }
+            };
+
+            const onUp = () => {
+              handle.removeEventListener('pointermove', onMove);
+              handle.removeEventListener('pointerup', onUp);
+              handle.removeEventListener('pointercancel', onUp);
+
+              // Insert card into placeholder's exact new spot
+              c.insertBefore(card, placeholder);
+              placeholder.remove();
+              card.style.cssText = 'align-items:stretch;gap:10px;';
+
+              // Rebuild state.beats in the exact new DOM order
+              const newOrderIds = Array.from(c.querySelectorAll('.outline-card[data-obid]')).map(el => el.dataset.obid);
+              const byId = new Map(state.beats.map(b => [b.id, b]));
+              const reordered = newOrderIds.map(id => byId.get(id)).filter(Boolean);
+              if (reordered.length === state.beats.length) {
+                const changed = reordered.some((b, i) => b.id !== state.beats[i].id);
+                state.beats = reordered;
+                if (changed) syncBoardOrderToScript();
+              }
+              saveState();
+              renderOutline();
+            };
+
+            handle.addEventListener('pointermove', onMove);
+            handle.addEventListener('pointerup', onUp);
+            handle.addEventListener('pointercancel', onUp);
+          });
         });
       }
 
@@ -2519,6 +2974,7 @@
 
       /* ---------- VIEW SWITCHING, FOCUS & SPRINT ---------- */
       function switchView(view) {
+        if (view === 'board') view = 'outline';
         state.activeView = view;
         document.querySelectorAll('.view-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
         document.getElementById('view-script').classList.toggle('hidden', view !== 'script');
@@ -2526,7 +2982,13 @@
         document.getElementById('view-board').classList.toggle('hidden', view !== 'board');
         document.getElementById('view-outline').classList.toggle('hidden', view !== 'outline');
         document.getElementById('view-shotlist').classList.toggle('hidden', view !== 'shotlist');
+        document.getElementById('view-ideas').classList.toggle('hidden', view !== 'ideas');
+        document.getElementById('view-synopsis').classList.toggle('hidden', view !== 'synopsis');
+        if (view === 'ideas') renderIdeas();
+        document.getElementById('view-treatment').classList.toggle('hidden', view !== 'treatment');
         document.getElementById('view-lighting').classList.toggle('hidden', view !== 'lighting');
+        if (view === 'synopsis') renderSynopsis();
+        if (view === 'treatment') renderTreatment();
         if (view === 'board') renderBoard();
         if (view === 'outline') renderOutline();
         if (view === 'script') renderScript();
@@ -3343,7 +3805,6 @@
       document.getElementById('btn-settings').onclick = () => openSettingsTab('general');
       document.getElementById('btn-shortcuts-help').onclick = () => openSettingsTab('shortcuts');
       document.getElementById('btn-export').onclick = () => openModal('modal-export');
-      document.getElementById('btn-scripts-desk').onclick = openHomeScreen;
       document.getElementById('btn-desk-import').onclick = () => {
         openModal('modal-export');
         setTimeout(() => document.getElementById('import-file-input')?.click(), 120);
@@ -4747,6 +5208,258 @@
         }
       });
 
+
+
+      /* ---------- SYNOPSIS & TRAITEMENT (PAGE BLANCHE + OUTILS) ---------- */
+      function isProjectTv() {
+        return state.settings?.template === 'tv';
+      }
+
+      function ensureDevData() {
+        const tv = isProjectTv();
+        if (!state.synopsis) {
+          state.synopsis = {
+            genre: '', tone: '', audience: '', comps: '', duration: tv ? '8 × 52 min' : '110 min',
+            logline: '', body: '',
+          };
+        }
+        if (typeof state.synopsis.body !== 'string') state.synopsis.body = '';
+        if (!state.treatment) {
+          state.treatment = {
+            writer: state.titlePage?.author || '', logline: '', body: '',
+          };
+        }
+        if (typeof state.treatment.body !== 'string') state.treatment.body = '';
+      }
+
+      function devCountWords(str) {
+        const clean = (str || '').trim();
+        return clean ? clean.split(/\s+/).filter(Boolean).length : 0;
+      }
+
+      function insertAtCursor(ta, snippet) {
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        const prefix = (start > 0 && ta.value[start - 1] !== '\n') ? '\n\n' : '';
+        const text = prefix + snippet;
+        ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = start + text.length;
+        ta.focus();
+        ta.dispatchEvent(new Event('input'));
+      }
+
+      function updateDevStats(kind) {
+        const ta = document.getElementById(kind === 'syn' ? 'syn-editor' : 'trt-editor');
+        const words = devCountWords(ta?.value || '');
+        const pages = words ? Math.max(1, Math.round(words / 250 * 10) / 10) : 0;
+        const wText = `${words} mot${words > 1 ? 's' : ''}`;
+        document.getElementById(`${kind}-sheet-count`).textContent = wText;
+        document.getElementById(`${kind}-side-words`).textContent = wText;
+        document.getElementById(`${kind}-side-pages`).textContent = `~${pages} p.`;
+      }
+
+      function renderSynopsis() {
+        ensureDevData();
+        const tv = isProjectTv();
+        const syn = state.synopsis;
+
+        document.getElementById('syn-format-badge').textContent = tv ? 'SYNOPSIS · SÉRIE TV' : 'SYNOPSIS · FILM';
+        document.getElementById('syn-doc-title').value = (state.title || 'SANS TITRE').toUpperCase();
+        document.getElementById('syn-editor').value = syn.body || '';
+        document.getElementById('syn-genre').value = syn.genre || '';
+        document.getElementById('syn-duration').value = syn.duration || '';
+        document.getElementById('syn-duration').placeholder = tv ? 'Ex : 8 × 52 min' : 'Ex : 110 min';
+        document.getElementById('syn-audience').value = syn.audience || '';
+        document.getElementById('syn-comps').value = syn.comps || '';
+        document.getElementById('syn-tone').value = syn.tone || '';
+        document.getElementById('syn-logline').value = syn.logline || '';
+        updateDevStats('syn');
+
+        const tools = tv ? [
+          ['+ Concept & Moteur', 'CONCEPT & MOTEUR DE LA SÉRIE\n'],
+          ['+ Univers & Règles', 'L’UNIVERS & SES RÈGLES\n'],
+          ['+ Pilote (Ép. 1)', 'PILOTE (ÉPISODE 1)\n'],
+          ['+ Arc Saison 1', 'ARC DE LA SAISON 1\n'],
+          ['+ Saisons suivantes', 'POTENTIEL SAISONS SUIVANTES\n'],
+          ['+ Personnages', 'PERSONNAGES PRINCIPAUX\nNOM (âge) — '],
+        ] : [
+          ['+ Logline', 'LOGLINE\n'],
+          ['+ Séparateur', '\n***\n'],
+          ['+ Personnage (MAJUSCULES)', 'NOM (âge) — '],
+        ];
+        const toolsEl = document.getElementById('syn-insert-tools');
+        toolsEl.innerHTML = tools.map(([lbl], i) => `<button type="button" class="writer-tool-btn" data-si="${i}">${lbl}</button>`).join('');
+        toolsEl.querySelectorAll('[data-si]').forEach(btn => {
+          btn.onclick = () => insertAtCursor(document.getElementById('syn-editor'), tools[Number(btn.dataset.si)][1]);
+        });
+
+        document.getElementById('syn-tips-list').innerHTML = (tv ? [
+          '<strong>Prémisse :</strong> l’événement unique qui lance la série et ses enjeux moraux.',
+          '<strong>Principe directeur :</strong> le concept organique qui unifie les épisodes.',
+          '<strong>7 étapes :</strong> Faiblesse/Besoin → Désir → Adversaire → Plan → Bataille → Révélation → Nouvel équilibre.',
+          '<strong>Réseau de personnages :</strong> chaque rôle pousse le héros vers ou loin de son besoin moral.',
+          '<strong>Univers organique :</strong> le décor et ses règles incarnent le thème.',
+          '<strong>Moteur moral :</strong> des choix de plus en plus difficiles à travers les saisons.'
+        ] : [
+          '<strong>Prémisse :</strong> un héros imparfait, un événement déclencheur, un combat et une transformation.',
+          '<strong>Principe directeur :</strong> l’idée unique qui donne sa forme au récit.',
+          '<strong>Faiblesse & Besoin :</strong> la faille psychologique et morale que le héros doit dépasser.',
+          '<strong>Désir :</strong> un objectif concret, précis et visible.',
+          '<strong>Adversaire :</strong> un opposant qui attaque exactement la faiblesse du héros.',
+          '<strong>Plan & Bataille :</strong> la stratégie mise à l’épreuve jusqu’à l’affrontement décisif.',
+          '<strong>Révélation & Nouvel équilibre :</strong> la vérité qui change le héros pour toujours.'
+        ]).map(t => `<li style="padding:3px 0;border-bottom:1px dashed var(--border);">${t}</li>`).join('');
+      }
+
+      function renderTreatment() {
+        ensureDevData();
+        const tv = isProjectTv();
+        const trt = state.treatment;
+
+        document.getElementById('trt-format-badge').textContent = tv ? 'TRAITEMENT · SÉRIE TV' : 'TRAITEMENT · FILM';
+        document.getElementById('trt-doc-title').value = (state.title || 'SANS TITRE').toUpperCase();
+        document.getElementById('trt-editor').value = trt.body || '';
+        document.getElementById('trt-writer').value = trt.writer || '';
+        document.getElementById('trt-logline').value = trt.logline || '';
+        updateDevStats('trt');
+
+        const tools = tv ? [
+          ['+ Présentation & Accroche', 'PRÉSENTATION & ACCROCHE\n'],
+          ['+ Univers & Règles', 'UNIVERS & RÈGLES\n'],
+          ['+ Pilote — Actes', 'PILOTE\n'],
+          ['+ Moteur récurrent', 'MOTEUR DE LA SÉRIE\n'],
+          ['+ Exemples d’épisodes', 'ÉPISODES EXEMPLES\nÉpisode 2 — '],
+          ['+ Arc Saison 1', 'ARC DE LA SAISON 1\n'],
+        ] : [
+          ['+ Séparateur de séquence', '\n***\n'],
+          ['+ Personnage (MAJUSCULES)', 'NOM (âge) — '],
+          ['+ Bloc personnages', 'PERSONNAGES PRINCIPAUX\nNOM (âge) — '],
+        ];
+        const toolsEl = document.getElementById('trt-insert-tools');
+        toolsEl.innerHTML = tools.map(([lbl], i) => `<button type="button" class="writer-tool-btn" data-ti="${i}">${lbl}</button>`).join('');
+        toolsEl.querySelectorAll('[data-ti]').forEach(btn => {
+          btn.onclick = () => insertAtCursor(document.getElementById('trt-editor'), tools[Number(btn.dataset.ti)][1]);
+        });
+
+        document.getElementById('trt-tips-list').innerHTML = (tv ? [
+          '<strong>Principe directeur :</strong> chaque épisode découle du même ADN organique.',
+          '<strong>Chaîne causale :</strong> chaque action provoque une conséquence (<em>donc / mais</em>).',
+          '<strong>Univers organique :</strong> décors, hiérarchies et règles expriment le conflit central.',
+          '<strong>Réseau de personnages :</strong> alliances, trahisons et visions du monde opposées.',
+          '<strong>Révélations progressives :</strong> les vérités remontent par paliers tout au long de la saison.',
+          '<strong>Argument moral :</strong> le récit explore différentes réponses à une même question éthique.'
+        ] : [
+          '<strong>Chaîne causale :</strong> chaque séquence naît d’une conséquence (<em>donc / mais</em>, jamais <em>et puis</em>).',
+          '<strong>22 étapes :</strong> fantôme, faiblesse/besoin, désir, allié, adversaire, plan, révélations, défaite apparente, visite à la mort, bataille finale.',
+          '<strong>Révélations progressives :</strong> chaque découverte force le héros et l’adversaire à changer de plan.',
+          '<strong>Adversaire actif :</strong> il attaque directement la faiblesse morale du héros.',
+          '<strong>Tissage de l’intrigue :</strong> action et émotion avancent dans la même scène.',
+          '<strong>Scène organique :</strong> un désir précis, un plan, un conflit et un retournement.',
+          '<strong>Révélation morale :</strong> le héros comprend qui il est et agit autrement à la fin.'
+        ]).map(t => `<li style="padding:3px 0;border-bottom:1px dashed var(--border);">${t}</li>`).join('');
+      }
+
+      function buildTextDocPdf(docTitle, subtitle, bodyText) {
+        const W = 612, H = 792, M = 62, maxChars = 76;
+        const streams = [];
+        let cmds = [];
+        let y = H - M;
+        const newPage = () => { if (cmds.length) streams.push(cmds.join('\n')); cmds = []; y = H - M; };
+        const drawLine = (text, size, font, color = '0 0 0', gap = 4.5) => {
+          if (y < M + 20) newPage();
+          const safe = pdfWinAnsi(text);
+          cmds.push(`BT /${font} ${size} Tf ${color} rg 1 0 0 1 ${M} ${y} Tm (${safe}) Tj ET`);
+          y -= (size + gap);
+        };
+        drawLine(docTitle.toUpperCase(), 19, 'F2', '0.1 0.1 0.15', 8);
+        if (subtitle) drawLine(subtitle, 9.5, 'F1', '0.38 0.38 0.44', 18);
+        String(bodyText || '').split('\n').forEach(raw => {
+          const p = raw.trim();
+          if (!p) { y -= 7; return; }
+          if (p === '***') {
+            if (y < M + 28) newPage();
+            cmds.push(`BT /F1 11 Tf 0.45 0.45 0.5 rg 1 0 0 1 294 ${y} Tm (* * *) Tj ET`);
+            y -= 20;
+            return;
+          }
+          const isHeading = p.length < 64 && p === p.toUpperCase() && /[A-ZÀ-ÿ]/.test(p);
+          const font = isHeading ? 'F2' : 'F1';
+          const size = isHeading ? 11 : 10.5;
+          const color = isHeading ? '0.28 0.25 0.75' : '0.1 0.1 0.12';
+          if (isHeading) y -= 6;
+          const words = p.split(/\s+/);
+          let line = '';
+          words.forEach(w => {
+            if ((line + ' ' + w).trim().length > maxChars) {
+              if (line) drawLine(line, size, font, color, 4.5);
+              line = w;
+            } else line = (line + ' ' + w).trim();
+          });
+          if (line) drawLine(line, size, font, color, 4.5);
+        });
+        if (cmds.length) streams.push(cmds.join('\n'));
+        return assembleRawPdf(streams, W, H);
+      }
+
+      function renderIdeas() {
+        if (typeof state.ideasBody !== 'string') state.ideasBody = '';
+        document.getElementById('ideas-doc-title').value = (state.title || 'SANS TITRE').toUpperCase();
+        document.getElementById('ideas-editor').value = state.ideasBody;
+        const w = devCountWords(state.ideasBody);
+        document.getElementById('ideas-sheet-count').textContent = `${w} mot${w > 1 ? 's' : ''}`;
+      }
+      document.getElementById('ideas-editor').oninput = e => {
+        state.ideasBody = e.target.value;
+        const w = devCountWords(state.ideasBody);
+        document.getElementById('ideas-sheet-count').textContent = `${w} mot${w > 1 ? 's' : ''}`;
+        saveState();
+      };
+      document.getElementById('btn-ideas-pdf').onclick = () => {
+        downloadBinary(slugify(state.title) + '_idees.pdf', buildTextDocPdf((state.title || 'SANS TITRE') + ' — CARNET D’IDÉES', 'Brainstorming & Notes brutes', state.ideasBody || ''), 'application/pdf');
+        toast('Carnet d’idées exporté en PDF !', 'success');
+      };
+
+      document.getElementById('syn-editor').oninput = e => { ensureDevData(); state.synopsis.body = e.target.value; updateDevStats('syn'); saveState(); };
+      document.getElementById('syn-genre').oninput = e => { ensureDevData(); state.synopsis.genre = e.target.value; saveState(); };
+      document.getElementById('syn-duration').oninput = e => { ensureDevData(); state.synopsis.duration = e.target.value; saveState(); };
+      document.getElementById('syn-audience').oninput = e => { ensureDevData(); state.synopsis.audience = e.target.value; saveState(); };
+      document.getElementById('syn-comps').oninput = e => { ensureDevData(); state.synopsis.comps = e.target.value; saveState(); };
+      document.getElementById('syn-tone').oninput = e => { ensureDevData(); state.synopsis.tone = e.target.value; saveState(); };
+      document.getElementById('syn-logline').oninput = e => { ensureDevData(); state.synopsis.logline = e.target.value; saveState(); };
+
+      document.getElementById('btn-syn-pdf').onclick = () => {
+        ensureDevData();
+        const s = state.synopsis;
+        const tv = isProjectTv();
+        const sub = [tv ? 'Série TV' : 'Long-métrage', s.genre, s.duration, s.audience, s.comps ? 'Comps: ' + s.comps : ''].filter(Boolean).join(' · ');
+        const header = [
+          s.tone ? `TON & THÈME\n${s.tone}` : '',
+          s.logline ? `LOGLINE\n${s.logline}` : '',
+        ].filter(Boolean).join('\n\n');
+        const fullBody = [header, s.body || ''].filter(Boolean).join('\n\n');
+        downloadBinary(slugify(state.title) + '_synopsis.pdf', buildTextDocPdf((state.title || 'SANS TITRE') + ' — SYNOPSIS', sub, fullBody), 'application/pdf');
+        toast('Synopsis exporté en PDF !', 'success');
+      };
+
+      document.getElementById('trt-editor').oninput = e => { ensureDevData(); state.treatment.body = e.target.value; updateDevStats('trt'); saveState(); };
+      document.getElementById('trt-writer').oninput = e => { ensureDevData(); state.treatment.writer = e.target.value; saveState(); };
+      document.getElementById('trt-logline').oninput = e => { ensureDevData(); state.treatment.logline = e.target.value; saveState(); };
+      document.getElementById('btn-trt-from-script').onclick = () => {
+        const scenes = state.blocks.filter(b => b.type === 'scene_heading' && (b.text || '').trim());
+        if (!scenes.length) return toast('Aucune scène dans le scénario.', 'error');
+        const txt = scenes.map((sc, i) => `SCÈNE ${i + 1} — ${stripHtml(sc.text).toUpperCase()}\n`).join('\n');
+        insertAtCursor(document.getElementById('trt-editor'), txt);
+        toast(`${scenes.length} scène(s) insérée(s).`, 'success');
+      };
+      document.getElementById('btn-trt-pdf').onclick = () => {
+        ensureDevData();
+        const t = state.treatment;
+        const tv = isProjectTv();
+        const sub = [tv ? 'Traitement Série TV' : 'Traitement Film', t.writer ? 'Par ' + t.writer : ''].filter(Boolean).join(' · ');
+        const fullBody = [t.logline ? `LOGLINE\n${t.logline}` : '', t.body || ''].filter(Boolean).join('\n\n');
+        downloadBinary(slugify(state.title) + '_traitement.pdf', buildTextDocPdf((state.title || 'SANS TITRE') + ' — TRAITEMENT', sub, fullBody), 'application/pdf');
+        toast('Traitement exporté en PDF !', 'success');
+      };
 
       /* ---------- ELEGANT HOME SCREEN LOGIC ---------- */
       const HOME_ACCENTS = ['#4f46e5', '#0f766e', '#b45309', '#334155', '#be123c', '#1d4ed8'];
