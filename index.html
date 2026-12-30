@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="MarcScript" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#0e1015" />
   <title>MarcScript — Studio de scénarisation (iPad &amp; Hors-ligne)</title>
   <style>
     /* =========================================================
@@ -759,7 +759,7 @@
     .home-stat-pill.today { color: var(--emerald); border-color: color-mix(in srgb, var(--emerald) 35%, var(--border)); }
     .home-resume-btn {
       height: 40px; padding: 0 18px; border-radius: 999px;
-      background: var(--text); color: var(--page-bg);
+      background: var(--text); color: var(--paper-bg);
       font-size: 13px; font-weight: 650; border: none; cursor: pointer;
       display: inline-flex; align-items: center; gap: 8px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
@@ -788,7 +788,7 @@
     }
     .home-new-plus {
       width: 48px; height: 48px; border-radius: 50%;
-      background: var(--page-bg); border: 1px solid var(--border);
+      background: var(--paper-bg); border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
       font-size: 26px; font-weight: 300; line-height: 1;
       box-shadow: 0 4px 12px rgba(0,0,0,0.05);
@@ -797,7 +797,7 @@
     .home-new-hint { font-size: 11.5px; color: var(--text-muted); text-align: center; }
     .home-script-card {
       min-height: 224px; border-radius: 18px;
-      background: var(--page-bg);
+      background: var(--paper-bg);
       border: 1px solid var(--border);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
       display: flex; flex-direction: column; overflow: hidden;
@@ -840,13 +840,13 @@
     .home-card-actions { display: flex; align-items: center; gap: 4px; }
     .home-mini-btn {
       height: 26px; padding: 0 8px; border-radius: 7px; font-size: 10.5px; font-weight: 600;
-      background: var(--page-bg); border: 1px solid var(--border); color: var(--text-secondary);
+      background: var(--paper-bg); border: 1px solid var(--border); color: var(--text-secondary);
       cursor: pointer; transition: all 0.12s;
     }
     .home-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
     .home-mini-btn.danger:hover { border-color: #ef4444; color: #ef4444; }
     .home-create-inline {
-      background: var(--page-bg); border: 1px solid var(--border);
+      background: var(--paper-bg); border: 1px solid var(--border);
       border-radius: 18px; padding: 20px 22px;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
       display: flex; flex-direction: column; gap: 12px;
@@ -1155,8 +1155,25 @@
                   <div class="toolbar-div"></div>
                   <button id="btn-lp-undo" class="light-tool-btn" title="Annuler le dernier mur">↶ Annuler mur</button>
                   <button id="btn-lp-clear-walls" class="light-tool-btn" title="Effacer tous les murs">Effacer murs</button>
+                  <div class="toolbar-div"></div>
+                  <button id="btn-lp-import-img" class="light-tool-btn" style="border-color:var(--accent);color:var(--accent);" title="Importer une image (photo, plan de salle, schéma)">🖼 Image</button>
+                  <input id="lp-img-file-input" type="file" accept="image/*" style="display:none;" />
                   <div style="flex:1;"></div>
                   <span id="lp-mode-hint" style="font-size:10px;color:var(--text-muted);">Touchez un objet pour le déplacer / régler</span>
+                </div>
+                <div id="lp-img-controls" class="light-canvas-bar" style="display:none;background:var(--chrome-elev);border-top:none;gap:8px;flex-wrap:wrap;padding:6px 10px;">
+                  <button class="light-tool-btn" id="btn-lp-edit-bg" data-ltool="bg" title="Glissez sur le plan pour déplacer l'image">✥ Déplacer image</button>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--text-secondary);">Zoom
+                    <input id="lp-img-scale" type="range" min="30" max="300" value="100" style="width:76px;" />
+                    <span id="lp-img-scale-val" style="min-width:34px;font-weight:700;">100%</span>
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--text-secondary);">Opacité
+                    <input id="lp-img-opacity" type="range" min="15" max="100" value="88" style="width:68px;" />
+                  </label>
+                  <button id="btn-lp-rot-l" class="light-tool-btn" title="Pivoter de -90°">↺ 90°</button>
+                  <button id="btn-lp-rot-r" class="light-tool-btn" title="Pivoter de +90°">↻ 90°</button>
+                  <button id="btn-lp-reset-img" class="light-tool-btn" title="Recentrer et réinitialiser la taille">Recentrer</button>
+                  <button id="btn-lp-clear-img" class="light-tool-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.4);" title="Retirer l'image importée">✕ Retirer</button>
                 </div>
                 <div class="light-stage-wrap">
                   <div class="light-svg-box">
@@ -1206,6 +1223,25 @@
                     <span>Orientation</span><strong id="lpi-rot-val">0°</strong>
                   </div>
                   <input id="lpi-rot" type="range" min="0" max="355" step="5" value="0" style="width:100%;accent-color:var(--accent);margin-bottom:8px;" />
+                  <div id="lpi-img-extra" style="display:none;margin-bottom:8px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:3px;">
+                      <span>Taille</span><strong id="lpi-size-val">180px</strong>
+                    </div>
+                    <input id="lpi-size" type="range" min="40" max="720" step="5" value="180" style="width:100%;accent-color:var(--accent);margin-bottom:6px;" />
+                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:3px;">
+                      <span>Opacité</span><strong id="lpi-op-val">100%</strong>
+                    </div>
+                    <input id="lpi-op" type="range" min="15" max="100" step="5" value="100" style="width:100%;accent-color:var(--accent);margin-bottom:6px;" />
+                    <div style="display:flex;gap:5px;margin-bottom:5px;">
+                      <button id="btn-lpi-crop" class="s-mini-btn primary" style="flex:1.4;" title="Rogner librement l'image">✂ Rogner</button>
+                      <button id="btn-lpi-fliph" class="s-mini-btn" style="flex:0.8;" title="Miroir horizontal">⇄ H</button>
+                      <button id="btn-lpi-flipv" class="s-mini-btn" style="flex:0.8;" title="Miroir vertical">⇅ V</button>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button id="btn-lpi-back" class="s-mini-btn" style="flex:1;" title="Mettre derrière les autres éléments">Arrière-plan</button>
+                      <button id="btn-lpi-front" class="s-mini-btn" style="flex:1;" title="Mettre devant les autres éléments">Avant-plan</button>
+                    </div>
+                  </div>
                   <div style="display:flex;gap:6px;">
                     <button id="btn-lpi-dup" class="s-mini-btn" style="flex:1;">Dupliquer</button>
                     <button id="btn-lpi-del" class="s-mini-btn danger" style="flex:1;">Supprimer</button>
@@ -1414,6 +1450,37 @@
     </div>
   </div>
 
+  <!-- LIGHTING IMAGE CROP MODAL (CANVA-STYLE) -->
+  <div id="modal-lp-crop" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>✂ Rogner l'image</h3>
+        <button id="btn-crop-close" class="icon-btn" style="width:30px;height:30px;">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="position:relative;background:#0e1015;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:240px;max-height:360px;">
+          <div id="crop-stage" style="position:relative;display:inline-block;max-width:100%;max-height:340px;line-height:0;">
+            <img id="crop-preview-img" src="" alt="Aperçu rognage" style="display:block;max-width:100%;max-height:340px;object-fit:contain;user-select:none;" />
+            <div id="crop-box" style="position:absolute;inset:0;border:2px dashed #4f46e5;box-shadow:0 0 0 9999px rgba(0,0,0,0.58);pointer-events:none;"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11.5px;">
+          <label>Haut (<strong id="crop-val-t">0%</strong>)<input id="crop-top" type="range" min="0" max="45" value="0" style="width:100%;accent-color:var(--accent);" /></label>
+          <label>Bas (<strong id="crop-val-b">0%</strong>)<input id="crop-bot" type="range" min="0" max="45" value="0" style="width:100%;accent-color:var(--accent);" /></label>
+          <label>Gauche (<strong id="crop-val-l">0%</strong>)<input id="crop-left" type="range" min="0" max="45" value="0" style="width:100%;accent-color:var(--accent);" /></label>
+          <label>Droite (<strong id="crop-val-r">0%</strong>)<input id="crop-right" type="range" min="0" max="45" value="0" style="width:100%;accent-color:var(--accent);" /></label>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-top:4px;">
+          <button type="button" id="btn-crop-reset" class="btn-chip" style="height:36px;">↺ Image originale</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btn-crop-cancel" class="btn-chip" style="height:36px;">Annuler</button>
+            <button type="button" id="btn-crop-apply" class="btn-primary-sm" style="height:36px;padding:0 16px;">Appliquer le rognage</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- SCRIPTS DESK / LIBRARY MODAL (⌘O / ⌘W) -->
   <div id="modal-scripts" class="modal-backdrop hidden">
     <div class="modal-box wide">
@@ -1555,7 +1622,7 @@
           activeSidebar: null,
           activeBlockId: s1,
           zoom: 1,
-          dark: false,
+          dark: true,
           settings: { template: 'feature', afterAction: 'action', afterDialogue: 'character', sceneNumbers: false, autoContd: true, sprintMinutes: 25 },
           blocks,
           acts: [
@@ -1605,7 +1672,7 @@
           activeSidebar: null,
           activeBlockId: a1,
           zoom: state ? (state.zoom || 1) : 1,
-          dark: state ? !!state.dark : false,
+          dark: state ? (state.dark !== false) : true,
           updatedAt: Date.now(),
           settings: { template, afterAction: 'action', afterDialogue: 'character', sceneNumbers: false, autoContd: true, sprintMinutes: 25 },
           blocks,
@@ -3427,6 +3494,7 @@
         actor:     { label: 'Perso', color: '#10b981', kind: 'actor' },
         prop:      { label: 'Décor', color: '#8b5cf6', kind: 'prop' },
         note:      { label: 'Note', color: '#64748b', kind: 'note' },
+        image:     { label: 'Image', color: '#4f46e5', kind: 'image' },
       };
 
       const SHOT_SIZES = ['PE', 'PG', 'PM', 'PA', 'PR', 'PP', 'GP', 'TGP', 'INSERT'];
@@ -3908,6 +3976,19 @@
           document.getElementById('lpi-note').value = selItem.note || '';
           document.getElementById('lpi-rot').value = selItem.rot || 0;
           document.getElementById('lpi-rot-val').textContent = (selItem.rot || 0) + '°';
+          const imgExtra = document.getElementById('lpi-img-extra');
+          if (imgExtra) {
+            const isImg = selItem.type === 'image';
+            imgExtra.style.display = isImg ? 'block' : 'none';
+            if (isImg) {
+              const curW = Math.round(selItem.w || 180);
+              document.getElementById('lpi-size').value = curW;
+              document.getElementById('lpi-size-val').textContent = curW + 'px';
+              const curOp = Math.round(((typeof selItem.opacity === 'number') ? selItem.opacity : 1) * 100);
+              document.getElementById('lpi-op').value = curOp;
+              document.getElementById('lpi-op-val').textContent = curOp + '%';
+            }
+          }
         } else {
           selPanel.style.display = 'none';
         }
@@ -3931,6 +4012,25 @@
           </pattern>
         </defs>
         <rect width="760" height="480" fill="url(#lpGrid)" />`;
+        const imgBar = document.getElementById('lp-img-controls');
+        if (imgBar) imgBar.style.display = lp.bgImage ? 'flex' : 'none';
+        if (lp.bgImage) {
+          const op = (typeof lp.bgOpacity === 'number' ? lp.bgOpacity : 0.88);
+          const sc = (typeof lp.bgScale === 'number' ? lp.bgScale : 1);
+          const bx = (typeof lp.bgX === 'number' ? lp.bgX : 0);
+          const by = (typeof lp.bgY === 'number' ? lp.bgY : 0);
+          const rot = (typeof lp.bgRot === 'number' ? lp.bgRot : 0);
+          const tx = 380 + bx, ty = 240 + by;
+          g += `<g transform="translate(${tx}, ${ty}) rotate(${rot}) scale(${sc}) translate(-380, -240)">` +
+               `<image href="${lp.bgImage}" x="0" y="0" width="760" height="480" preserveAspectRatio="xMidYMid meet" opacity="${op}" />` +
+               `</g>`;
+          const opSlider = document.getElementById('lp-img-opacity');
+          const scSlider = document.getElementById('lp-img-scale');
+          const scVal = document.getElementById('lp-img-scale-val');
+          if (opSlider) opSlider.value = Math.round(op * 100);
+          if (scSlider) scSlider.value = Math.round(sc * 100);
+          if (scVal) scVal.textContent = Math.round(sc * 100) + '%';
+        }
 
         // Title stamp in corner
         g += `<text x="16" y="24" font-family="-apple-system,sans-serif" font-size="12" font-weight="700" fill="${textColor}">${escapeHtml(lp.title)}</text>`;
@@ -3964,6 +4064,27 @@
             g += `<g transform="rotate(${rot})"><polygon points="0,0 78,-34 78,34" fill="${def.color}" opacity="0.17" stroke="${def.color}" stroke-width="1" stroke-dasharray="3 3"/></g>`;
           } else if (def.kind === 'cam') {
             g += `<g transform="rotate(${rot})"><polygon points="0,0 92,-40 92,40" fill="#4f46e5" opacity="0.10" stroke="#4f46e5" stroke-width="1" stroke-dasharray="4 3"/></g>`;
+          }
+
+          if (def.kind === 'image' && it.src) {
+            const iw = it.w || 180;
+            const ih = it.h || 120;
+            const iop = (typeof it.opacity === 'number') ? it.opacity : 1;
+            const sx = it.flipH ? -1 : 1;
+            const sy = it.flipV ? -1 : 1;
+            g += `<g transform="rotate(${rot})">`;
+            g += `<g transform="scale(${sx},${sy})"><image href="${it.src}" x="${-iw/2}" y="${-ih/2}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid contain" opacity="${iop}"/></g>`;
+            if (isSel) {
+              g += `<rect x="${-iw/2 - 2}" y="${-ih/2 - 2}" width="${iw + 4}" height="${ih + 4}" fill="none" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5 3" rx="3"/>`;
+              g += `<circle data-lp-resize="${it.id}" cx="${iw/2 + 2}" cy="${ih/2 + 2}" r="9" fill="#4f46e5" stroke="#fff" stroke-width="2" style="cursor:nwse-resize;"/>`;
+            }
+            g += `</g>`;
+            g += `<text y="${ih/2 + 16}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10.5" font-weight="700" fill="${textColor}">${escapeHtml(it.label || 'Image')}</text>`;
+            if (it.note) {
+              g += `<text y="${ih/2 + 28}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="8.5" fill="${mutedColor}">${escapeHtml(it.note)}</text>`;
+            }
+            g += `</g>`;
+            return;
           }
 
           if (isSel) {
@@ -4211,12 +4332,104 @@
           wall: 'Glissez sur le plan pour tracer un mur',
           door: 'Glissez pour placer une porte',
           window: 'Glissez pour placer une fenêtre',
+          bg: 'Glissez pour déplacer l’image importée',
         };
         document.getElementById('lp-mode-hint').textContent = hints[lpTool] || '';
       });
       document.getElementById('btn-lp-undo').onclick = () => {
         const lp = getActiveLp(); if (!lp || !lp.walls.length) return;
         lp.walls.pop(); saveState(); renderLightingSvg();
+      };
+      document.getElementById('btn-lp-import-img').onclick = () => {
+        document.getElementById('lp-img-file-input').click();
+      };
+      document.getElementById('lp-img-file-input').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const lp = getActiveLp(); if (!lp) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1200;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio); h = Math.round(h * ratio);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', 0.80);
+            const aspect = h / Math.max(1, w);
+            const initW = 200;
+            const initH = Math.round(initW * aspect);
+            const cleanName = (file.name || 'Image').replace(/\.[^.]+$/, '').slice(0, 28) || 'Image';
+            const newItem = {
+              id: uid('li'),
+              type: 'image',
+              src: dataUrl,
+              origSrc: dataUrl,
+              w: initW,
+              h: initH,
+              aspect,
+              opacity: 1,
+              rot: 0,
+              x: 380,
+              y: 240,
+              label: cleanName,
+              note: ''
+            };
+            lp.items.push(newItem);
+            lpSelectedItemId = newItem.id;
+            lpTool = 'select';
+            saveState();
+            renderLightingView();
+            toast('Image ajoutée ! Déplace, redimensionne (coin bleu) ou renomme-la à droite.', 'success');
+            setTimeout(() => document.getElementById('lpi-label')?.focus(), 80);
+          };
+          img.onerror = () => toast('Impossible de lire cette image.', 'error');
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      };
+      document.getElementById('lp-img-opacity').oninput = (e) => {
+        const lp = getActiveLp(); if (!lp) return;
+        lp.bgOpacity = Number(e.target.value) / 100;
+        saveState();
+        renderLightingSvg();
+      };
+      document.getElementById('lp-img-scale').oninput = (e) => {
+        const lp = getActiveLp(); if (!lp) return;
+        lp.bgScale = Number(e.target.value) / 100;
+        saveState();
+        renderLightingSvg();
+      };
+      document.getElementById('btn-lp-rot-l').onclick = () => {
+        const lp = getActiveLp(); if (!lp) return;
+        lp.bgRot = ((lp.bgRot || 0) - 90) % 360;
+        saveState(); renderLightingSvg();
+      };
+      document.getElementById('btn-lp-rot-r').onclick = () => {
+        const lp = getActiveLp(); if (!lp) return;
+        lp.bgRot = ((lp.bgRot || 0) + 90) % 360;
+        saveState(); renderLightingSvg();
+      };
+      document.getElementById('btn-lp-reset-img').onclick = () => {
+        const lp = getActiveLp(); if (!lp) return;
+        lp.bgX = 0; lp.bgY = 0; lp.bgScale = 1; lp.bgRot = 0; lp.bgOpacity = 0.88;
+        saveState(); renderLightingSvg();
+      };
+      document.getElementById('btn-lp-clear-img').onclick = () => {
+        const lp = getActiveLp(); if (!lp) return;
+        delete lp.bgImage; if (lpTool === 'bg') lpTool = 'select';
+        saveState();
+        renderLightingSvg();
+        toast('Image retirée.');
       };
       document.getElementById('btn-lp-clear-walls').onclick = () => {
         const lp = getActiveLp(); if (!lp) return;
@@ -4254,6 +4467,112 @@
         const copy = { ...it, id: uid('li'), x: Math.min(720, it.x + 28), y: Math.min(440, it.y + 20) };
         lp.items.push(copy); lpSelectedItemId = copy.id; saveState(); renderLightingView();
       };
+      document.getElementById('lpi-size').oninput = (e) => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (!it || it.type !== 'image') return;
+        const w = Number(e.target.value);
+        it.w = w;
+        it.h = Math.round(w * (it.aspect || (it.h / Math.max(1, it.w))));
+        document.getElementById('lpi-size-val').textContent = Math.round(w) + 'px';
+        saveState(); renderLightingSvg();
+      };
+      document.getElementById('lpi-op').oninput = (e) => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (!it || it.type !== 'image') return;
+        it.opacity = Number(e.target.value) / 100;
+        document.getElementById('lpi-op-val').textContent = e.target.value + '%';
+        saveState(); renderLightingSvg();
+      };
+      document.getElementById('btn-lpi-back').onclick = () => {
+        const lp = getActiveLp(); if (!lp || !lpSelectedItemId) return;
+        const idx = lp.items.findIndex(x => x.id === lpSelectedItemId);
+        if (idx > 0) { const [it] = lp.items.splice(idx, 1); lp.items.unshift(it); saveState(); renderLightingSvg(); }
+      };
+      document.getElementById('btn-lpi-front').onclick = () => {
+        const lp = getActiveLp(); if (!lp || !lpSelectedItemId) return;
+        const idx = lp.items.findIndex(x => x.id === lpSelectedItemId);
+        if (idx >= 0 && idx < lp.items.length - 1) { const [it] = lp.items.splice(idx, 1); lp.items.push(it); saveState(); renderLightingSvg(); }
+      };
+      document.getElementById('btn-lpi-fliph').onclick = () => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (!it || it.type !== 'image') return;
+        it.flipH = !it.flipH; saveState(); renderLightingSvg();
+      };
+      document.getElementById('btn-lpi-flipv').onclick = () => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (!it || it.type !== 'image') return;
+        it.flipV = !it.flipV; saveState(); renderLightingSvg();
+      };
+
+      const updateCropBox = () => {
+        const t = Number(document.getElementById('crop-top').value);
+        const b = Number(document.getElementById('crop-bot').value);
+        const l = Number(document.getElementById('crop-left').value);
+        const r = Number(document.getElementById('crop-right').value);
+        document.getElementById('crop-val-t').textContent = t + '%';
+        document.getElementById('crop-val-b').textContent = b + '%';
+        document.getElementById('crop-val-l').textContent = l + '%';
+        document.getElementById('crop-val-r').textContent = r + '%';
+        const box = document.getElementById('crop-box');
+        box.style.top = t + '%';
+        box.style.bottom = b + '%';
+        box.style.left = l + '%';
+        box.style.right = r + '%';
+      };
+      ['crop-top', 'crop-bot', 'crop-left', 'crop-right'].forEach(id => {
+        document.getElementById(id).oninput = updateCropBox;
+      });
+      document.getElementById('btn-lpi-crop').onclick = () => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (!it || it.type !== 'image') return;
+        if (!it.origSrc) it.origSrc = it.src;
+        document.getElementById('crop-preview-img').src = it.origSrc;
+        const c = it.crop || { t: 0, b: 0, l: 0, r: 0 };
+        document.getElementById('crop-top').value = c.t || 0;
+        document.getElementById('crop-bot').value = c.b || 0;
+        document.getElementById('crop-left').value = c.l || 0;
+        document.getElementById('crop-right').value = c.r || 0;
+        updateCropBox();
+        openModal('modal-lp-crop');
+      };
+      const closeCropModal = () => document.getElementById('modal-lp-crop').classList.add('hidden');
+      document.getElementById('btn-crop-close').onclick = closeCropModal;
+      document.getElementById('btn-crop-cancel').onclick = closeCropModal;
+      document.getElementById('btn-crop-reset').onclick = () => {
+        document.getElementById('crop-top').value = 0;
+        document.getElementById('crop-bot').value = 0;
+        document.getElementById('crop-left').value = 0;
+        document.getElementById('crop-right').value = 0;
+        updateCropBox();
+      };
+      document.getElementById('btn-crop-apply').onclick = () => {
+        const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
+        if (!it || it.type !== 'image') return closeCropModal();
+        const t = Number(document.getElementById('crop-top').value);
+        const b = Number(document.getElementById('crop-bot').value);
+        const l = Number(document.getElementById('crop-left').value);
+        const r = Number(document.getElementById('crop-right').value);
+        const img = new Image();
+        img.onload = () => {
+          const sx = Math.round((l / 100) * img.width);
+          const sy = Math.round((t / 100) * img.height);
+          const sw = Math.max(10, Math.round(((100 - l - r) / 100) * img.width));
+          const sh = Math.max(10, Math.round(((100 - t - b) / 100) * img.height));
+          const cv = document.createElement('canvas');
+          cv.width = sw; cv.height = sh;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+          it.src = cv.toDataURL('image/jpeg', 0.84);
+          it.crop = { t, b, l, r };
+          it.aspect = sh / Math.max(1, sw);
+          it.h = Math.round((it.w || 180) * it.aspect);
+          saveState();
+          renderLightingView();
+          closeCropModal();
+          toast('Image rognée !', 'success');
+        };
+        img.src = it.origSrc || it.src;
+      };
       document.getElementById('btn-lpi-del').onclick = () => {
         const lp = getActiveLp(); if (!lp || !lpSelectedItemId) return;
         lp.items = lp.items.filter(x => x.id !== lpSelectedItemId);
@@ -4265,11 +4584,26 @@
       lpSvg.addEventListener('pointerdown', e => {
         const lp = getActiveLp(); if (!lp) return;
         const pt = svgPoint(e);
+        if (lpTool === 'bg' && lp.bgImage) {
+          lpDragState = { isBg: true, sx: pt.x, sy: pt.y, bx: lp.bgX || 0, by: lp.bgY || 0 };
+          try { lpSvg.setPointerCapture(e.pointerId); } catch (err) {}
+          return;
+        }
         if (lpTool === 'wall' || lpTool === 'door' || lpTool === 'window') {
           lpWallDraft = { kind: lpTool, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
           try { lpSvg.setPointerCapture(e.pointerId); } catch (err) {}
           renderLightingSvg();
           return;
+        }
+        const rh = e.target.closest('[data-lp-resize]');
+        if (rh) {
+          const item = lp.items.find(x => x.id === rh.dataset.lpResize);
+          if (item && item.type === 'image') {
+            lpSelectedItemId = item.id;
+            lpDragState = { isResize: true, item, startX: pt.x, startY: pt.y, startW: item.w || 180 };
+            try { lpSvg.setPointerCapture(e.pointerId); } catch (err) {}
+            return;
+          }
         }
         const g = e.target.closest('[data-lp-item]');
         if (g) {
@@ -4296,9 +4630,29 @@
           renderLightingSvg();
         } else if (lpDragState) {
           const pt = svgPoint(e);
-          lpDragState.item.x = Math.max(15, Math.min(745, pt.x - lpDragState.ox));
-          lpDragState.item.y = Math.max(15, Math.min(465, pt.y - lpDragState.oy));
-          renderLightingSvg();
+          if (lpDragState.isResize) {
+            const it = lpDragState.item;
+            const dx = pt.x - lpDragState.startX;
+            const newW = Math.max(40, Math.min(720, Math.round(lpDragState.startW + dx * 2)));
+            it.w = newW;
+            it.h = Math.round(newW * (it.aspect || 0.7));
+            const szEl = document.getElementById('lpi-size');
+            const szVal = document.getElementById('lpi-size-val');
+            if (szEl) szEl.value = newW;
+            if (szVal) szVal.textContent = newW + 'px';
+            renderLightingSvg();
+          } else if (lpDragState.isBg) {
+            const lp = getActiveLp();
+            if (lp) {
+              lp.bgX = lpDragState.bx + (pt.x - lpDragState.sx);
+              lp.bgY = lpDragState.by + (pt.y - lpDragState.sy);
+              renderLightingSvg();
+            }
+          } else {
+            lpDragState.item.x = Math.max(15, Math.min(745, pt.x - lpDragState.ox));
+            lpDragState.item.y = Math.max(15, Math.min(465, pt.y - lpDragState.oy));
+            renderLightingSvg();
+          }
         }
       });
 
@@ -4349,14 +4703,20 @@
         document.getElementById('home-date-label').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
 
         const totalScripts = library.scripts.length;
+        const homeCountWords = (t) => {
+          const clean = stripHtml(t || '').trim();
+          return clean ? clean.split(/\s+/).filter(Boolean).length : 0;
+        };
         let totalWordsAll = 0;
         library.scripts.forEach(sc => {
-          totalWordsAll += (sc.blocks || []).reduce((acc, b) => acc + countWords(b.text || ''), 0);
+          totalWordsAll += (sc.blocks || []).reduce((acc, b) => acc + homeCountWords(b.text || ''), 0);
         });
         document.getElementById('home-stat-total').textContent =
           `${totalScripts} scénario${totalScripts > 1 ? 's' : ''} · ${totalWordsAll.toLocaleString('fr-CA')} mots`;
 
-        const todayCount = (typeof getTodayWords === 'function') ? getTodayWords() : (state.dailyWords || 0);
+        const todayCount = (typeof syncDailyWords === 'function' && typeof computeStats === 'function')
+          ? syncDailyWords(computeStats().words)
+          : 0;
         const todayEl = document.getElementById('home-stat-today');
         todayEl.textContent = `Aujourd'hui : +${todayCount} mot${todayCount > 1 ? 's' : ''}`;
 
@@ -4374,7 +4734,7 @@
           const accent = HOME_ACCENTS[idx % HOME_ACCENTS.length];
           const isCurrent = sc.id === state.id;
           const scenesCount = (sc.blocks || []).filter(b => b.type === 'scene_heading').length;
-          const wordsCount = (sc.blocks || []).reduce((acc, b) => acc + countWords(b.text || ''), 0);
+          const wordsCount = (sc.blocks || []).reduce((acc, b) => acc + homeCountWords(b.text || ''), 0);
           const firstScene = (sc.blocks || []).find(b => b.type === 'scene_heading' && (b.text || '').trim());
           const firstAction = (sc.blocks || []).find(b => b.type === 'action' && (b.text || '').trim());
           const excerptRaw = firstAction ? stripHtml(firstAction.text) : (firstScene ? stripHtml(firstScene.text) : 'Page blanche prête pour votre première scène.');
@@ -4398,7 +4758,7 @@
                 <div class="home-card-actions">
                   <button type="button" class="home-mini-btn" data-home-pdf="${sc.id}" title="Exporter ce scénario en PDF">PDF</button>
                   <button type="button" class="home-mini-btn" data-home-dup="${sc.id}" title="Dupliquer">Dup.</button>
-                  ${library.scripts.length > 1 ? `<button type="button" class="home-mini-btn danger" data-home-del="${sc.id}" title="Supprimer">✕</button>` : ''}
+                  <button type="button" class="home-mini-btn danger" data-home-del="${sc.id}" title="Supprimer ce scénario">Suppr.</button>
                 </div>
               </div>
             </article>`;
@@ -4453,9 +4813,31 @@
         grid.querySelectorAll('[data-home-del]').forEach(btn => {
           btn.onclick = (e) => {
             e.stopPropagation();
-            if (library.scripts.length <= 1) return;
             const delId = btn.dataset.homeDel;
+            const target = library.scripts.find(s => s.id === delId);
+            if (!target) return;
+            if (btn.dataset.confirm !== '1') {
+              btn.dataset.confirm = '1';
+              btn.textContent = 'Confirmer ?';
+              btn.style.background = '#ef4444';
+              btn.style.color = '#fff';
+              btn.style.borderColor = '#ef4444';
+              setTimeout(() => {
+                if (btn.dataset.confirm === '1') {
+                  delete btn.dataset.confirm;
+                  btn.textContent = 'Suppr.';
+                  btn.style.background = '';
+                  btn.style.color = '';
+                  btn.style.borderColor = '';
+                }
+              }, 3500);
+              return;
+            }
             library.scripts = library.scripts.filter(s => s.id !== delId);
+            if (!library.scripts.length) {
+              const blank = createBlankScriptState('NOUVEAU SCÉNARIO', 'feature');
+              library.scripts.push(blank);
+            }
             if (state.id === delId) {
               state = library.scripts[0];
               library.activeId = state.id;
