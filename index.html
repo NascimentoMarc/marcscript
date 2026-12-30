@@ -705,12 +705,9 @@
       pointer-events: none !important;
     }
     canvas.script-annot-layer {
-      position: absolute !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
+      position: fixed !important;
       background: transparent;
-      z-index: 30 !important;
+      z-index: 40 !important;
     }
     .editor-scroll { position: relative; }
     .script-annot-layer.is-visible.stylus-only {
@@ -1390,6 +1387,7 @@
           <button type="button" id="annot-btn-undo" class="annot-tool-btn" title="Annuler le dernier trait" disabled style="opacity:0.4;">↶</button>
           <button type="button" id="annot-btn-redo" class="annot-tool-btn" title="Rétablir" disabled style="opacity:0.4;">↷</button>
           <button type="button" id="annot-btn-clear" class="annot-tool-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.4);" title="Tout effacer">Effacer</button>
+          <span style="margin-left:auto;font-size:10px;color:var(--text-muted);font-weight:700;opacity:0.75;">v55 Retina</span>
         </div>
 
         <!-- VIEW 1: SCRIPT EDITOR -->
@@ -6963,8 +6961,13 @@
       function syncCanvasResolution(canvas) {
         const scroll = document.getElementById('editor-scroll');
         if (!scroll || !canvas) return 1;
-        const vw = Math.max(1, scroll.clientWidth || window.innerWidth);
-        const vh = Math.max(1, scroll.clientHeight || window.innerHeight);
+        const r = scroll.getBoundingClientRect();
+        const vw = Math.max(1, Math.round(r.width));
+        const vh = Math.max(1, Math.round(r.height));
+        canvas.style.left = r.left + 'px';
+        canvas.style.top = r.top + 'px';
+        canvas.style.width = vw + 'px';
+        canvas.style.height = vh + 'px';
         const dpr = Math.min(Math.max(window.devicePixelRatio || 2, 2), 3);
         const targetW = Math.max(1, Math.round(vw * dpr));
         const targetH = Math.max(1, Math.round(vh * dpr));
@@ -7243,6 +7246,9 @@
       window.addEventListener('resize', () => {
         if (annotModeOn && state.activeView === 'script') renderScriptAnnotations();
       });
+      document.getElementById('editor-scroll')?.addEventListener('scroll', () => {
+        if (annotModeOn && state.activeView === 'script') renderScriptAnnotations();
+      }, { passive: true });
 
             // Block iPadOS Copy/Paste/Apple Intelligence menu on script page while annotating
       const _spForBlock = document.getElementById('script-page');
