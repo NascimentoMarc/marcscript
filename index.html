@@ -3652,6 +3652,7 @@
                         <button class="s-mini-btn" style="padding:3px 6px;" data-sl-edit="${sh.id}" title="Modifier">✎</button>
                         <button class="s-mini-btn" style="padding:3px 5px;" data-sl-mv="${sh.id}" data-dir="-1" title="Monter">↑</button>
                         <button class="s-mini-btn" style="padding:3px 5px;" data-sl-mv="${sh.id}" data-dir="1" title="Descendre">↓</button>
+                        <button class="s-mini-btn danger" style="padding:3px 6px;" data-sl-del="${sh.id}" title="Supprimer ce plan">✕</button>
                       </td>
                     </tr>`;
                   }).join('')}
@@ -3677,6 +3678,29 @@
           const [it] = state.shotList.splice(idx, 1);
           state.shotList.splice(next, 0, it);
           saveState(); renderShotList();
+        });
+        body.querySelectorAll('[data-sl-del]').forEach(btn => btn.onclick = () => {
+          if (btn.dataset.confirm !== '1') {
+            btn.dataset.confirm = '1';
+            btn.textContent = 'Conf. ?';
+            btn.style.background = '#ef4444';
+            btn.style.color = '#fff';
+            btn.style.borderColor = '#ef4444';
+            setTimeout(() => {
+              if (btn.dataset.confirm === '1') {
+                delete btn.dataset.confirm;
+                btn.textContent = '✕';
+                btn.style.background = '';
+                btn.style.color = '';
+                btn.style.borderColor = '';
+              }
+            }, 3500);
+            return;
+          }
+          const id = btn.dataset.slDel;
+          state.shotList = state.shotList.filter(x => x.id !== id);
+          saveState(); renderShotList();
+          toast('Plan supprimé du découpage.');
         });
         body.querySelectorAll('[data-sl-open-lp]').forEach(btn => btn.onclick = () => {
           state.activeLightingPlanId = btn.dataset.slOpenLp;
