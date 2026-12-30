@@ -974,6 +974,55 @@
     .outline-card.drop-before { box-shadow: 0 -4px 0 0 var(--accent); }
     .outline-card.drop-after { box-shadow: 0 4px 0 0 var(--accent); }
 
+  
+    /* ---------- SÉRIE TV SUITE (HIDDEN ON FILM PROJECTS) ---------- */
+    .tv-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      height: 40px; padding: 0 12px; flex-shrink: 0;
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--chrome-bg));
+      border-bottom: 1px solid var(--border);
+      z-index: 25;
+    }
+    .tv-bar::-webkit-scrollbar { display: none; }
+    .tv-bar.hidden { display: none; }
+    .tv-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); flex-shrink: 0; }
+    .tv-select {
+      height: 28px; padding: 0 8px; border-radius: 7px; font-size: 11.5px; font-weight: 600;
+      background: var(--chrome-bg); border: 1px solid var(--border); color: var(--text); flex-shrink: 0;
+    }
+    .tv-pill-btn {
+      height: 28px; padding: 0 10px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      background: var(--chrome-bg); border: 1px solid var(--border); color: var(--text-secondary);
+      white-space: nowrap; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .tv-pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tv-pill-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tv-arc-pill {
+      width: 24px; height: 22px; border-radius: 6px; font-size: 10px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--chrome-elev); color: var(--text-muted);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .tv-arc-pill.on-A { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .tv-arc-pill.on-B { background: #10b981; border-color: #10b981; color: #fff; }
+    .tv-arc-pill.on-C { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+    .tv-bible-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tv-season-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tv-season-table th {
+      text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--text-muted); padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .tv-season-table td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .tv-season-table tr.is-active-ep { background: color-mix(in srgb, var(--accent-soft) 50%, transparent); }
+    .tv-st-btn {
+      font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--chrome-elev); color: var(--text-secondary); cursor: pointer; white-space: nowrap;
+    }
+    .tv-st-idea { color: #64748b; }
+    .tv-st-draft { color: #4f46e5; border-color: rgba(79,70,229,0.4); background: rgba(79,70,229,0.08); }
+    .tv-st-review { color: #d97706; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1); }
+    .tv-st-done { color: #059669; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.1); }
+
   </style>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -1075,6 +1124,20 @@
       </div>
     </header>
 
+    <!-- SÉRIE TV BAR (affichée uniquement sur les projets Série TV) -->
+    <div id="tv-bar" class="tv-bar hidden" aria-label="Gestion série TV">
+      <span class="tv-label">Série TV</span>
+      <select id="tv-season-select" class="tv-select" title="Saison active"></select>
+      <button type="button" id="tv-btn-add-season" class="tv-pill-btn" title="Nouvelle saison">+ Saison</button>
+      <span style="color:var(--border-strong);">|</span>
+      <select id="tv-ep-select" class="tv-select" title="Épisode actif"></select>
+      <button type="button" id="tv-btn-add-ep" class="tv-pill-btn" title="Nouvel épisode">+ Ép.</button>
+      <span style="color:var(--border-strong);">|</span>
+      <button type="button" id="tv-btn-season-view" class="tv-pill-btn" title="Tableau de suivi des épisodes">Vue Saison</button>
+      <button type="button" id="tv-btn-bible-view" class="tv-pill-btn" title="Bible partagée de la série">Bible</button>
+      <button type="button" id="tv-btn-continuity" class="tv-pill-btn" title="Carnet de continuité de cet épisode">Continuité</button>
+    </div>
+
     <!-- WORKSPACE -->
     <div class="workspace">
       <!-- LEFT RAIL (Arc Studio 6 sidebars: ⌥⌘1..6) -->
@@ -1155,6 +1218,67 @@
         </section>
 
         <!-- VIEW 2: PLOT BOARD -->
+        <!-- VIEW: SÉRIE TV — VUE SAISON -->
+        <section id="view-season" class="view-section hidden">
+          <div class="dev-wrap" style="flex:1;overflow-y:auto;padding:20px clamp(14px,3vw,36px) 56px;">
+            <div style="max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+              <div class="board-head" style="margin-bottom:0;">
+                <div>
+                  <h1 id="tv-season-heading">Saison 1</h1>
+                  <p>Tableau de suivi de tous les épisodes, statuts, intrigues <strong>A / B / C</strong> et continuité.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" id="tv-btn-rename-season" class="btn-chip">Renommer saison</button>
+                  <button type="button" id="tv-btn-del-season" class="btn-chip" style="color:#ef4444;border-color:rgba(239,68,68,0.4);">Suppr. saison</button>
+                  <button type="button" id="tv-btn-season-pdf" class="btn-primary-sm">PDF Saison complète</button>
+                  <button type="button" id="tv-btn-season-add-ep" class="btn-primary-sm">+ Épisode</button>
+                </div>
+              </div>
+              <div id="tv-season-summary" style="display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--text-muted);"></div>
+              <div style="background:var(--chrome-bg);border:1px solid var(--border);border-radius:14px;overflow-x:auto;">
+                <table class="tv-season-table">
+                  <thead>
+                    <tr>
+                      <th>Ép.</th>
+                      <th>Titre &amp; résumé</th>
+                      <th>Volume</th>
+                      <th>Statut</th>
+                      <th>Intrigues</th>
+                      <th>Continuité</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tv-season-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SÉRIE TV — BIBLE PARTAGÉE -->
+        <section id="view-bible" class="view-section hidden">
+          <div class="writer-split">
+            <div class="writer-canvas">
+              <div class="writer-sheet" style="max-width:860px;min-height:80vh;">
+                <div class="writer-sheet-kicker">
+                  <span id="tv-bible-kicker">BIBLE DE LA SÉRIE · PERSONNAGES</span>
+                  <span style="display:flex;align-items:center;gap:10px;">
+                    <span id="tv-bible-count">0 mot</span>
+                    <button type="button" id="tv-btn-bible-pdf" class="s-mini-btn" style="font-size:10.5px;padding:3px 9px;">PDF Bible</button>
+                  </span>
+                </div>
+                <div class="tv-bible-tabs" id="tv-bible-tabs">
+                  <button type="button" class="tv-pill-btn active" data-btab="chars">Personnages</button>
+                  <button type="button" class="tv-pill-btn" data-btab="world">Univers &amp; Règles</button>
+                  <button type="button" class="tv-pill-btn" data-btab="arcs">Arcs &amp; Saisons</button>
+                  <button type="button" class="tv-pill-btn" data-btab="notes">Notes libres</button>
+                </div>
+                <textarea id="tv-bible-editor" class="writer-editor" style="min-height:58vh;" placeholder="Écris librement ici — cette Bible est partagée entre tous les épisodes et toutes les saisons de la série."></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- VIEW: IDÉES (PAGE VIERGE — BRAINSTORMING LIBRE) -->
         <section id="view-ideas" class="view-section hidden">
           <div class="writer-split">
@@ -1530,6 +1654,10 @@
         <button data-close-modal="modal-export" class="icon-btn" style="width:30px;height:30px;"><span class="ico-slot" data-ico="close"></span></button>
       </div>
       <div class="modal-body">
+        <button id="exp-dossier-pdf" class="exp-btn" style="border-color:var(--accent);background:var(--accent-soft);">
+          <div><div style="font-weight:700;font-size:13px;color:var(--accent);">Dossier de production complet (.pdf)</div><div style="font-size:11px;color:var(--text-muted);">Page de garde + Idées + Synopsis + Traitement + Scénario + Découpage + Éclairage</div></div>
+          <span class="ico-slot" data-ico="download"></span>
+        </button>
         <button id="exp-pdf-file" class="exp-btn">
           <div><div style="font-weight:600;font-size:13px;">Télécharger ce script en PDF (.pdf)</div><div style="font-size:11px;color:var(--text-muted);">Fichier PDF réel généré hors-ligne (Courier standard)</div></div>
           <span class="ico-slot" data-ico="download"></span>
@@ -1931,6 +2059,7 @@
       let state = library.scripts.find(s => s.id === library.activeId) || library.scripts[0];
 
       function persistLibrary() {
+        if (typeof commitActiveEpisodeData === 'function' && isProjectTv() && state.tv) commitActiveEpisodeData();
         state.updatedAt = Date.now();
         const idx = library.scripts.findIndex(s => s.id === state.id);
         if (idx >= 0) library.scripts[idx] = state;
@@ -2982,6 +3111,13 @@
         document.getElementById('view-board').classList.toggle('hidden', view !== 'board');
         document.getElementById('view-outline').classList.toggle('hidden', view !== 'outline');
         document.getElementById('view-shotlist').classList.toggle('hidden', view !== 'shotlist');
+        const vsEl = document.getElementById('view-season');
+        const vbEl = document.getElementById('view-bible');
+        if (vsEl) vsEl.classList.toggle('hidden', view !== 'season');
+        if (vbEl) vbEl.classList.toggle('hidden', view !== 'bible');
+        if (view === 'season') renderTvSeasonView();
+        if (view === 'bible') renderTvBibleView();
+        if (typeof syncTvBar === 'function') syncTvBar();
         document.getElementById('view-ideas').classList.toggle('hidden', view !== 'ideas');
         document.getElementById('view-synopsis').classList.toggle('hidden', view !== 'synopsis');
         if (view === 'ideas') renderIdeas();
@@ -3833,7 +3969,7 @@
       document.getElementById('btn-outline-add-beat').onclick = () => openBeatModal();
 
       document.querySelectorAll('.stab-btn').forEach(b => b.onclick = () => openSettingsTab(b.dataset.stab));
-      document.getElementById('set-template').onchange = e => { state.settings.template = e.target.value; applyTheme(); saveState(); };
+      document.getElementById('set-template').onchange = e => { state.settings.template = e.target.value; applyTheme(); if (typeof syncTvBar === 'function') syncTvBar(); saveState(); };
       document.getElementById('set-after-action').onchange = e => { state.settings.afterAction = e.target.value; saveState(); };
       document.getElementById('set-after-dialogue').onchange = e => { state.settings.afterDialogue = e.target.value; saveState(); };
       document.getElementById('set-scene-numbers').onchange = e => { state.settings.sceneNumbers = e.target.checked; saveState(); renderScript(); };
@@ -3857,6 +3993,89 @@
       };
 
       const safeName = () => (state.title || 'scenario').toLowerCase().replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+
+      document.getElementById('exp-dossier-pdf').onclick = () => {
+        ensureDevData();
+        ensureProductionData();
+        const tv = isProjectTv();
+        const title = (state.title || 'SANS TITRE').toUpperCase();
+        const author = state.titlePage?.author || state.treatment?.writer || '';
+        const dateStr = new Date().toLocaleDateString('fr-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+        const sections = [];
+
+        // Cover metadata block
+        sections.push('DOSSIER DE PRODUCTION COMPLET');
+        sections.push(`${tv ? 'SÉRIE TV' : 'LONG-MÉTRAGE'} — ${dateStr}`);
+        if (author) sections.push(`Auteur : ${author}`);
+        if (state.synopsis?.genre) sections.push(`Genre : ${state.synopsis.genre}`);
+        if (state.synopsis?.duration) sections.push(`Format / Durée : ${state.synopsis.duration}`);
+        if (state.synopsis?.audience) sections.push(`Public cible : ${state.synopsis.audience}`);
+        if (state.synopsis?.comps) sections.push(`Comparables : ${state.synopsis.comps}`);
+        if (state.synopsis?.tone) sections.push(`Ton & Thème : ${state.synopsis.tone}`);
+        if (state.synopsis?.logline) sections.push(`\nLOGLINE\n${state.synopsis.logline}`);
+        sections.push('\n***');
+
+        // Carnet d'idées
+        if ((state.ideasBody || '').trim()) {
+          sections.push(`\nCARNET D’IDÉES\n${state.ideasBody.trim()}`);
+          sections.push('\n***');
+        }
+
+        // Synopsis
+        if ((state.synopsis?.body || '').trim()) {
+          sections.push(`\nSYNOPSIS\n${state.synopsis.body.trim()}`);
+          sections.push('\n***');
+        }
+
+        // Traitement
+        if ((state.treatment?.body || '').trim()) {
+          sections.push(`\nTRAITEMENT\n${state.treatment.body.trim()}`);
+          sections.push('\n***');
+        }
+
+        // Scénario
+        const scriptLines = (state.blocks || []).map(b => {
+          const txt = stripHtml(b.text || '').trim();
+          if (!txt) return '';
+          if (b.type === 'scene_heading' || b.type === 'act_break' || b.type === 'transition' || b.type === 'shot') return `\n${txt.toUpperCase()}`;
+          if (b.type === 'character') return `\n    ${txt.toUpperCase()}`;
+          if (b.type === 'parenthetical') return `    (${txt.replace(/^\(|\)$/g, '')})`;
+          if (b.type === 'dialogue') return `    ${txt}`;
+          return txt;
+        }).filter(Boolean).join('\n');
+        if (scriptLines.trim()) {
+          sections.push(`\nSCÉNARIO\n${scriptLines}`);
+        }
+
+        // Découpage technique
+        if ((state.shotList || []).length) {
+          sections.push('\n***');
+          const slText = state.shotList.map(sh => {
+            return `Plan ${sh.number || '—'} [${sh.size || '—'} · ${sh.angle || '—'} · ${sh.move || '—'} · ${sh.lens || '—'}] : ${sh.desc || ''}${sh.audio ? ' | Audio: ' + sh.audio : ''}${sh.notes ? ' | Note: ' + sh.notes : ''}`;
+          }).join('\n');
+          sections.push(`\nDÉCOUPAGE TECHNIQUE (${state.shotList.length} PLANS)\n${slText}`);
+        }
+
+        // Plans d'éclairage
+        if ((state.lightingPlans || []).length) {
+          sections.push('\n***');
+          const lpText = state.lightingPlans.map(lp => {
+            const items = (lp.items || []).map(it => `${it.label || it.type}${it.note ? ' (' + it.note + ')' : ''}`).join(', ');
+            return `${(lp.title || 'Plan lumière').toUpperCase()}${lp.meta ? ' — ' + lp.meta : ''}${items ? '\n  Matériel : ' + items : ''}${lp.notes ? '\n  Notes : ' + lp.notes : ''}`;
+          }).join('\n\n');
+          sections.push(`\nPLANS D’ÉCLAIRAGE (${state.lightingPlans.length})\n${lpText}`);
+        }
+
+        const pdfBytes = buildTextDocPdf(
+          `${title} — DOSSIER DE PRODUCTION`,
+          [tv ? 'Série TV' : 'Long-métrage', author ? 'Par ' + author : '', dateStr].filter(Boolean).join(' · '),
+          sections.join('\n')
+        );
+        downloadBinary(slugify(state.title) + '_dossier_complet.pdf', pdfBytes, 'application/pdf');
+        closeAllModals();
+        toast('Dossier de production PDF téléchargé !', 'success');
+      };
+
       document.getElementById('exp-pdf-file').onclick = () => {
         const bytes = buildPdfFromScripts([state]);
         downloadBinary(safeName() + '.pdf', bytes, 'application/pdf');
@@ -5461,6 +5680,377 @@
         toast('Traitement exporté en PDF !', 'success');
       };
 
+
+      /* ---------- SÉRIE TV SUITE (6 OUTILS HORS LIGNE, STRICTEMENT CACHÉS EN FILM) ---------- */
+      const TV_STATUS_CYCLE = ['idea', 'draft', 'review', 'done'];
+      const TV_STATUS_LABELS = { idea: 'Idée', draft: 'Brouillon', review: 'Relecture', done: 'Terminé' };
+      let tvActiveBibleTab = 'chars';
+
+      function getActiveSeason() {
+        ensureTvSeriesData();
+        return state.tv.seasons.find(s => s.id === state.tv.activeSeasonId) || state.tv.seasons[0];
+      }
+      function getActiveEpisode() {
+        const s = getActiveSeason();
+        return s.episodes.find(e => e.id === state.tv.activeEpisodeId) || s.episodes[0];
+      }
+
+      function ensureTvSeriesData() {
+        if (!isProjectTv()) return;
+        if (!state.tv || !Array.isArray(state.tv.seasons) || !state.tv.seasons.length) {
+          const epId = uid('ep');
+          const sId = uid('sea');
+          state.tv = {
+            activeSeasonId: sId,
+            activeEpisodeId: epId,
+            bible: { chars: '', world: '', arcs: '', notes: '' },
+            seasons: [{
+              id: sId,
+              title: 'Saison 1',
+              episodes: [{
+                id: epId,
+                num: 1,
+                title: 'Pilote',
+                logline: '',
+                status: 'draft',
+                continuity: '',
+                arcs: ['A'],
+                blocks: JSON.parse(JSON.stringify(state.blocks || [])),
+                acts: JSON.parse(JSON.stringify(state.acts || [])),
+                beats: JSON.parse(JSON.stringify(state.beats || [])),
+                shotList: JSON.parse(JSON.stringify(state.shotList || [])),
+                lightingPlans: JSON.parse(JSON.stringify(state.lightingPlans || [])),
+              }]
+            }]
+          };
+        }
+        if (!state.tv.bible) state.tv.bible = { chars: '', world: '', arcs: '', notes: '' };
+      }
+
+      function commitActiveEpisodeData() {
+        if (!isProjectTv() || !state.tv) return;
+        const ep = getActiveEpisode();
+        if (!ep) return;
+        ep.blocks = JSON.parse(JSON.stringify(state.blocks || []));
+        ep.acts = JSON.parse(JSON.stringify(state.acts || []));
+        ep.beats = JSON.parse(JSON.stringify(state.beats || []));
+        ep.shotList = JSON.parse(JSON.stringify(state.shotList || []));
+        ep.lightingPlans = JSON.parse(JSON.stringify(state.lightingPlans || []));
+      }
+
+      function loadEpisodeIntoEditor(seasonId, episodeId) {
+        if (!isProjectTv()) return;
+        commitActiveEpisodeData();
+        state.tv.activeSeasonId = seasonId;
+        state.tv.activeEpisodeId = episodeId;
+        const ep = getActiveEpisode();
+        if (!ep) return;
+        state.blocks = JSON.parse(JSON.stringify(ep.blocks || [{ id: uid('el'), type: 'scene_heading', text: 'INT. LIEU - JOUR', alternates: [] }]));
+        state.acts = JSON.parse(JSON.stringify(ep.acts || [{ id: uid('act'), title: 'SCÈNES' }]));
+        state.beats = JSON.parse(JSON.stringify(ep.beats || []));
+        state.shotList = JSON.parse(JSON.stringify(ep.shotList || []));
+        state.lightingPlans = JSON.parse(JSON.stringify(ep.lightingPlans || []));
+        saveState();
+        syncTvBar();
+        if (state.activeView === 'script') renderScript();
+        else if (state.activeView === 'outline') renderOutline();
+        else if (state.activeView === 'shotlist') renderShotList();
+        else if (state.activeView === 'lighting') renderLightingView();
+        else if (state.activeView === 'season') renderTvSeasonView();
+      }
+
+      function syncTvBar() {
+        const bar = document.getElementById('tv-bar');
+        if (!bar) return;
+        if (!isProjectTv()) {
+          bar.classList.add('hidden');
+          return;
+        }
+        ensureTvSeriesData();
+        bar.classList.remove('hidden');
+
+        const sSel = document.getElementById('tv-season-select');
+        const eSel = document.getElementById('tv-ep-select');
+        const curS = getActiveSeason();
+        const curE = getActiveEpisode();
+
+        sSel.innerHTML = state.tv.seasons.map(s => `<option value="${s.id}" ${s.id === curS.id ? 'selected' : ''}>${escapeHtml(s.title)}</option>`).join('');
+        eSel.innerHTML = curS.episodes.map((ep, i) => `<option value="${ep.id}" ${ep.id === curE.id ? 'selected' : ''}>Ép. ${i + 1} — ${escapeHtml(ep.title || 'Sans titre')}</option>`).join('');
+
+        document.getElementById('tv-btn-season-view').classList.toggle('active', state.activeView === 'season');
+        document.getElementById('tv-btn-bible-view').classList.toggle('active', state.activeView === 'bible');
+      }
+
+      function createNewEpisodeInSeason(season) {
+        commitActiveEpisodeData();
+        const num = season.episodes.length + 1;
+        const ep = {
+          id: uid('ep'),
+          num,
+          title: `Épisode ${num}`,
+          logline: '',
+          status: 'idea',
+          continuity: '',
+          arcs: ['A'],
+          blocks: [
+            { id: uid('el'), type: 'act_break', text: 'ACTE UN', alternates: [] },
+            { id: uid('el'), type: 'scene_heading', text: 'INT. LIEU - JOUR', alternates: [] },
+            { id: uid('el'), type: 'action', text: '', alternates: [] },
+          ],
+          acts: [{ id: uid('act'), title: 'SCÈNES' }],
+          beats: [],
+          shotList: [],
+          lightingPlans: [],
+        };
+        season.episodes.push(ep);
+        loadEpisodeIntoEditor(season.id, ep.id);
+        toast(`Épisode ${num} créé !`, 'success');
+      }
+
+      function renderTvSeasonView() {
+        if (!isProjectTv()) return switchView('script');
+        ensureTvSeriesData();
+        commitActiveEpisodeData();
+        const s = getActiveSeason();
+        const curEp = getActiveEpisode();
+        document.getElementById('tv-season-heading').textContent = `${state.title || 'SÉRIE'} — ${s.title}`;
+
+        let totalWords = 0, doneCount = 0;
+        s.episodes.forEach(ep => {
+          if (ep.status === 'done') doneCount++;
+          (ep.blocks || []).forEach(b => { totalWords += devCountWords(stripHtml(b.text || '')); });
+        });
+        document.getElementById('tv-season-summary').innerHTML = `
+          <span class="dev-stat-badge">${s.episodes.length} épisode${s.episodes.length > 1 ? 's' : ''}</span>
+          <span class="dev-stat-badge">${doneCount} / ${s.episodes.length} terminé${doneCount > 1 ? 's' : ''}</span>
+          <span class="dev-stat-badge">${totalWords.toLocaleString('fr-CA')} mots au total</span>`;
+
+        const tbody = document.getElementById('tv-season-tbody');
+        tbody.innerHTML = s.episodes.map((ep, idx) => {
+          const wCount = (ep.blocks || []).reduce((acc, b) => acc + devCountWords(stripHtml(b.text || '')), 0);
+          const pages = Math.max(1, Math.round(wCount / 220));
+          const isCur = ep.id === curEp.id;
+          const arcs = Array.isArray(ep.arcs) ? ep.arcs : [];
+          return `<tr class="${isCur ? 'is-active-ep' : ''}">
+            <td style="font-weight:800;white-space:nowrap;">Ép. ${idx + 1}</td>
+            <td style="min-width:210px;">
+              <input class="s-input" style="font-weight:700;font-size:12.5px;margin-bottom:4px;padding:4px 7px;" data-tve-f="title" data-tve-id="${ep.id}" value="${escapeHtml(ep.title || '')}" placeholder="Titre de l'épisode" />
+              <input class="s-input" style="font-size:11px;padding:4px 7px;" data-tve-f="logline" data-tve-id="${ep.id}" value="${escapeHtml(ep.logline || '')}" placeholder="Résumé en 1 ligne…" />
+            </td>
+            <td style="white-space:nowrap;font-size:11px;color:var(--text-muted);">${wCount} mots<br>~${pages} p.</td>
+            <td><button type="button" class="tv-st-btn tv-st-${ep.status || 'idea'}" data-tve-status="${ep.id}">${TV_STATUS_LABELS[ep.status] || 'Idée'}</button></td>
+            <td style="white-space:nowrap;">
+              <div style="display:flex;gap:3px;">
+                ${['A','B','C'].map(a => `<button type="button" class="tv-arc-pill ${arcs.includes(a) ? 'on-' + a : ''}" data-tve-arc="${ep.id}" data-arc="${a}" title="Intrigue ${a}">${a}</button>`).join('')}
+              </div>
+            </td>
+            <td style="min-width:170px;">
+              <textarea class="s-textarea" rows="2" style="font-size:11px;padding:5px 7px;" data-tve-f="continuity" data-tve-id="${ep.id}" placeholder="Objet, blessure, secret, jour…">${escapeHtml(ep.continuity || '')}</textarea>
+            </td>
+            <td style="white-space:nowrap;">
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button type="button" class="s-mini-btn primary" style="padding:3px 7px;" data-tve-open="${ep.id}">Ouvrir</button>
+                <button type="button" class="s-mini-btn" style="padding:3px 5px;" data-tve-mv="${ep.id}" data-dir="-1" title="Monter">↑</button>
+                <button type="button" class="s-mini-btn" style="padding:3px 5px;" data-tve-mv="${ep.id}" data-dir="1" title="Descendre">↓</button>
+                <button type="button" class="s-mini-btn" style="padding:3px 6px;" data-tve-dup="${ep.id}" title="Dupliquer">Dup.</button>
+                <button type="button" class="s-mini-btn danger" style="padding:3px 6px;" data-tve-del="${ep.id}" title="Supprimer">✕</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('[data-tve-f]').forEach(el => {
+          el.oninput = () => {
+            const ep = s.episodes.find(x => x.id === el.dataset.tveId);
+            if (!ep) return;
+            ep[el.dataset.tveF] = el.value;
+            saveState();
+            if (el.dataset.tveF === 'title') syncTvBar();
+          };
+        });
+        tbody.querySelectorAll('[data-tve-status]').forEach(btn => btn.onclick = () => {
+          const ep = s.episodes.find(x => x.id === btn.dataset.tveStatus);
+          if (!ep) return;
+          ep.status = TV_STATUS_CYCLE[(TV_STATUS_CYCLE.indexOf(ep.status) + 1) % TV_STATUS_CYCLE.length];
+          saveState(); renderTvSeasonView();
+        });
+        tbody.querySelectorAll('[data-tve-arc]').forEach(btn => btn.onclick = () => {
+          const ep = s.episodes.find(x => x.id === btn.dataset.tveArc);
+          if (!ep) return;
+          if (!Array.isArray(ep.arcs)) ep.arcs = [];
+          const a = btn.dataset.arc;
+          ep.arcs = ep.arcs.includes(a) ? ep.arcs.filter(x => x !== a) : [...ep.arcs, a];
+          saveState(); renderTvSeasonView();
+        });
+        tbody.querySelectorAll('[data-tve-open]').forEach(btn => btn.onclick = () => {
+          loadEpisodeIntoEditor(s.id, btn.dataset.tveOpen);
+          switchView('script');
+        });
+        tbody.querySelectorAll('[data-tve-mv]').forEach(btn => btn.onclick = () => {
+          const i = s.episodes.findIndex(x => x.id === btn.dataset.tveMv);
+          const n = i + Number(btn.dataset.dir);
+          if (i < 0 || n < 0 || n >= s.episodes.length) return;
+          const [it] = s.episodes.splice(i, 1);
+          s.episodes.splice(n, 0, it);
+          saveState(); syncTvBar(); renderTvSeasonView();
+        });
+        tbody.querySelectorAll('[data-tve-dup]').forEach(btn => btn.onclick = () => {
+          const src = s.episodes.find(x => x.id === btn.dataset.tveDup);
+          if (!src) return;
+          const copy = JSON.parse(JSON.stringify(src));
+          copy.id = uid('ep'); copy.title = (src.title || 'Épisode') + ' (copie)';
+          s.episodes.push(copy);
+          saveState(); syncTvBar(); renderTvSeasonView(); toast('Épisode dupliqué !', 'success');
+        });
+        tbody.querySelectorAll('[data-tve-del]').forEach(btn => {
+          btn.onclick = () => {
+            if (btn.dataset.confirm !== '1') {
+              btn.dataset.confirm = '1'; btn.textContent = 'Conf. ?';
+              btn.style.background = '#ef4444'; btn.style.color = '#fff'; btn.style.borderColor = '#ef4444';
+              setTimeout(() => { if (btn.dataset.confirm === '1') { delete btn.dataset.confirm; btn.textContent = '✕'; btn.style.background = ''; btn.style.color = ''; btn.style.borderColor = ''; } }, 3500);
+              return;
+            }
+            if (s.episodes.length <= 1) return toast('Garde au moins 1 épisode par saison.', 'error');
+            const id = btn.dataset.tveDel;
+            s.episodes = s.episodes.filter(x => x.id !== id);
+            if (state.tv.activeEpisodeId === id) loadEpisodeIntoEditor(s.id, s.episodes[0].id);
+            saveState(); syncTvBar(); renderTvSeasonView(); toast('Épisode supprimé.');
+          };
+        });
+      }
+
+      const TV_BIBLE_LABELS = {
+        chars: 'BIBLE DE LA SÉRIE · PERSONNAGES',
+        world: 'BIBLE DE LA SÉRIE · UNIVERS & RÈGLES',
+        arcs: 'BIBLE DE LA SÉRIE · ARCS & SAISONS',
+        notes: 'BIBLE DE LA SÉRIE · NOTES LIBRES',
+      };
+      function renderTvBibleView() {
+        if (!isProjectTv()) return switchView('script');
+        ensureTvSeriesData();
+        document.getElementById('tv-bible-kicker').textContent = TV_BIBLE_LABELS[tvActiveBibleTab] || 'BIBLE DE LA SÉRIE';
+        document.querySelectorAll('#tv-bible-tabs [data-btab]').forEach(b => b.classList.toggle('active', b.dataset.btab === tvActiveBibleTab));
+        const val = state.tv.bible[tvActiveBibleTab] || '';
+        document.getElementById('tv-bible-editor').value = val;
+        const w = devCountWords(val);
+        document.getElementById('tv-bible-count').textContent = `${w} mot${w > 1 ? 's' : ''}`;
+      }
+
+      document.getElementById('tv-bible-tabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-btab]'); if (!btn) return;
+        tvActiveBibleTab = btn.dataset.btab;
+        renderTvBibleView();
+      });
+      document.getElementById('tv-bible-editor').oninput = e => {
+        ensureTvSeriesData();
+        state.tv.bible[tvActiveBibleTab] = e.target.value;
+        const w = devCountWords(e.target.value);
+        document.getElementById('tv-bible-count').textContent = `${w} mot${w > 1 ? 's' : ''}`;
+        saveState();
+      };
+      document.getElementById('tv-btn-bible-pdf').onclick = () => {
+        ensureTvSeriesData();
+        const b = state.tv.bible;
+        const full = [
+          b.chars ? `PERSONNAGES\n${b.chars}` : '',
+          b.world ? `UNIVERS & RÈGLES\n${b.world}` : '',
+          b.arcs ? `ARCS & SAISONS\n${b.arcs}` : '',
+          b.notes ? `NOTES LIBRES\n${b.notes}` : '',
+        ].filter(Boolean).join('\n\n');
+        downloadBinary(slugify(state.title) + '_bible.pdf', buildTextDocPdf((state.title || 'SÉRIE') + ' — BIBLE', 'Document commun à tous les épisodes', full), 'application/pdf');
+        toast('Bible exportée en PDF !', 'success');
+      };
+
+      document.getElementById('tv-season-select').onchange = e => {
+        const s = state.tv.seasons.find(x => x.id === e.target.value);
+        if (s && s.episodes.length) loadEpisodeIntoEditor(s.id, s.episodes[0].id);
+      };
+      document.getElementById('tv-ep-select').onchange = e => {
+        const s = getActiveSeason();
+        loadEpisodeIntoEditor(s.id, e.target.value);
+      };
+      document.getElementById('tv-btn-add-season').onclick = () => {
+        ensureTvSeriesData(); commitActiveEpisodeData();
+        const sNum = state.tv.seasons.length + 1;
+        const sId = uid('sea'), epId = uid('ep');
+        state.tv.seasons.push({
+          id: sId, title: `Saison ${sNum}`,
+          episodes: [{
+            id: epId, num: 1, title: 'Épisode 1', logline: '', status: 'idea', continuity: '', arcs: ['A'],
+            blocks: [{ id: uid('el'), type: 'act_break', text: 'ACTE UN', alternates: [] }, { id: uid('el'), type: 'scene_heading', text: 'INT. LIEU - JOUR', alternates: [] }, { id: uid('el'), type: 'action', text: '', alternates: [] }],
+            acts: [{ id: uid('act'), title: 'SCÈNES' }], beats: [], shotList: [], lightingPlans: [],
+          }]
+        });
+        loadEpisodeIntoEditor(sId, epId);
+        toast(`Saison ${sNum} créée !`, 'success');
+      };
+      document.getElementById('tv-btn-add-ep').onclick = () => createNewEpisodeInSeason(getActiveSeason());
+      document.getElementById('tv-btn-season-add-ep').onclick = () => createNewEpisodeInSeason(getActiveSeason());
+      document.getElementById('tv-btn-season-view').onclick = () => switchView('season');
+      document.getElementById('tv-btn-bible-view').onclick = () => switchView('bible');
+      document.getElementById('tv-btn-rename-season').onclick = () => {
+        const s = getActiveSeason();
+        openGenericModal('Renommer la saison', `
+          <form id="form-ren-season" style="display:flex;flex-direction:column;gap:10px;">
+            <input id="inp-ren-season" class="s-input" required value="${escapeHtml(s.title)}" />
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" data-close-modal="modal-generic" class="s-mini-btn">Annuler</button>
+              <button type="submit" class="s-mini-btn primary">Enregistrer</button>
+            </div>
+          </form>`);
+        document.getElementById('form-ren-season').onsubmit = e => {
+          e.preventDefault();
+          s.title = document.getElementById('inp-ren-season').value.trim() || s.title;
+          saveState(); closeAllModals(); syncTvBar(); renderTvSeasonView();
+        };
+      };
+      document.getElementById('tv-btn-del-season').onclick = e => {
+        const btn = e.currentTarget;
+        if (state.tv.seasons.length <= 1) return toast('Garde au moins 1 saison.', 'error');
+        if (btn.dataset.confirm !== '1') {
+          btn.dataset.confirm = '1'; btn.textContent = 'Confirmer ?';
+          setTimeout(() => { if (btn.dataset.confirm === '1') { delete btn.dataset.confirm; btn.textContent = 'Suppr. saison'; } }, 3500);
+          return;
+        }
+        const curId = state.tv.activeSeasonId;
+        state.tv.seasons = state.tv.seasons.filter(x => x.id !== curId);
+        const nextS = state.tv.seasons[0];
+        loadEpisodeIntoEditor(nextS.id, nextS.episodes[0].id);
+        renderTvSeasonView(); toast('Saison supprimée.');
+      };
+      document.getElementById('tv-btn-continuity').onclick = () => {
+        ensureTvSeriesData();
+        const ep = getActiveEpisode();
+        openGenericModal(`Continuité — ${ep.title || 'Épisode'}`, `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="dev-hint">Note ce qui doit se transmettre à l'épisode suivant : blessure, objet, secret révélé, date/jour dans l'histoire…</div>
+            <textarea id="inp-tv-cont" class="s-textarea" rows="7" placeholder="Ex : Clara garde la clé cachée sous la marche. Marc ignore encore la trahison…">${escapeHtml(ep.continuity || '')}</textarea>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" id="btn-save-cont" class="btn-primary-sm">Fermer</button>
+            </div>
+          </div>`);
+        document.getElementById('inp-tv-cont').oninput = ev => { ep.continuity = ev.target.value; saveState(); };
+        document.getElementById('btn-save-cont').onclick = () => { closeAllModals(); toast('Continuité enregistrée.'); };
+      };
+      document.getElementById('tv-btn-season-pdf').onclick = () => {
+        ensureTvSeriesData(); commitActiveEpisodeData();
+        const s = getActiveSeason();
+        const scriptsForPdf = s.episodes.map((ep, i) => ({
+          title: `${state.title || 'SÉRIE'} — ${s.title} / ÉP. ${i + 1} : ${ep.title || 'Sans titre'}`,
+          titlePage: {
+            enabled: true,
+            byLabel: 'Épisode',
+            author: `${i + 1} / ${s.episodes.length} (${TV_STATUS_LABELS[ep.status] || 'Idée'})`,
+            extra: ep.logline || '',
+            contact: ep.continuity ? 'Continuité : ' + ep.continuity.slice(0, 90) : '',
+          },
+          blocks: ep.blocks || [],
+        }));
+        downloadBinary(slugify((state.title || 'serie') + '_' + s.title) + '.pdf', buildPdfFromScripts(scriptsForPdf), 'application/pdf');
+        toast(`${s.title} exportée en PDF (${s.episodes.length} épisode(s)) !`, 'success');
+      };
+
+
       /* ---------- ELEGANT HOME SCREEN LOGIC ---------- */
       const HOME_ACCENTS = ['#4f46e5', '#0f766e', '#b45309', '#334155', '#be123c', '#1d4ed8'];
 
@@ -5538,7 +6128,7 @@
               <div class="home-card-strip" style="background:${accent};"></div>
               <div class="home-card-body">
                 <div class="home-card-top">
-                  <span class="home-card-kicker">Scénario</span>
+                  <span class="home-card-kicker">${sc.settings?.template === 'tv' ? 'Série TV' : 'Film'}</span>
                   ${isCurrent ? '<span class="home-card-badge">Actif</span>' : ''}
                 </div>
                 <h2 class="home-card-title">${escapeHtml(sc.title || 'SANS TITRE')}</h2>
@@ -5676,6 +6266,7 @@
       applyTheme();
       switchView(state.activeView || 'script');
       renderSidebar();
+      if (typeof syncTvBar === 'function') syncTvBar();
       openHomeScreen();
     })();
   </script>
