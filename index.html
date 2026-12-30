@@ -1024,9 +1024,6 @@
     .tv-st-done { color: #059669; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.1); }
 
   </style>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 </head>
 <body>
   <!-- HOME SCREEN (ACCUEIL ÉPURÉ) -->
@@ -1136,6 +1133,7 @@
       <button type="button" id="tv-btn-season-view" class="tv-pill-btn" title="Tableau de suivi des épisodes">Vue Saison</button>
       <button type="button" id="tv-btn-bible-view" class="tv-pill-btn" title="Bible partagée de la série">Bible</button>
       <button type="button" id="tv-btn-continuity" class="tv-pill-btn" title="Carnet de continuité de cet épisode">Continuité</button>
+      <button type="button" id="tv-btn-undo" class="tv-pill-btn" title="Annuler la dernière action saison/épisode (⌘Z)" disabled style="opacity:0.4;">↶ Annuler</button>
     </div>
 
     <!-- WORKSPACE -->
@@ -3871,6 +3869,15 @@
         if (e.key === 'Escape') { if (document.body.classList.contains('focus-mode')) toggleFocusMode(); closeAllModals(); hideAc(); return; }
         if (alt && e.key === 'Backspace' && !mod && state.activeView === 'script') { e.preventDefault(); stashBlock(state.activeBlockId); return; }
         if (!mod) return;
+        if (k === 'z' && !alt && !shift) {
+          const active = document.activeElement;
+          const isTyping = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+          if (!isTyping && isProjectTv() && tvUndoStack.length > 0 && document.getElementById('home-screen').classList.contains('hidden')) {
+            e.preventDefault();
+            undoTvAction();
+            return;
+          }
+        }
         if (k === 'k' && !alt) { e.preventDefault(); openCommandPalette(); return; }
         if (k === 'f' && !alt && !shift) { e.preventDefault(); openGlobalSearch(); return; }
         if (k === 'd' && !alt) { e.preventDefault(); toggleFocusMode(); return; }
@@ -5685,6 +5692,54 @@
       const TV_STATUS_CYCLE = ['idea', 'draft', 'review', 'done'];
       const TV_STATUS_LABELS = { idea: 'Idée', draft: 'Brouillon', review: 'Relecture', done: 'Terminé' };
       let tvActiveBibleTab = 'chars';
+      let tvUndoStack = [];
+
+      function updateTvUndoBtn() {
+        const btn = document.getElementById('tv-btn-undo');
+        if (!btn) return;
+        const has = tvUndoStack.length > 0;
+        btn.disabled = !has;
+        btn.style.opacity = has ? '1' : '0.4';
+        btn.title = has ? `Annuler : ${tvUndoStack[tvUndoStack.length - 1].label} (⌘Z)` : 'Annuler la dernière action saison/épisode (⌘Z)';
+      }
+
+      function pushTvUndo(label) {
+        if (!isProjectTv() || !state.tv) return;
+        commitActiveEpisodeData();
+        tvUndoStack.push({
+          label,
+          tv: JSON.parse(JSON.stringify(state.tv)),
+          blocks: JSON.parse(JSON.stringify(state.blocks || [])),
+          acts: JSON.parse(JSON.stringify(state.acts || [])),
+          beats: JSON.parse(JSON.stringify(state.beats || [])),
+          shotList: JSON.parse(JSON.stringify(state.shotList || [])),
+          lightingPlans: JSON.parse(JSON.stringify(state.lightingPlans || [])),
+        });
+        if (tvUndoStack.length > 25) tvUndoStack.shift();
+        updateTvUndoBtn();
+      }
+
+      function undoTvAction() {
+        if (!isProjectTv() || !tvUndoStack.length) return false;
+        const snap = tvUndoStack.pop();
+        state.tv = snap.tv;
+        state.blocks = snap.blocks;
+        state.acts = snap.acts;
+        state.beats = snap.beats;
+        state.shotList = snap.shotList;
+        state.lightingPlans = snap.lightingPlans;
+        saveState();
+        syncTvBar();
+        updateTvUndoBtn();
+        if (state.activeView === 'script') renderScript();
+        else if (state.activeView === 'outline') renderOutline();
+        else if (state.activeView === 'shotlist') renderShotList();
+        else if (state.activeView === 'lighting') renderLightingView();
+        else if (state.activeView === 'season') renderTvSeasonView();
+        else if (state.activeView === 'bible') renderTvBibleView();
+        toast(`Annulé : ${snap.label}`, 'success');
+        return true;
+      }
 
       function getActiveSeason() {
         ensureTvSeriesData();
@@ -5728,8 +5783,10 @@
       }
 
       function commitActiveEpisodeData() {
-        if (!isProjectTv() || !state.tv) return;
-        const ep = getActiveEpisode();
+        if (!isProjectTv() || !state.tv || !Array.isArray(state.tv.seasons)) return;
+        const s = state.tv.seasons.find(x => x.id === state.tv.activeSeasonId);
+        if (!s || !Array.isArray(s.episodes)) return;
+        const ep = s.episodes.find(x => x.id === state.tv.activeEpisodeId);
         if (!ep) return;
         ep.blocks = JSON.parse(JSON.stringify(state.blocks || []));
         ep.acts = JSON.parse(JSON.stringify(state.acts || []));
@@ -5738,9 +5795,9 @@
         ep.lightingPlans = JSON.parse(JSON.stringify(state.lightingPlans || []));
       }
 
-      function loadEpisodeIntoEditor(seasonId, episodeId) {
+      function loadEpisodeIntoEditor(seasonId, episodeId, skipCommit = false) {
         if (!isProjectTv()) return;
-        commitActiveEpisodeData();
+        if (!skipCommit) commitActiveEpisodeData();
         state.tv.activeSeasonId = seasonId;
         state.tv.activeEpisodeId = episodeId;
         const ep = getActiveEpisode();
@@ -5779,6 +5836,7 @@
 
         document.getElementById('tv-btn-season-view').classList.toggle('active', state.activeView === 'season');
         document.getElementById('tv-btn-bible-view').classList.toggle('active', state.activeView === 'bible');
+        updateTvUndoBtn();
       }
 
       function createNewEpisodeInSeason(season) {
@@ -5852,6 +5910,7 @@
                 <button type="button" class="s-mini-btn primary" style="padding:3px 7px;" data-tve-open="${ep.id}">Ouvrir</button>
                 <button type="button" class="s-mini-btn" style="padding:3px 5px;" data-tve-mv="${ep.id}" data-dir="-1" title="Monter">↑</button>
                 <button type="button" class="s-mini-btn" style="padding:3px 5px;" data-tve-mv="${ep.id}" data-dir="1" title="Descendre">↓</button>
+                <button type="button" class="s-mini-btn" style="padding:3px 6px;" data-tve-move-s="${ep.id}" title="Assigner à une autre saison">Saison…</button>
                 <button type="button" class="s-mini-btn" style="padding:3px 6px;" data-tve-dup="${ep.id}" title="Dupliquer">Dup.</button>
                 <button type="button" class="s-mini-btn danger" style="padding:3px 6px;" data-tve-del="${ep.id}" title="Supprimer">✕</button>
               </div>
@@ -5894,6 +5953,39 @@
           s.episodes.splice(n, 0, it);
           saveState(); syncTvBar(); renderTvSeasonView();
         });
+        tbody.querySelectorAll('[data-tve-move-s]').forEach(btn => btn.onclick = () => {
+          const epId = btn.dataset.tveMoveS;
+          const ep = s.episodes.find(x => x.id === epId);
+          if (!ep) return;
+          if (state.tv.seasons.length <= 1) return toast('Crée d\'abord une autre saison (+ Saison).', 'error');
+          openGenericModal(`Assigner « ${ep.title || 'Épisode'} »`, `
+            <form id="form-move-ep-s" style="display:flex;flex-direction:column;gap:10px;">
+              <label style="font-size:12px;color:var(--text-muted);">Déplacer cet épisode vers la saison :</label>
+              <select id="sel-move-ep-s" class="s-input">
+                ${state.tv.seasons.map(sea => `<option value="${sea.id}" ${sea.id === s.id ? 'selected' : ''}>${escapeHtml(sea.title)} (${sea.episodes.length} ép.)</option>`).join('')}
+              </select>
+              <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" data-close-modal="modal-generic" class="s-mini-btn">Annuler</button>
+                <button type="submit" class="s-mini-btn primary">Déplacer</button>
+              </div>
+            </form>`);
+          document.getElementById('form-move-ep-s').onsubmit = e => {
+            e.preventDefault();
+            const destId = document.getElementById('sel-move-ep-s').value;
+            if (destId === s.id) { closeAllModals(); return; }
+            if (s.episodes.length <= 1) { closeAllModals(); return toast('Garde au moins 1 épisode dans la saison actuelle.', 'error'); }
+            const destS = state.tv.seasons.find(x => x.id === destId);
+            if (!destS) return;
+            pushTvUndo(`déplacement « ${ep.title || 'Épisode'} »`);
+            s.episodes = s.episodes.filter(x => x.id !== epId);
+            destS.episodes.push(ep);
+            if (state.tv.activeEpisodeId === epId) loadEpisodeIntoEditor(destS.id, ep.id, true);
+            else { saveState(); syncTvBar(); }
+            closeAllModals();
+            renderTvSeasonView();
+            toast(`Épisode déplacé vers ${destS.title} !`, 'success');
+          };
+        });
         tbody.querySelectorAll('[data-tve-dup]').forEach(btn => btn.onclick = () => {
           const src = s.episodes.find(x => x.id === btn.dataset.tveDup);
           if (!src) return;
@@ -5912,9 +6004,11 @@
             }
             if (s.episodes.length <= 1) return toast('Garde au moins 1 épisode par saison.', 'error');
             const id = btn.dataset.tveDel;
+            const epObj = s.episodes.find(x => x.id === id);
+            pushTvUndo(`suppression « ${epObj?.title || 'Épisode'} »`);
             s.episodes = s.episodes.filter(x => x.id !== id);
-            if (state.tv.activeEpisodeId === id) loadEpisodeIntoEditor(s.id, s.episodes[0].id);
-            saveState(); syncTvBar(); renderTvSeasonView(); toast('Épisode supprimé.');
+            if (state.tv.activeEpisodeId === id) loadEpisodeIntoEditor(s.id, s.episodes[0].id, true);
+            saveState(); syncTvBar(); renderTvSeasonView(); toast(`Épisode supprimé — ${MOD}Z ou « ↶ Annuler » pour restaurer.`);
           };
         });
       }
@@ -6013,10 +6107,12 @@
           return;
         }
         const curId = state.tv.activeSeasonId;
+        const curSeason = state.tv.seasons.find(x => x.id === curId);
+        pushTvUndo(`suppression ${curSeason?.title || 'saison'}`);
         state.tv.seasons = state.tv.seasons.filter(x => x.id !== curId);
         const nextS = state.tv.seasons[0];
-        loadEpisodeIntoEditor(nextS.id, nextS.episodes[0].id);
-        renderTvSeasonView(); toast('Saison supprimée.');
+        loadEpisodeIntoEditor(nextS.id, nextS.episodes[0].id, true);
+        renderTvSeasonView(); toast(`Saison supprimée — ${MOD}Z ou « ↶ Annuler » pour restaurer.`);
       };
       document.getElementById('tv-btn-continuity').onclick = () => {
         ensureTvSeriesData();
@@ -6032,6 +6128,7 @@
         document.getElementById('inp-tv-cont').oninput = ev => { ep.continuity = ev.target.value; saveState(); };
         document.getElementById('btn-save-cont').onclick = () => { closeAllModals(); toast('Continuité enregistrée.'); };
       };
+      document.getElementById('tv-btn-undo').onclick = () => undoTvAction();
       document.getElementById('tv-btn-season-pdf').onclick = () => {
         ensureTvSeriesData(); commitActiveEpisodeData();
         const s = getActiveSeason();
@@ -6137,6 +6234,7 @@
               <div class="home-card-foot">
                 <span class="home-card-meta">${scenesCount} sc. · ${wordsCount} mots${extraMeta}</span>
                 <div class="home-card-actions">
+                  ${library.scripts.some(x => x.settings?.template === 'tv' && x.id !== sc.id) ? `<button type="button" class="home-mini-btn" data-home-assign="${sc.id}" title="Rattacher ce scénario à une saison / épisode">→ Série</button>` : ''}
                   <button type="button" class="home-mini-btn" data-home-pdf="${sc.id}" title="Exporter ce scénario en PDF">PDF</button>
                   <button type="button" class="home-mini-btn" data-home-dup="${sc.id}" title="Dupliquer">Dup.</button>
                   <button type="button" class="home-mini-btn danger" data-home-del="${sc.id}" title="Supprimer ce scénario">Suppr.</button>
@@ -6151,7 +6249,7 @@
 
         grid.querySelectorAll('[data-home-open]').forEach(card => {
           card.onclick = (e) => {
-            if (e.target.closest('[data-home-pdf], [data-home-dup], [data-home-del]')) return;
+            if (e.target.closest('[data-home-assign], [data-home-pdf], [data-home-dup], [data-home-del]')) return;
             const target = library.scripts.find(s => s.id === card.dataset.homeOpen);
             if (!target) return;
             state = target;
@@ -6166,6 +6264,131 @@
           };
         });
 
+        grid.querySelectorAll('[data-home-assign]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const srcSc = library.scripts.find(s => s.id === btn.dataset.homeAssign);
+            const tvProjects = library.scripts.filter(s => s.settings?.template === 'tv' && s.id !== srcSc?.id);
+            if (!srcSc || !tvProjects.length) return;
+
+            const ensureOtherTv = (proj) => {
+              if (!proj.tv || !Array.isArray(proj.tv.seasons) || !proj.tv.seasons.length) {
+                const sId = uid('sea'), epId = uid('ep');
+                proj.tv = {
+                  activeSeasonId: sId,
+                  activeEpisodeId: epId,
+                  bible: { chars: '', world: '', arcs: '', notes: '' },
+                  seasons: [{
+                    id: sId, title: 'Saison 1',
+                    episodes: [{
+                      id: epId, num: 1, title: 'Pilote', logline: '', status: 'draft', continuity: '', arcs: ['A'],
+                      blocks: JSON.parse(JSON.stringify(proj.blocks || [])),
+                      acts: JSON.parse(JSON.stringify(proj.acts || [])),
+                      beats: JSON.parse(JSON.stringify(proj.beats || [])),
+                      shotList: JSON.parse(JSON.stringify(proj.shotList || [])),
+                      lightingPlans: JSON.parse(JSON.stringify(proj.lightingPlans || [])),
+                    }]
+                  }]
+                };
+              }
+            };
+            tvProjects.forEach(ensureOtherTv);
+
+            openGenericModal(`Rattacher « ${srcSc.title || 'Scénario'} » à une série`, `
+              <form id="form-home-assign" style="display:flex;flex-direction:column;gap:10px;">
+                <div>
+                  <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px;">Série TV cible</label>
+                  <select id="ha-series" class="s-input">${tvProjects.map(p => `<option value="${p.id}">${escapeHtml(p.title || 'Série TV')}</option>`).join('')}</select>
+                </div>
+                <div>
+                  <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px;">Saison</label>
+                  <select id="ha-season" class="s-input"></select>
+                </div>
+                <div>
+                  <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px;">Destination</label>
+                  <select id="ha-episode" class="s-input"></select>
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="ha-remove-orig" />
+                  Retirer ce scénario séparé de l'accueil après l'ajout
+                </label>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                  <button type="button" data-close-modal="modal-generic" class="s-mini-btn">Annuler</button>
+                  <button type="submit" class="s-mini-btn primary">Rattacher</button>
+                </div>
+              </form>`);
+
+            const selSer = document.getElementById('ha-series');
+            const selSea = document.getElementById('ha-season');
+            const selEp = document.getElementById('ha-episode');
+            const fillSeasons = () => {
+              const proj = tvProjects.find(p => p.id === selSer.value);
+              if (!proj) return;
+              selSea.innerHTML = proj.tv.seasons.map(sea => `<option value="${sea.id}">${escapeHtml(sea.title)}</option>`).join('');
+              fillEpisodes();
+            };
+            const fillEpisodes = () => {
+              const proj = tvProjects.find(p => p.id === selSer.value);
+              const sea = proj?.tv.seasons.find(x => x.id === selSea.value);
+              if (!sea) return;
+              selEp.innerHTML = `<option value="__NEW__">+ Ajouter comme nouvel épisode (Ép. ${sea.episodes.length + 1})</option>` +
+                sea.episodes.map((ep, i) => `<option value="${ep.id}">Remplacer Ép. ${i + 1} — ${escapeHtml(ep.title || 'Sans titre')}</option>`).join('');
+            };
+            selSer.onchange = fillSeasons;
+            selSea.onchange = fillEpisodes;
+            fillSeasons();
+
+            document.getElementById('form-home-assign').onsubmit = ev => {
+              ev.preventDefault();
+              const proj = tvProjects.find(p => p.id === selSer.value);
+              const sea = proj?.tv.seasons.find(x => x.id === selSea.value);
+              if (!proj || !sea) return;
+              const destEpVal = selEp.value;
+              const payload = {
+                blocks: JSON.parse(JSON.stringify(srcSc.blocks || [])),
+                acts: JSON.parse(JSON.stringify(srcSc.acts || [{ id: uid('act'), title: 'SCÈNES' }])),
+                beats: JSON.parse(JSON.stringify(srcSc.beats || [])),
+                shotList: JSON.parse(JSON.stringify(srcSc.shotList || [])),
+                lightingPlans: JSON.parse(JSON.stringify(srcSc.lightingPlans || [])),
+              };
+              let targetEpId = '';
+              if (destEpVal === '__NEW__') {
+                targetEpId = uid('ep');
+                sea.episodes.push({
+                  id: targetEpId, num: sea.episodes.length + 1, title: srcSc.title || `Épisode ${sea.episodes.length + 1}`,
+                  logline: '', status: 'draft', continuity: '', arcs: ['A'], ...payload,
+                });
+              } else {
+                const ep = sea.episodes.find(x => x.id === destEpVal);
+                if (!ep) return;
+                if (proj.id === state.id) pushTvUndo(`remplacement « ${ep.title || 'Épisode'} »`);
+                ep.blocks = payload.blocks; ep.acts = payload.acts; ep.beats = payload.beats;
+                ep.shotList = payload.shotList; ep.lightingPlans = payload.lightingPlans;
+                targetEpId = ep.id;
+              }
+              proj.tv.activeSeasonId = sea.id;
+              proj.tv.activeEpisodeId = targetEpId;
+              proj.blocks = JSON.parse(JSON.stringify(payload.blocks));
+              proj.acts = JSON.parse(JSON.stringify(payload.acts));
+              proj.beats = JSON.parse(JSON.stringify(payload.beats));
+              proj.shotList = JSON.parse(JSON.stringify(payload.shotList));
+              proj.lightingPlans = JSON.parse(JSON.stringify(payload.lightingPlans));
+
+              if (document.getElementById('ha-remove-orig').checked && library.scripts.length > 1) {
+                library.scripts = library.scripts.filter(x => x.id !== srcSc.id);
+              }
+              state = proj;
+              library.activeId = proj.id;
+              persistLibrary();
+              document.getElementById('script-title-input').value = state.title;
+              applyTheme();
+              syncTvBar();
+              closeAllModals();
+              renderHomeScreen();
+              toast(`Rattaché à ${proj.title} · ${sea.title} !`, 'success');
+            };
+          };
+        });
         grid.querySelectorAll('[data-home-pdf]').forEach(btn => {
           btn.onclick = (e) => {
             e.stopPropagation();
@@ -6269,11 +6492,6 @@
       if (typeof syncTvBar === 'function') syncTvBar();
       openHomeScreen();
     })();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { try { navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}); } catch (e) {} });
-    }
   </script>
 </body>
 </html>
