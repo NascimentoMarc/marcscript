@@ -1153,7 +1153,8 @@
                   <button class="light-tool-btn" data-ltool="door" title="Tracer une porte">▯ Porte</button>
                   <button class="light-tool-btn" data-ltool="window" title="Tracer une fenêtre">═ Fenêtre</button>
                   <div class="toolbar-div"></div>
-                  <button id="btn-lp-undo" class="light-tool-btn" title="Annuler le dernier mur">↶ Annuler mur</button>
+                  <button id="btn-lp-undo" class="light-tool-btn" title="Annuler la dernière action (⌘Z)" disabled style="opacity:0.45;">↶</button>
+                  <button id="btn-lp-redo" class="light-tool-btn" title="Rétablir (⇧⌘Z)" disabled style="opacity:0.45;">↷</button>
                   <button id="btn-lp-clear-walls" class="light-tool-btn" title="Effacer tous les murs">Effacer murs</button>
                   <div class="toolbar-div"></div>
                   <button id="btn-lp-import-img" class="light-tool-btn" style="border-color:var(--accent);color:var(--accent);" title="Importer une image (photo, plan de salle, schéma)">🖼 Image</button>
@@ -3878,6 +3879,55 @@
       let lpSelectedItemId = null;
       let lpDragState = null;
       let lpWallDraft = null;
+      const lpHistory = new Map(); // lpId -> { past: [], future: [] }
+      function lpSnap(lp) {
+        return {
+          walls: lp.walls.map(w => ({ ...w })),
+          items: lp.items.map(it => ({ ...it })),
+          bgImage: lp.bgImage, bgOpacity: lp.bgOpacity, bgX: lp.bgX, bgY: lp.bgY, bgScale: lp.bgScale, bgRot: lp.bgRot,
+        };
+      }
+      function lpGetHist(lpId) {
+        if (!lpHistory.has(lpId)) lpHistory.set(lpId, { past: [], future: [] });
+        return lpHistory.get(lpId);
+      }
+      function lpUpdateUndoButtons() {
+        const lp = getActiveLp();
+        const h = lp ? lpGetHist(lp.id) : { past: [], future: [] };
+        const uBtn = document.getElementById('btn-lp-undo');
+        const rBtn = document.getElementById('btn-lp-redo');
+        if (uBtn) { uBtn.disabled = !h.past.length; uBtn.style.opacity = h.past.length ? '1' : '0.4'; }
+        if (rBtn) { rBtn.disabled = !h.future.length; rBtn.style.opacity = h.future.length ? '1' : '0.4'; }
+      }
+      function lpPushHistory(lp) {
+        if (!lp) return;
+        const h = lpGetHist(lp.id);
+        h.past.push(lpSnap(lp));
+        if (h.past.length > 40) h.past.shift();
+        h.future = [];
+        lpUpdateUndoButtons();
+      }
+      function lpApplySnap(lp, snap) {
+        lp.walls = snap.walls.map(w => ({ ...w }));
+        lp.items = snap.items.map(it => ({ ...it }));
+        if (snap.bgImage !== undefined) lp.bgImage = snap.bgImage; else delete lp.bgImage;
+        lp.bgOpacity = snap.bgOpacity; lp.bgX = snap.bgX; lp.bgY = snap.bgY; lp.bgScale = snap.bgScale; lp.bgRot = snap.bgRot;
+        if (lpSelectedItemId && !lp.items.some(x => x.id === lpSelectedItemId)) lpSelectedItemId = null;
+      }
+      function lpUndo() {
+        const lp = getActiveLp(); if (!lp) return;
+        const h = lpGetHist(lp.id); if (!h.past.length) return;
+        h.future.push(lpSnap(lp));
+        lpApplySnap(lp, h.past.pop());
+        saveState(); renderLightingView(); lpUpdateUndoButtons();
+      }
+      function lpRedo() {
+        const lp = getActiveLp(); if (!lp) return;
+        const h = lpGetHist(lp.id); if (!h.future.length) return;
+        h.past.push(lpSnap(lp));
+        lpApplySnap(lp, h.future.pop());
+        saveState(); renderLightingView(); lpUpdateUndoButtons();
+      }
 
       function createBlankLightingPlan(title, sceneId = null, shotBlockId = null) {
         return {
@@ -4138,6 +4188,7 @@
         });
 
         svg.innerHTML = g;
+        lpUpdateUndoButtons();
       }
 
       function svgPoint(evt) {
@@ -4360,10 +4411,8 @@
         };
         document.getElementById('lp-mode-hint').textContent = hints[lpTool] || '';
       });
-      document.getElementById('btn-lp-undo').onclick = () => {
-        const lp = getActiveLp(); if (!lp || !lp.walls.length) return;
-        lp.walls.pop(); saveState(); renderLightingSvg();
-      };
+      document.getElementById('btn-lp-undo').onclick = lpUndo;
+      document.getElementById('btn-lp-redo').onclick = lpRedo;
       document.getElementById('btn-lp-import-img').onclick = () => {
         document.getElementById('lp-img-file-input').click();
       };
@@ -4407,6 +4456,7 @@
               label: cleanName,
               note: ''
             };
+            lpPushHistory(lp);
             lp.items.push(newItem);
             lpSelectedItemId = newItem.id;
             lpTool = 'select';
@@ -4457,7 +4507,7 @@
       };
       document.getElementById('btn-lp-clear-walls').onclick = () => {
         const lp = getActiveLp(); if (!lp) return;
-        lp.walls = []; saveState(); renderLightingSvg(); toast('Murs effacés.');
+        if (!lp.walls.length) return; lpPushHistory(lp); lp.walls = []; saveState(); renderLightingSvg(); toast('Murs effacés.');
       };
 
       document.getElementById('lp-palette').addEventListener('click', e => {
@@ -4466,6 +4516,7 @@
         const t = btn.dataset.addItem;
         const def = LIGHT_ITEM_DEFS[t] || LIGHT_ITEM_DEFS.prop;
         const item = { id: uid('li'), type: t, x: 380 + Math.round((Math.random() - 0.5) * 80), y: 240 + Math.round((Math.random() - 0.5) * 60), rot: t === 'camera' ? 270 : 0, label: def.label, note: '' };
+        lpPushHistory(lp);
         lp.items.push(item);
         lpSelectedItemId = item.id;
         lpTool = 'select';
@@ -4489,7 +4540,7 @@
         const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
         if (!it) return;
         const copy = { ...it, id: uid('li'), x: Math.min(720, it.x + 28), y: Math.min(440, it.y + 20) };
-        lp.items.push(copy); lpSelectedItemId = copy.id; saveState(); renderLightingView();
+        lpPushHistory(lp); lp.items.push(copy); lpSelectedItemId = copy.id; saveState(); renderLightingView();
       };
       document.getElementById('lpi-size').oninput = (e) => {
         const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
@@ -4510,22 +4561,22 @@
       document.getElementById('btn-lpi-back').onclick = () => {
         const lp = getActiveLp(); if (!lp || !lpSelectedItemId) return;
         const idx = lp.items.findIndex(x => x.id === lpSelectedItemId);
-        if (idx > 0) { const [it] = lp.items.splice(idx, 1); lp.items.unshift(it); saveState(); renderLightingSvg(); }
+        if (idx > 0) { lpPushHistory(lp); const [it] = lp.items.splice(idx, 1); lp.items.unshift(it); saveState(); renderLightingSvg(); }
       };
       document.getElementById('btn-lpi-front').onclick = () => {
         const lp = getActiveLp(); if (!lp || !lpSelectedItemId) return;
         const idx = lp.items.findIndex(x => x.id === lpSelectedItemId);
-        if (idx >= 0 && idx < lp.items.length - 1) { const [it] = lp.items.splice(idx, 1); lp.items.push(it); saveState(); renderLightingSvg(); }
+        if (idx >= 0 && idx < lp.items.length - 1) { lpPushHistory(lp); const [it] = lp.items.splice(idx, 1); lp.items.push(it); saveState(); renderLightingSvg(); }
       };
       document.getElementById('btn-lpi-fliph').onclick = () => {
         const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
         if (!it || it.type !== 'image') return;
-        it.flipH = !it.flipH; saveState(); renderLightingSvg();
+        lpPushHistory(lp); it.flipH = !it.flipH; saveState(); renderLightingSvg();
       };
       document.getElementById('btn-lpi-flipv').onclick = () => {
         const lp = getActiveLp(); const it = lp?.items.find(x => x.id === lpSelectedItemId);
         if (!it || it.type !== 'image') return;
-        it.flipV = !it.flipV; saveState(); renderLightingSvg();
+        lpPushHistory(lp); it.flipV = !it.flipV; saveState(); renderLightingSvg();
       };
 
       const updateCropBox = () => {
@@ -4586,6 +4637,7 @@
           cv.width = sw; cv.height = sh;
           const ctx = cv.getContext('2d');
           ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+          lpPushHistory(lp);
           it.src = cv.toDataURL('image/jpeg', 0.84);
           it.crop = { t, b, l, r };
           it.aspect = sh / Math.max(1, sw);
@@ -4599,7 +4651,7 @@
       };
       document.getElementById('btn-lpi-del').onclick = () => {
         const lp = getActiveLp(); if (!lp || !lpSelectedItemId) return;
-        lp.items = lp.items.filter(x => x.id !== lpSelectedItemId);
+        lpPushHistory(lp); lp.items = lp.items.filter(x => x.id !== lpSelectedItemId);
         lpSelectedItemId = null; saveState(); renderLightingView();
       };
 
@@ -4624,6 +4676,7 @@
           const item = lp.items.find(x => x.id === rh.dataset.lpResize);
           if (item && item.type === 'image') {
             lpSelectedItemId = item.id;
+            lpPushHistory(lp);
             lpDragState = { isResize: true, item, startX: pt.x, startY: pt.y, startW: item.w || 180 };
             try { lpSvg.setPointerCapture(e.pointerId); } catch (err) {}
             return;
@@ -4634,6 +4687,7 @@
           const item = lp.items.find(x => x.id === g.dataset.lpItem);
           if (item) {
             lpSelectedItemId = item.id;
+            lpPushHistory(lp);
             lpDragState = { item, ox: pt.x - item.x, oy: pt.y - item.y };
             try { lpSvg.setPointerCapture(e.pointerId); } catch (err) {}
             renderLightingView();
@@ -4684,7 +4738,7 @@
         const lp = getActiveLp();
         if (lpWallDraft && lp) {
           const dist = Math.hypot(lpWallDraft.x2 - lpWallDraft.x1, lpWallDraft.y2 - lpWallDraft.y1);
-          if (dist >= 15) { lp.walls.push({ id: uid('w'), ...lpWallDraft }); saveState(); }
+          if (dist >= 15) { lpPushHistory(lp); lp.walls.push({ id: uid('w'), ...lpWallDraft }); saveState(); }
           lpWallDraft = null;
           renderLightingView();
         } else if (lpDragState) {
