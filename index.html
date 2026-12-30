@@ -579,6 +579,155 @@
       .grid-2 { grid-template-columns: 1fr; }
     }
 
+
+    /* ---------- APPLE PENCIL / ANNOTATIONS OVERLAY ---------- */
+    .script-page { position: relative; }
+    .annot-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--chrome-elev);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: border-color 0.18s, color 0.18s, background 0.18s;
+      white-space: nowrap;
+    }
+    .annot-toggle-wrap.is-on {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .annot-switch {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+    .annot-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .annot-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: background 0.2s;
+    }
+    .annot-slider::before {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+    .annot-switch input:checked + .annot-slider { background: var(--accent); }
+    .annot-switch input:checked + .annot-slider::before { transform: translateX(15px); }
+    .annot-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 14px;
+      background: var(--chrome-bg);
+      border-bottom: 1px solid var(--accent);
+      z-index: 25;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.16);
+    }
+    .annot-toolbar.hidden { display: none !important; }
+    .annot-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--chrome-elev);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .annot-tool-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .annot-color-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .annot-color-dot.active {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+    .script-annot-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+      display: none;
+      overflow: visible;
+    }
+    .script-annot-layer.is-visible {
+      display: block;
+      pointer-events: auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    body.annot-mode-on .touch-dock { display: none !important; }
+    body.annot-mode-on #script-page,
+    body.annot-mode-on #script-page * {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+    body.annot-mode-on #script-page > *:not(.script-annot-layer) {
+      pointer-events: none !important;
+    }
+    canvas.script-annot-layer {
+      background: transparent;
+    }
+    .script-annot-layer.is-visible.stylus-only {
+      touch-action: none;
+    }
+    .editor-scroll.annot-nav-active {
+      overflow: hidden !important;
+      touch-action: none !important;
+      overscroll-behavior: none;
+    }
+    .script-page.annot-transformed {
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    @media print {
+      .annot-toggle-wrap, .annot-toolbar { display: none !important; }
+      .script-annot-layer { display: none !important; }
+      body.print-with-annotations .script-annot-layer {
+        display: block !important;
+        pointer-events: none !important;
+      }
+    }
+
     /* Clean Print / PDF Screenplay Output */
     @media print {
       body { background: #fff !important; color: #000 !important; overflow: visible !important; }
@@ -1192,7 +1341,49 @@
             <button id="btn-zoom-out" class="icon-btn hide-tablet" style="width:28px;height:28px;font-size:15px;" title="Zoom - (⌘-)">−</button>
             <span id="zoom-label" class="hide-tablet" style="font-size:11px;font-family:var(--font-script);width:38px;text-align:center;color:var(--text-muted);">100%</span>
             <button id="btn-zoom-in" class="icon-btn hide-tablet" style="width:28px;height:28px;font-size:15px;" title="Zoom + (⌘=)">+</button>
+            <div class="toolbar-div"></div>
+            <label id="annot-toggle-wrap" class="annot-toggle-wrap" title="Afficher/masquer les annotations Apple Pencil">
+              <span class="annot-switch">
+                <input type="checkbox" id="annot-toggle-input" />
+                <span class="annot-slider"></span>
+              </span>
+              <span>Annotations</span>
+              <span id="annot-toggle-state" style="font-size:10px;opacity:0.8;">OFF</span>
+            </label>
           </div>
+        </div>
+
+        <!-- Apple Pencil / Stylus Annotation Bar (visible ONLY when Annotations = ON) -->
+        <div id="annot-toolbar" class="annot-toolbar hidden" aria-label="Outils d'annotation Apple Pencil">
+          <button type="button" class="annot-tool-btn active" data-atool="pen" title="Stylo">Stylo</button>
+          <button type="button" class="annot-tool-btn" data-atool="highlighter" title="Surligneur">Surligneur</button>
+          <button type="button" class="annot-tool-btn" data-atool="eraser" title="Gomme (toucher un trait)">Gomme</button>
+          <div class="toolbar-div"></div>
+          <div id="annot-colors" style="display:flex;align-items:center;gap:5px;">
+            <button type="button" class="annot-color-dot active" data-acolor="#ef4444" style="background:#ef4444;" title="Rouge"></button>
+            <button type="button" class="annot-color-dot" data-acolor="#3b82f6" style="background:#3b82f6;" title="Bleu"></button>
+            <button type="button" class="annot-color-dot" data-acolor="#10b981" style="background:#10b981;" title="Vert"></button>
+            <button type="button" class="annot-color-dot" data-acolor="#eab308" style="background:#eab308;" title="Jaune"></button>
+            <button type="button" class="annot-color-dot" data-acolor="#111827" style="background:#111827;" title="Noir"></button>
+            <input type="color" id="annot-color-custom" value="#ef4444" title="Autre couleur" style="width:24px;height:24px;padding:0;border:none;background:none;cursor:pointer;" />
+          </div>
+          <div class="toolbar-div"></div>
+          <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted);">
+            <span>Trait</span>
+            <input type="range" id="annot-width" min="1.5" max="18" step="0.5" value="3" style="width:74px;" />
+            <span id="annot-width-val" style="min-width:28px;font-weight:700;color:var(--text);">3px</span>
+          </label>
+          <div class="toolbar-div"></div>
+          <div style="display:inline-flex;align-items:center;gap:4px;">
+            <button type="button" id="annot-zoom-out" class="annot-tool-btn" style="padding:0 8px;" title="Dézoomer">−</button>
+            <button type="button" id="annot-zoom-reset" class="annot-tool-btn" style="min-width:74px;justify-content:center;padding:0 6px;font-variant-numeric:tabular-nums;" title="Réinitialiser zoom, rotation et position">100% · 0°</button>
+            <button type="button" id="annot-zoom-in" class="annot-tool-btn" style="padding:0 8px;" title="Zoomer">+</button>
+          </div>
+          <div class="toolbar-div"></div>
+          <button type="button" id="annot-btn-stylus-only" class="annot-tool-btn active" title="Actif par défaut : seul le stylet dessine, les doigts naviguent / zooment / tournent">Stylet seul</button>
+          <button type="button" id="annot-btn-undo" class="annot-tool-btn" title="Annuler le dernier trait" disabled style="opacity:0.4;">↶</button>
+          <button type="button" id="annot-btn-redo" class="annot-tool-btn" title="Rétablir" disabled style="opacity:0.4;">↷</button>
+          <button type="button" id="annot-btn-clear" class="annot-tool-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.4);" title="Tout effacer">Effacer</button>
         </div>
 
         <!-- VIEW 1: SCRIPT EDITOR -->
@@ -1652,6 +1843,10 @@
         <button data-close-modal="modal-export" class="icon-btn" style="width:30px;height:30px;"><span class="ico-slot" data-ico="close"></span></button>
       </div>
       <div class="modal-body">
+        <label style="display:flex;align-items:center;gap:9px;padding:9px 11px;margin-bottom:10px;border-radius:9px;border:1px solid var(--border);background:var(--chrome-elev);font-size:12px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="exp-include-annots" />
+          <span>Inclure les annotations (stylet) dans l'export PDF / Impression</span>
+        </label>
         <button id="exp-dossier-pdf" class="exp-btn" style="border-color:var(--accent);background:var(--accent-soft);">
           <div><div style="font-weight:700;font-size:13px;color:var(--accent);">Dossier de production complet (.pdf)</div><div style="font-size:11px;color:var(--text-muted);">Page de garde + Idées + Synopsis + Traitement + Scénario + Découpage + Éclairage</div></div>
           <span class="ico-slot" data-ico="download"></span>
@@ -1952,6 +2147,89 @@
           { id: uid('el'), type: 'action', text: 'La brume se lève lentement sur le Saint-Laurent. Un cargo silencieux s\'éloigne vers l\'horizon.', alternates: [] },
           { id: uid('el'), type: 'shot', text: 'GROS PLAN - L\'ENVELOPPE JAUNE', alternates: [] },
           { id: uid('el'), type: 'action', text: 'Le cachet de cire est brisé. À l\'intérieur : une simple clé en laiton.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Une clé ? Tout ce risque pour une vieille clé de consigne ?', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Regarde les dents. Ce n\'est pas une consigne de gare. C\'est le double du coffre des archives maritimes.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Marc retourne la clé entre ses doigts. Un numéro est gravé à peine lisible : 417-B. Au loin, une corne de brume traverse le port.', alternates: [] },
+          { id: uid('el'), type: 'scene_heading', text: 'EXT. RUE DE LA COMMUNE - AUBE', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Le vent glace les façades de pierre grise. Une berline sombre aux phares éteints s\'immobilise au coin de la rue. Deux portes claquent presque en même temps.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'parenthetical', text: '(à voix basse)', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Ne te retourne pas. Continue de marcher vers l\'entrée du tunnel.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'C\'est Tremblay ?', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Non. Tremblay roule dans une vieille berline bourgogne qui fait un bruit de tondeuse. Eux, ils ne sont pas de la police.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Ils accélèrent le pas. Leurs ombres s\'allongent sur les pavés mouillés. Une silhouette en manteau noir coupe par la ruelle parallèle.', alternates: [] },
+          { id: uid('el'), type: 'scene_heading', text: 'INT. STATION DE MÉTRO PLACE-D\'ARMES - MATIN', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Les néons bourdonnent. Les premiers usagers attendent le train, le nez dans leur téléphone. Clara et Marc descendent les marches deux par deux et se fondent derrière un pilier.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Si on descend dans le métro, on s\'enferme tout seuls.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'On ne prend pas le métro. On traverse le souterrain jusqu\'au Palais de justice.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Le bruit d\'une rame approche. Un courant d\'air chaud soulève des journaux abandonnés sur le quai. Clara vérifie son téléphone : aucun message.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Rappelle-moi ce que ton frère t\'a dit avant de partir.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'parenthetical', text: '(hésitant)', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Il a dit que si un jour quelqu\'un apportait une enveloppe jaune au café, je devais fermer les rideaux et appeler personne.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Alors pourquoi tu m\'as ouvert ?', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Parce qu\'il n\'a jamais parlé d\'une femme trempée avec le même sourire triste que lui.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Un silence. La rame freine bruyamment devant eux, les portes coulissent. Quelques voyageurs sortent, puis un homme en manteau noir apparaît sur l\'escalier opposé.', alternates: [] },
+          { id: uid('el'), type: 'scene_heading', text: 'INT. HALL DES ARCHIVES MARITIMES - MATIN', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Haute verrière embuée, boiseries sombres, odeur de papier ancien. Un gardien somnole derrière un guichet vitré. Clara sort une vieille carte d\'accréditation.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'GARDIEN', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Vous êtes tôt. La salle des plans n\'ouvre qu\'à neuf heures.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Inventaire urgent du sous-sol. Le directeur vous a signé l\'avis hier soir.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Le gardien plisse les yeux, parcourt le registre du bout du doigt, puis hausse les épaules et ouvre la grille latérale.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'GARDIEN', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Vingt minutes, pas une de plus. Et touchez pas aux caisses rouges.', alternates: [] },
+          { id: uid('el'), type: 'scene_heading', text: 'INT. SOUS-SOL DES ARCHIVES - COFFRE 417-B - MATIN', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Des rangées infinies d\'étagères métalliques. L\'air est froid et sec. Clara éclaire les plaques numérotées avec son téléphone jusqu\'à s\'arrêter devant un petit tiroir riveté.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'C\'est là ?', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Clara insère la clé en laiton. Elle résiste, puis tourne avec un déclic sec. Le tiroir glisse vers eux.', alternates: [] },
+          { id: uid('el'), type: 'shot', text: 'INSERT - INTÉRIEUR DU TIROIR', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Un carnet de bord relié en cuir bleu, une bobine de microfilm et une photographie jaunie de deux hommes devant un cargo immatriculé à Halifax.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'C\'est mon frère à gauche… et qui est l\'autre ?', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'L\'inspecteur Tremblay. Dix ans plus tôt.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Soudain, les néons du sous-sol clignotent puis s\'éteignent un à un. Au bout de l\'allée, la porte coupe-feu se met à grincer lentement.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'VOIX (H.S.)', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Je vous avais prévenus de ne pas toucher aux archives, Clara.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Une lampe torche balaye les étagères. Clara referme brutalement le carnet contre sa poitrine. Marc attrape la bobine et glisse dans l\'ombre derrière la rangée suivante.', alternates: [] },
+          { id: uid('el'), type: 'scene_heading', text: 'EXT. COUR ARRIÈRE DES ARCHIVES - MATIN', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'La pluie a cessé. Le soleil perce timidement entre les nuages au-dessus des toits du Vieux-Montréal. La porte de secours s\'ouvre à la volée. Clara et Marc surgissent, essoufflés.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'TREMBLAY', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Arrêtez ! Vous ne savez même pas ce que vous tenez !', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'L\'inspecteur Tremblay (58 ans), manteau ouvert, s\'arrête sur le seuil. Il n\'a pas sorti son arme. Son regard est fatigué.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'On a la photo. Et on a le carnet. Alors parlez, maintenant.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'TREMBLAY', alternates: [] },
+          { id: uid('el'), type: 'parenthetical', text: '(soupirant)', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Si je vous laisse partir avec ça, ceux de la berline noire vous retrouvent avant ce soir. On doit rentrer dans le café avant qu\'ils ne bouclent le quartier.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Clara échange un regard avec Marc. Elle hésite une longue seconde, puis glisse le carnet dans la poche intérieure de son imperméable.', alternates: [] },
+          { id: uid('el'), type: 'scene_heading', text: 'INT. CAFÉ OLYMPIA - JOUR', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'La lumière grise du matin entre par la vitrine encore humide. Le rideau métallique est baissé à moitié. La radio s\'est tue. Trois tasses fument sur le comptoir.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'TREMBLAY', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Ce cargo ne transportait pas du bois. Il y avait une double liste de passagers. Ton frère a voulu la rendre publique… et il a disparu deux jours après.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'CLARA', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Vous l\'avez aidé à la cacher ?', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'TREMBLAY', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Je l\'ai aidé à survivre.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Marc se fige. Sa tasse reste suspendue à mi-chemin.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'MARC', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Qu\'est-ce que vous venez de dire ?', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Tremblay pose un petit téléphone à clapet à côté de l\'enveloppe jaune.', alternates: [] },
+          { id: uid('el'), type: 'character', text: 'TREMBLAY', alternates: [] },
+          { id: uid('el'), type: 'dialogue', text: 'Il appelle à neuf heures pile. À vous de décider si vous répondez.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Tous les trois fixent l\'horloge murale au-dessus du percolateur. Les aiguilles indiquent 8 h 59.', alternates: [] },
+          { id: uid('el'), type: 'action', text: 'Le téléphone vibre une première fois sur le bois verni. Un silence absolu s\'installe dans le café.', alternates: [] },
           { id: uid('el'), type: 'transition', text: 'FONDU AU NOIR.', alternates: [] },
         ];
         return {
@@ -3302,7 +3580,7 @@
         return lines;
       }
 
-      function buildPdfFromScripts(scriptsArray) {
+      function buildPdfFromScripts(scriptsArray, opts = {}) {
         // Standard US Letter: 612 x 792 pt, Courier 12pt (~7.2pt char width)
         const PAGE_W = 612, PAGE_H = 792, TOP_Y = 720, BOT_Y = 64, LINE_H = 14;
         const pageStreams = [];
@@ -3426,10 +3704,71 @@
         const f2Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>'); // 4
         const f3Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Oblique /Encoding /WinAnsiEncoding >>'); // 5
 
+        const gsnId = addObj('<< /Type /ExtGState /ca 1 /CA 1 >>');
+        const gsaId = addObj('<< /Type /ExtGState /ca 0.35 /CA 0.35 >>');
+
+        const buildAnnotLayerStream = (annots, pageIndexZeroBased, mode) => {
+          if (!opts.includeAnnotations || !Array.isArray(annots) || !annots.length) return '';
+          const REF_W = 816;
+          const REF_PAGE_H = Math.round(REF_W * (PAGE_H / PAGE_W)); // ~1056 px per Letter page
+          const yStart = pageIndexZeroBased * REF_PAGE_H;
+          const yEnd = yStart + REF_PAGE_H;
+          const scaleX = PAGE_W / REF_W;
+          const scaleY = PAGE_H / REF_PAGE_H;
+          const hexToRgb = (hex) => {
+            const m = String(hex || '#ef4444').replace('#', '');
+            if (m.length !== 6) return '0.94 0.27 0.27';
+            return `${(parseInt(m.slice(0,2),16)/255).toFixed(3)} ${(parseInt(m.slice(2,4),16)/255).toFixed(3)} ${(parseInt(m.slice(4,6),16)/255).toFixed(3)}`;
+          };
+          const out = ['q', '1 J 1 j'];
+          let hasAny = false;
+          annots.forEach(st => {
+            const isHl = st.tool === 'highlighter';
+            if ((mode === 'hl' && !isHl) || (mode === 'pen' && isHl)) return;
+            const pts = st.points || [];
+            if (pts.length < 1) return;
+            const inPage = pts.some(p => p.y >= yStart - 20 && p.y <= yEnd + 20);
+            if (!inPage) return;
+            hasAny = true;
+            out.push(isHl ? '/GSa gs' : '/GSn gs');
+            out.push(`${hexToRgb(st.color)} RG`);
+            const baseW = Number(st.width) || 3;
+            const pdfW = Math.max(0.6, (isHl ? baseW * 2.6 : baseW) * scaleX).toFixed(2);
+            out.push(`${pdfW} w`);
+            const px0 = (pts[0].x * scaleX).toFixed(2);
+            const py0 = (PAGE_H - (pts[0].y - yStart) * scaleY).toFixed(2);
+            out.push(`${px0} ${py0} m`);
+            if (pts.length === 1) {
+              out.push(`${(Number(px0)+0.2).toFixed(2)} ${py0} l`);
+            } else {
+              for (let i = 1; i < pts.length; i++) {
+                const px = (pts[i].x * scaleX).toFixed(2);
+                const py = (PAGE_H - (pts[i].y - yStart) * scaleY).toFixed(2);
+                out.push(`${px} ${py} l`);
+              }
+            }
+            out.push('S');
+          });
+          out.push('Q');
+          return hasAny ? out.join('\n') : '';
+        };
+
+        const scriptRefForPages = scriptsArray.length === 1 ? scriptsArray[0] : null;
+        const pageHasTitle = scriptRefForPages ? ((scriptRefForPages.titlePage || {}).enabled !== false) : false;
+
         const pageIds = [];
-        pageStreams.forEach(st => {
-          const contentId = addObj(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
-          const pId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R /F3 ${f3Id} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pageStreams.forEach((st, idx) => {
+          let finalStream = st;
+          if (opts.includeAnnotations && scriptRefForPages && Array.isArray(scriptRefForPages.annotations)) {
+            const scriptPageIdx = pageHasTitle ? idx - 1 : idx;
+            if (scriptPageIdx >= 0) {
+              const hlStream = buildAnnotLayerStream(scriptRefForPages.annotations, scriptPageIdx, 'hl');
+              const penStream = buildAnnotLayerStream(scriptRefForPages.annotations, scriptPageIdx, 'pen');
+              finalStream = (hlStream ? hlStream + '\n' : '') + st + (penStream ? '\n' + penStream : '');
+            }
+          }
+          const contentId = addObj(`<< /Length ${finalStream.length} >>\nstream\n${finalStream}\nendstream`);
+          const pId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R /F3 ${f3Id} 0 R >> /ExtGState << /GSn ${gsnId} 0 R /GSa ${gsaId} 0 R >> >> /Contents ${contentId} 0 R >>`);
           pageIds.push(`${pId} 0 R`);
         });
 
@@ -4084,19 +4423,32 @@
       };
 
       document.getElementById('exp-pdf-file').onclick = () => {
-        const bytes = buildPdfFromScripts([state]);
-        downloadBinary(safeName() + '.pdf', bytes, 'application/pdf');
+        const includeAnnots = !!document.getElementById('exp-include-annots')?.checked;
+        const bytes = buildPdfFromScripts([state], { includeAnnotations: includeAnnots });
+        const suffix = includeAnnots ? '_annote' : '';
+        downloadBinary(safeName() + suffix + '.pdf', bytes, 'application/pdf');
         closeAllModals();
-        toast('Fichier PDF téléchargé !', 'success');
+        toast(includeAnnots ? 'PDF avec annotations téléchargé !' : 'PDF sans annotations téléchargé !', 'success');
       };
       document.getElementById('exp-all-pdf').onclick = () => {
         persistLibrary();
-        const bytes = buildPdfFromScripts(library.scripts);
+        const includeAnnots = !!document.getElementById('exp-include-annots')?.checked;
+        const bytes = buildPdfFromScripts(library.scripts, { includeAnnotations: includeAnnots });
         downloadBinary('marcscript_tous_les_scripts.pdf', bytes, 'application/pdf');
         closeAllModals();
         toast(`${library.scripts.length} script(s) exporté(s) en un seul PDF !`, 'success');
       };
-      document.getElementById('exp-pdf').onclick = () => { closeAllModals(); switchView('script'); setTimeout(() => window.print(), 150); };
+      document.getElementById('exp-pdf').onclick = () => {
+        const includeAnnots = !!document.getElementById('exp-include-annots')?.checked;
+        closeAllModals();
+        switchView('script');
+        document.body.classList.toggle('print-with-annotations', includeAnnots);
+        if (includeAnnots && typeof renderScriptAnnotations === 'function') renderScriptAnnotations();
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => document.body.classList.remove('print-with-annotations'), 600);
+        }, 180);
+      };
       document.getElementById('exp-fountain').onclick = () => { downloadFile(safeName()+'.fountain', toFountain()); closeAllModals(); toast('Fountain exporté !', 'success'); };
       document.getElementById('exp-fdx').onclick = () => { downloadFile(safeName()+'.fdx', toFdx(), 'application/xml'); closeAllModals(); toast('Final Draft (.fdx) exporté !', 'success'); };
       document.getElementById('exp-json').onclick = () => { downloadFile(safeName()+'_projet.json', JSON.stringify(state, null, 2), 'application/json'); closeAllModals(); toast('Sauvegarde JSON exportée !', 'success'); };
@@ -5714,6 +6066,7 @@
           beats: JSON.parse(JSON.stringify(state.beats || [])),
           shotList: JSON.parse(JSON.stringify(state.shotList || [])),
           lightingPlans: JSON.parse(JSON.stringify(state.lightingPlans || [])),
+          annotations: JSON.parse(JSON.stringify(state.annotations || [])),
         });
         if (tvUndoStack.length > 25) tvUndoStack.shift();
         updateTvUndoBtn();
@@ -5728,6 +6081,7 @@
         state.beats = snap.beats;
         state.shotList = snap.shotList;
         state.lightingPlans = snap.lightingPlans;
+        state.annotations = snap.annotations || [];
         saveState();
         syncTvBar();
         updateTvUndoBtn();
@@ -5775,6 +6129,7 @@
                 beats: JSON.parse(JSON.stringify(state.beats || [])),
                 shotList: JSON.parse(JSON.stringify(state.shotList || [])),
                 lightingPlans: JSON.parse(JSON.stringify(state.lightingPlans || [])),
+          annotations: JSON.parse(JSON.stringify(state.annotations || [])),
               }]
             }]
           };
@@ -5793,6 +6148,7 @@
         ep.beats = JSON.parse(JSON.stringify(state.beats || []));
         ep.shotList = JSON.parse(JSON.stringify(state.shotList || []));
         ep.lightingPlans = JSON.parse(JSON.stringify(state.lightingPlans || []));
+        ep.annotations = JSON.parse(JSON.stringify(state.annotations || []));
       }
 
       function loadEpisodeIntoEditor(seasonId, episodeId, skipCommit = false) {
@@ -5807,6 +6163,7 @@
         state.beats = JSON.parse(JSON.stringify(ep.beats || []));
         state.shotList = JSON.parse(JSON.stringify(ep.shotList || []));
         state.lightingPlans = JSON.parse(JSON.stringify(ep.lightingPlans || []));
+        state.annotations = JSON.parse(JSON.stringify(ep.annotations || []));
         saveState();
         syncTvBar();
         if (state.activeView === 'script') renderScript();
@@ -6491,6 +6848,614 @@
       renderSidebar();
       if (typeof syncTvBar === 'function') syncTvBar();
       openHomeScreen();
+
+      /* ---------- APPLE PENCIL / ANNOTATIONS — MOTEUR CANVAS 120Hz (STYLE APPLE NOTES / FREEFORM) ---------- */
+      const ANNOT_REF_W = 816;
+      let annotModeOn = false;
+      let annotTool = 'pen'; // 'pen' | 'highlighter' | 'eraser'
+      let annotColor = '#ef4444';
+      let annotWidth = 3;
+      let annotStylusOnly = true; // DEFAULT ON: fingers ONLY pan/zoom/rotate; Apple Pencil draws!
+      let annotZoom = 1;
+      let annotRot = 0;
+      let annotPanX = 0;
+      let annotPanY = 0;
+      let annotDrawing = false;
+      let annotCurrentStroke = null;
+      let annotUndoStack = [];
+      let annotRedoStack = [];
+      let isPenDown = false;
+      let lastPenTs = 0;
+      let navGesture = null;
+      let lastTwoFingerUndoTs = 0;
+      let annotHlOffscreen = document.createElement('canvas');
+
+      function applyAnnotTransform() {
+        const page = document.getElementById('script-page');
+        const scroll = document.getElementById('editor-scroll');
+        const lbl = document.getElementById('annot-zoom-reset');
+        const normRot = Math.round(((annotRot % 360) + 540) % 360 - 180);
+        if (lbl) lbl.textContent = `${Math.round(annotZoom * 100)}% · ${normRot}°`;
+        if (!page) return;
+        if (annotModeOn && state.activeView === 'script') {
+          if (scroll) scroll.classList.add('annot-nav-active');
+          const hasTf = Math.abs(annotZoom - 1) > 0.005 || Math.abs(annotRot) > 0.2 || Math.abs(annotPanX) > 0.5 || Math.abs(annotPanY) > 0.5;
+          if (hasTf) {
+            page.style.transform = `translate3d(${annotPanX.toFixed(1)}px, ${annotPanY.toFixed(1)}px, 0) rotate(${annotRot.toFixed(2)}deg) scale(${annotZoom.toFixed(3)})`;
+            page.classList.add('annot-transformed');
+          } else {
+            page.style.transform = '';
+            page.classList.remove('annot-transformed');
+          }
+        } else {
+          page.style.transform = '';
+          page.classList.remove('annot-transformed');
+          if (scroll) scroll.classList.remove('annot-nav-active');
+        }
+      }
+
+      function applyAnnotZoom(z) {
+        const next = Math.max(0.6, Math.min(3.0, Number(z) || 1));
+        const pageEl = document.getElementById('script-page');
+        const scrollEl = document.getElementById('editor-scroll');
+        if (pageEl && scrollEl && Math.abs(annotRot) < 0.5) {
+          const vw = scrollEl.clientWidth || window.innerWidth;
+          const baseLeft = pageEl.offsetLeft || 0;
+          const cx = vw / 2 - baseLeft;
+          const anchorX = (cx - annotPanX) / annotZoom;
+          annotPanX = cx - anchorX * next;
+        }
+        annotZoom = next;
+        applyAnnotTransform();
+      }
+
+      function resetAnnotView() {
+        annotZoom = 1;
+        annotRot = 0;
+        annotPanX = 0;
+        annotPanY = 0;
+        applyAnnotTransform();
+      }
+
+      function ensureAnnotationsArr() {
+        if (!Array.isArray(state.annotations)) state.annotations = [];
+        return state.annotations;
+      }
+
+      function updateAnnotUndoButtons() {
+        const u = document.getElementById('annot-btn-undo');
+        const r = document.getElementById('annot-btn-redo');
+        if (u) { u.disabled = !annotUndoStack.length; u.style.opacity = annotUndoStack.length ? '1' : '0.4'; }
+        if (r) { r.disabled = !annotRedoStack.length; r.style.opacity = annotRedoStack.length ? '1' : '0.4'; }
+      }
+
+      function pushAnnotUndo() {
+        annotUndoStack.push(JSON.parse(JSON.stringify(ensureAnnotationsArr())));
+        if (annotUndoStack.length > 40) annotUndoStack.shift();
+        annotRedoStack = [];
+        updateAnnotUndoButtons();
+      }
+
+      function getOrMountAnnotLayer() {
+        const page = document.getElementById('script-page');
+        if (!page) return null;
+        let canvas = page.querySelector('#script-annot-layer');
+        if (!canvas || canvas.tagName !== 'CANVAS') {
+          if (canvas) canvas.remove();
+          canvas = document.createElement('canvas');
+          canvas.id = 'script-annot-layer';
+          canvas.className = 'script-annot-layer';
+          page.appendChild(canvas);
+          bindAnnotPointerEvents(canvas);
+        }
+        return canvas;
+      }
+
+      function syncCanvasResolution(canvas) {
+        const page = document.getElementById('script-page');
+        if (!page || !canvas) return 1;
+        const w = Math.max(1, page.offsetWidth || ANNOT_REF_W);
+        const h = Math.max(1, page.offsetHeight || 1020);
+        // Crisp Retina 2x–3x backing store with safe iPadOS pixel-area budget (~28M px)
+        const maxSide = 12288;
+        const maxArea = 28000000;
+        const desiredDpr = Math.min(Math.max(window.devicePixelRatio || 2, 2), 3);
+        const areaCap = Math.sqrt(maxArea / Math.max(1, w * h));
+        const safeScale = Math.min(desiredDpr, maxSide / Math.max(w, h), areaCap);
+        const targetW = Math.max(1, Math.round(w * safeScale));
+        const targetH = Math.max(1, Math.round(h * safeScale));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          annotHlOffscreen.width = targetW;
+          annotHlOffscreen.height = targetH;
+        }
+        return ANNOT_REF_W / w;
+      }
+
+      function drawStrokeOnCtx(ctx, st, refToPx) {
+        const pts = st.points || [];
+        if (!pts.length) return;
+        const isHl = st.tool === 'highlighter';
+        const w = ((Number(st.width) || 3) * (isHl ? 2.8 : 1)) * refToPx;
+        ctx.strokeStyle = st.color || (isHl ? '#eab308' : '#ef4444');
+        ctx.lineWidth = Math.max(0.8, w);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x * refToPx, pts[0].y * refToPx);
+        if (pts.length === 1) {
+          ctx.lineTo((pts[0].x + 0.3) * refToPx, pts[0].y * refToPx);
+        } else {
+          for (let i = 1; i < pts.length; i++) {
+            const prev = pts[i - 1];
+            const curr = pts[i];
+            const mx = (prev.x + curr.x) * 0.5 * refToPx;
+            const my = (prev.y + curr.y) * 0.5 * refToPx;
+            ctx.quadraticCurveTo(prev.x * refToPx, prev.y * refToPx, mx, my);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last.x * refToPx, last.y * refToPx);
+        }
+        ctx.stroke();
+      }
+
+      function renderScriptAnnotations() {
+        const page = document.getElementById('script-page');
+        const canvas = getOrMountAnnotLayer();
+        if (!page || !canvas) return;
+        syncCanvasResolution(canvas);
+        const ctx = canvas.getContext('2d');
+        const hlCtx = annotHlOffscreen.getContext('2d');
+        if (!ctx || !hlCtx) return;
+        const refToPx = canvas.width / ANNOT_REF_W;
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hlCtx.clearRect(0, 0, annotHlOffscreen.width, annotHlOffscreen.height);
+
+        const arr = ensureAnnotationsArr();
+        let hasHl = false;
+        const penList = [];
+        for (let i = 0; i < arr.length; i++) {
+          const st = arr[i];
+          if (st.tool === 'highlighter') {
+            hasHl = true;
+            drawStrokeOnCtx(hlCtx, st, refToPx);
+          } else {
+            penList.push(st);
+          }
+        }
+        if (hasHl) {
+          ctx.save();
+          ctx.globalAlpha = 0.32;
+          const isDark = document.documentElement.classList.contains('dark');
+          ctx.globalCompositeOperation = isDark ? 'source-over' : 'multiply';
+          ctx.drawImage(annotHlOffscreen, 0, 0);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        for (let i = 0; i < penList.length; i++) {
+          drawStrokeOnCtx(ctx, penList[i], refToPx);
+        }
+        ctx.restore();
+      }
+
+      function syncAnnotVisibility() {
+        const wrap = document.getElementById('annot-toggle-wrap');
+        const inp = document.getElementById('annot-toggle-input');
+        const lbl = document.getElementById('annot-toggle-state');
+        const bar = document.getElementById('annot-toolbar');
+        const canvas = getOrMountAnnotLayer();
+        const activeAnnot = annotModeOn && state.activeView === 'script';
+        if (inp) inp.checked = annotModeOn;
+        if (wrap) wrap.classList.toggle('is-on', annotModeOn);
+        if (lbl) lbl.textContent = annotModeOn ? 'ON' : 'OFF';
+        if (bar) bar.classList.toggle('hidden', !activeAnnot);
+        document.body.classList.toggle('annot-mode-on', activeAnnot);
+        const pageElForEdit = document.getElementById('script-page');
+        if (pageElForEdit) {
+          pageElForEdit.querySelectorAll('.el-input').forEach(el => {
+            el.setAttribute('contenteditable', activeAnnot ? 'false' : 'true');
+          });
+          if (activeAnnot) {
+            try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+            if (document.activeElement && pageElForEdit.contains(document.activeElement)) {
+              document.activeElement.blur?.();
+            }
+          }
+        }
+        if (canvas) {
+          canvas.classList.toggle('is-visible', activeAnnot);
+          canvas.classList.toggle('stylus-only', annotStylusOnly);
+        }
+        applyAnnotTransform();
+        if (activeAnnot) renderScriptAnnotations();
+      }
+
+      // Exact center-invariant screen-to-canvas coordinate mapping:
+      // The center of canvas.getBoundingClientRect() is ALWAYS the exact screen center of the canvas,
+      // regardless of scrollTop, scrollLeft, margin, padding, safe-area insets, zoom, pan, OR rotation!
+      function pointerToAnnotPt(e, canvas) {
+        const page = document.getElementById('script-page');
+        const p = typeof e.pressure === 'number' && e.pressure > 0 ? e.pressure : 0.5;
+        const cRect = canvas.getBoundingClientRect();
+        const W = Math.max(1, (page && page.offsetWidth) || cRect.width || ANNOT_REF_W);
+        const H = Math.max(1, (page && page.offsetHeight) || cRect.height || 1020);
+        const cx = cRect.left + cRect.width / 2;
+        const cy = cRect.top + cRect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const rad = (-annotRot * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        const lx = (dx * cos - dy * sin) / Math.max(0.01, annotZoom) + W / 2;
+        const ly = (dx * sin + dy * cos) / Math.max(0.01, annotZoom) + H / 2;
+        const scale = ANNOT_REF_W / W;
+        return { x: lx * scale, y: ly * scale, p };
+      }
+
+      function eraseAtPoint(pt) {
+        const arr = ensureAnnotationsArr();
+        const hitR = 16;
+        let removed = false;
+        const next = arr.filter(st => {
+          const hit = (st.points || []).some(q => Math.hypot(q.x - pt.x, q.y - pt.y) <= hitR);
+          if (hit) removed = true;
+          return !hit;
+        });
+        if (removed) {
+          pushAnnotUndo();
+          state.annotations = next;
+          saveState();
+          renderScriptAnnotations();
+        }
+      }
+
+      function bindAnnotPointerEvents(canvas) {
+        const drawLiveSegment = (prev, curr, st) => {
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          const refToPx = canvas.width / ANNOT_REF_W;
+          const isHl = st.tool === 'highlighter';
+          if (isHl) {
+            // Redraw full highlight composited once so passes never stack dark!
+            renderScriptAnnotations();
+            return;
+          }
+          ctx.save();
+          ctx.strokeStyle = st.color || '#ef4444';
+          ctx.lineWidth = Math.max(0.8, (Number(st.width) || 3) * refToPx);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(prev.x * refToPx, prev.y * refToPx);
+          ctx.lineTo(curr.x * refToPx, curr.y * refToPx);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        canvas.addEventListener('pointerdown', e => {
+          if (!annotModeOn || state.activeView !== 'script') return;
+          if (annotStylusOnly && e.pointerType === 'touch') return;
+          e.preventDefault();
+          e.stopPropagation();
+
+          if (e.pointerType === 'pen') {
+            isPenDown = true;
+            lastPenTs = Date.now();
+            navGesture = null;
+          }
+          syncCanvasResolution(canvas);
+
+          const pt = pointerToAnnotPt(e, canvas);
+          if (annotTool === 'eraser') {
+            annotDrawing = true;
+            eraseAtPoint(pt);
+            return;
+          }
+          pushAnnotUndo();
+          annotDrawing = true;
+          const baseW = annotWidth * (e.pointerType === 'pen' ? (0.7 + pt.p * 0.6) : 1);
+          annotCurrentStroke = {
+            id: uid('an'),
+            tool: annotTool,
+            color: annotColor,
+            width: Number(baseW.toFixed(2)),
+            points: [pt],
+          };
+          ensureAnnotationsArr().push(annotCurrentStroke);
+          drawLiveSegment(pt, { x: pt.x + 0.3, y: pt.y }, annotCurrentStroke);
+        });
+
+        canvas.addEventListener('pointermove', e => {
+          if (!annotModeOn || !annotDrawing) return;
+          if (annotStylusOnly && e.pointerType === 'touch') return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.pointerType === 'pen') { isPenDown = true; lastPenTs = Date.now(); }
+
+          const events = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
+          const evList = (events && events.length) ? events : [e];
+
+          if (annotTool === 'eraser') {
+            for (const ev of evList) eraseAtPoint(pointerToAnnotPt(ev, canvas));
+            return;
+          }
+          if (!annotCurrentStroke) return;
+
+          for (const ev of evList) {
+            const pt = pointerToAnnotPt(ev, canvas);
+            const prev = annotCurrentStroke.points[annotCurrentStroke.points.length - 1];
+            if (!prev || Math.hypot(pt.x - prev.x, pt.y - prev.y) >= 0.8) {
+              annotCurrentStroke.points.push(pt);
+              if (prev) drawLiveSegment(prev, pt, annotCurrentStroke);
+            }
+          }
+        });
+
+        const finishStroke = (e) => {
+          if (e && e.pointerType === 'pen') { isPenDown = false; lastPenTs = Date.now(); }
+          if (!annotDrawing) return;
+          annotDrawing = false;
+          const finishedTool = annotCurrentStroke?.tool;
+          annotCurrentStroke = null;
+          if (finishedTool === 'highlighter') renderScriptAnnotations();
+          saveState();
+        };
+        canvas.addEventListener('pointerup', finishStroke);
+        canvas.addEventListener('pointercancel', finishStroke);
+        window.addEventListener('pointerup', finishStroke);
+        window.addEventListener('pointercancel', finishStroke);
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+      }
+
+      // Block iPadOS Copy/Paste/Apple Intelligence menu on script page while annotating
+      const _spForBlock = document.getElementById('script-page');
+      if (_spForBlock) {
+        _spForBlock.addEventListener('contextmenu', e => { if (annotModeOn && state.activeView === 'script') e.preventDefault(); });
+        _spForBlock.addEventListener('selectstart', e => { if (annotModeOn && state.activeView === 'script') e.preventDefault(); });
+      }
+
+      // Wire ON/OFF sliding switch & toolbar controls
+      const annotToggleInp = document.getElementById('annot-toggle-input');
+      if (annotToggleInp) {
+        annotToggleInp.onchange = e => {
+          annotModeOn = !!e.target.checked;
+          if (!annotModeOn) resetAnnotView();
+          syncAnnotVisibility();
+          toast(annotModeOn ? 'Annotations activées (Apple Pencil 120Hz prêt).' : 'Annotations masquées et zoom réinitialisé.');
+        };
+      }
+      document.querySelectorAll('#annot-toolbar [data-atool]').forEach(btn => {
+        btn.onclick = () => {
+          annotTool = btn.dataset.atool;
+          document.querySelectorAll('#annot-toolbar [data-atool]').forEach(b => b.classList.toggle('active', b === btn));
+        };
+      });
+      document.querySelectorAll('#annot-colors [data-acolor]').forEach(btn => {
+        btn.onclick = () => {
+          annotColor = btn.dataset.acolor;
+          document.getElementById('annot-color-custom').value = annotColor;
+          document.querySelectorAll('#annot-colors [data-acolor]').forEach(b => b.classList.toggle('active', b === btn));
+        };
+      });
+      const annotColorCustom = document.getElementById('annot-color-custom');
+      if (annotColorCustom) {
+        annotColorCustom.oninput = e => {
+          annotColor = e.target.value;
+          document.querySelectorAll('#annot-colors [data-acolor]').forEach(b => b.classList.remove('active'));
+        };
+      }
+      const annotWidthInp = document.getElementById('annot-width');
+      if (annotWidthInp) {
+        annotWidthInp.oninput = e => {
+          annotWidth = Number(e.target.value) || 3;
+          document.getElementById('annot-width-val').textContent = `${annotWidth}px`;
+        };
+      }
+      document.getElementById('annot-zoom-in')?.addEventListener('click', () => applyAnnotZoom(annotZoom + 0.25));
+      document.getElementById('annot-zoom-out')?.addEventListener('click', () => applyAnnotZoom(annotZoom - 0.25));
+      document.getElementById('annot-zoom-reset')?.addEventListener('click', () => resetAnnotView());
+      const annotStylusBtn = document.getElementById('annot-btn-stylus-only');
+      if (annotStylusBtn) {
+        annotStylusBtn.onclick = () => {
+          annotStylusOnly = !annotStylusOnly;
+          annotStylusBtn.classList.toggle('active', annotStylusOnly);
+          syncAnnotVisibility();
+          toast(annotStylusOnly ? 'Stylet seul actif : doigts = déplacer / zoomer / tourner.' : 'Dessin au doigt et au stylet activé.');
+        };
+      }
+
+      function performAnnotUndo(showMsg = false) {
+        if (!annotUndoStack.length) return false;
+        annotRedoStack.push(JSON.parse(JSON.stringify(ensureAnnotationsArr())));
+        state.annotations = annotUndoStack.pop();
+        saveState();
+        renderScriptAnnotations();
+        updateAnnotUndoButtons();
+        if (showMsg) toast('↶ Trait annulé');
+        return true;
+      }
+
+      document.getElementById('annot-btn-undo')?.addEventListener('click', () => performAnnotUndo(false));
+      document.getElementById('annot-btn-redo')?.addEventListener('click', () => {
+        if (!annotRedoStack.length) return;
+        annotUndoStack.push(JSON.parse(JSON.stringify(ensureAnnotationsArr())));
+        state.annotations = annotRedoStack.pop();
+        saveState();
+        renderScriptAnnotations();
+        updateAnnotUndoButtons();
+      });
+      const annotClearBtn = document.getElementById('annot-btn-clear');
+      if (annotClearBtn) {
+        annotClearBtn.onclick = () => {
+          if (!ensureAnnotationsArr().length) return;
+          if (annotClearBtn.dataset.confirm !== '1') {
+            annotClearBtn.dataset.confirm = '1';
+            annotClearBtn.textContent = 'Confirmer ?';
+            setTimeout(() => { if (annotClearBtn.dataset.confirm === '1') { delete annotClearBtn.dataset.confirm; annotClearBtn.textContent = 'Effacer'; } }, 3000);
+            return;
+          }
+          delete annotClearBtn.dataset.confirm;
+          annotClearBtn.textContent = 'Effacer';
+          pushAnnotUndo();
+          state.annotations = [];
+          saveState();
+          renderScriptAnnotations();
+          toast('Annotations effacées.');
+        };
+      }
+
+      // Hardware-separated finger gestures (pan, focal-point zoom, magnetic rotation, 2-finger tap undo)
+      const scriptScrollForTap = document.getElementById('editor-scroll');
+      if (scriptScrollForTap) {
+        const isPalmOrBusy = () => isPenDown || (Date.now() - lastPenTs) < 280;
+        const onlyFingers = (touchList) => Array.from(touchList || []).filter(t => {
+          if (t.touchType === 'stylus') return false;
+          if ((t.radiusX && t.radiusX > 22) || (t.radiusY && t.radiusY > 22)) return false;
+          return true;
+        });
+        const touchAngleDeg = (t0, t1) => Math.atan2(t1.clientY - t0.clientY, t1.clientX - t0.clientX) * 180 / Math.PI;
+        const touchDist = (t0, t1) => Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+        const touchMid = (t0, t1) => ({ x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 });
+        const snapAngle = (deg) => {
+          const targets = [-180, -90, 0, 90, 180];
+          const norm = ((deg % 360) + 540) % 360 - 180;
+          for (const t of targets) if (Math.abs(norm - t) <= 6) return t;
+          return deg;
+        };
+
+        scriptScrollForTap.addEventListener('touchstart', e => {
+          if (!annotModeOn || state.activeView !== 'script' || !annotStylusOnly) { navGesture = null; return; }
+          if (isPalmOrBusy()) { navGesture = null; return; }
+          const fingers = onlyFingers(e.touches);
+          if (!fingers.length) { navGesture = null; return; }
+
+          if (fingers.length === 1) {
+            navGesture = { mode: 'pan', startX: fingers[0].clientX, startY: fingers[0].clientY, startPanX: annotPanX, startPanY: annotPanY };
+          } else if (fingers.length === 2) {
+            const t0 = fingers[0], t1 = fingers[1];
+            const mid = touchMid(t0, t1);
+            const pageEl = document.getElementById('script-page');
+            const rect = scriptScrollForTap.getBoundingClientRect();
+            const baseLeft = pageEl ? pageEl.offsetLeft : 0;
+            const baseTop = pageEl ? pageEl.offsetTop : 0;
+            const midLocalX = mid.x - rect.left - baseLeft;
+            const midLocalY = mid.y - rect.top - baseTop;
+            navGesture = {
+              mode: 'two',
+              startTime: Date.now(),
+              startDist: Math.max(20, touchDist(t0, t1)),
+              startAngle: touchAngleDeg(t0, t1),
+              startMid: mid,
+              startZoom: annotZoom,
+              startRot: annotRot,
+              startPanX: annotPanX,
+              startPanY: annotPanY,
+              anchorX: (midLocalX - annotPanX) / annotZoom,
+              anchorY: (midLocalY - annotPanY) / annotZoom,
+              p0: { x: t0.clientX, y: t0.clientY },
+              p1: { x: t1.clientX, y: t1.clientY },
+              isTransform: false,
+              rotUnlocked: false,
+              undone: false,
+            };
+          } else { navGesture = null; }
+        }, { passive: true });
+
+        scriptScrollForTap.addEventListener('touchmove', e => {
+          if (!annotModeOn || state.activeView !== 'script' || !annotStylusOnly || !navGesture) return;
+          if (isPalmOrBusy()) { navGesture = null; return; }
+          const fingers = onlyFingers(e.touches);
+          if (!fingers.length) return;
+
+          if (navGesture.mode === 'pan' && fingers.length === 1) {
+            e.preventDefault();
+            annotPanX = navGesture.startPanX + (fingers[0].clientX - navGesture.startX);
+            annotPanY = navGesture.startPanY + (fingers[0].clientY - navGesture.startY);
+            applyAnnotTransform();
+          } else if (navGesture.mode === 'two' && fingers.length === 2) {
+            const t0 = fingers[0], t1 = fingers[1];
+            const d0 = Math.hypot(t0.clientX - navGesture.p0.x, t0.clientY - navGesture.p0.y);
+            const d1 = Math.hypot(t1.clientX - navGesture.p1.x, t1.clientY - navGesture.p1.y);
+            const curDist = touchDist(t0, t1);
+            const curAngle = touchAngleDeg(t0, t1);
+            const curMid = touchMid(t0, t1);
+            let dAngle = curAngle - navGesture.startAngle;
+            if (dAngle > 180) dAngle -= 360;
+            if (dAngle < -180) dAngle += 360;
+            if (d0 > 20 || d1 > 20 || Math.abs(curDist - navGesture.startDist) > 14 || Math.abs(dAngle) > 14) navGesture.isTransform = true;
+            if (navGesture.isTransform) {
+              e.preventDefault();
+              const dampedRatio = Math.pow(Math.max(0.2, curDist / navGesture.startDist), 0.78);
+              const nextZoom = Math.max(0.6, Math.min(3.0, navGesture.startZoom * dampedRatio));
+              if (Math.abs(dAngle) > 14) navGesture.rotUnlocked = true;
+              const nextRot = navGesture.rotUnlocked ? snapAngle(navGesture.startRot + dAngle) : navGesture.startRot;
+              if (Math.abs(nextRot) < 0.5) {
+                const pageEl = document.getElementById('script-page');
+                const rect = scriptScrollForTap.getBoundingClientRect();
+                const baseLeft = pageEl ? pageEl.offsetLeft : 0;
+                const baseTop = pageEl ? pageEl.offsetTop : 0;
+                annotPanX = (curMid.x - rect.left - baseLeft) - navGesture.anchorX * nextZoom;
+                annotPanY = (curMid.y - rect.top - baseTop) - navGesture.anchorY * nextZoom;
+              } else {
+                annotPanX = navGesture.startPanX + (curMid.x - navGesture.startMid.x);
+                annotPanY = navGesture.startPanY + (curMid.y - navGesture.startMid.y);
+              }
+              annotZoom = nextZoom;
+              annotRot = nextRot;
+              applyAnnotTransform();
+            }
+          }
+        }, { passive: false });
+
+        scriptScrollForTap.addEventListener('touchend', e => {
+          if (!navGesture) return;
+          if (e.changedTouches && Array.from(e.changedTouches).every(t => t.touchType === 'stylus')) return;
+          const fingers = onlyFingers(e.touches);
+          if (navGesture.mode === 'two' && !navGesture.isTransform && !navGesture.undone) {
+            const elapsed = Date.now() - navGesture.startTime;
+            const now = Date.now();
+            if (elapsed <= 450 && (now - lastTwoFingerUndoTs) > 220) {
+              navGesture.undone = true;
+              lastTwoFingerUndoTs = now;
+              if (annotModeOn && state.activeView === 'script') performAnnotUndo(true);
+            }
+          }
+          if (fingers.length === 1) {
+            navGesture = { mode: 'pan', startX: fingers[0].clientX, startY: fingers[0].clientY, startPanX: annotPanX, startPanY: annotPanY };
+          } else if (fingers.length === 0) {
+            navGesture = null;
+          }
+        }, { passive: true });
+        scriptScrollForTap.addEventListener('touchcancel', () => { navGesture = null; }, { passive: true });
+      }
+
+      const _origRenderScriptForAnnot = renderScript;
+      renderScript = function(...args) {
+        const res = _origRenderScriptForAnnot.apply(this, args);
+        syncAnnotVisibility();
+        return res;
+      };
+      const _origSwitchViewForAnnot = switchView;
+      switchView = function(viewName, ...args) {
+        const res = _origSwitchViewForAnnot.call(this, viewName, ...args);
+        const bar = document.getElementById('annot-toolbar');
+        const toggle = document.getElementById('annot-toggle-wrap');
+        const onScript = (viewName === 'script');
+        if (!onScript) resetAnnotView();
+        document.body.classList.toggle('annot-mode-on', onScript && annotModeOn);
+        if (toggle) toggle.classList.toggle('hidden', !onScript);
+        if (bar) bar.classList.toggle('hidden', !(onScript && annotModeOn));
+        if (onScript) syncAnnotVisibility();
+        return res;
+      };
+      syncAnnotVisibility();
+
     })();
   </script>
 </body>
