@@ -1223,6 +1223,7 @@
             <label for="home-new-template" class="field-label">Format</label>
             <select id="home-new-template" class="s-select" style="height:40px;font-size:13px;">
               <option value="feature">Cinéma (Long-métrage)</option>
+              <option value="short">Court-métrage</option>
               <option value="tv">Série / Télévision</option>
             </select>
           </div>
@@ -1910,6 +1911,7 @@
               <span class="field-label">Modèle</span>
               <select id="set-template" class="s-select">
                 <option value="feature">Long-métrage (Cinéma)</option>
+                <option value="short">Court-métrage (Cinéma)</option>
                 <option value="tv">Télévision (avec ruptures d'acte)</option>
               </select>
             </div>
@@ -2037,6 +2039,7 @@
               <span class="field-label">Modèle</span>
               <select id="new-script-template" class="s-select">
                 <option value="feature">Long-métrage (Cinéma)</option>
+                <option value="short">Court-métrage (Cinéma)</option>
                 <option value="tv">Télévision (avec ruptures d'acte)</option>
               </select>
             </div>
@@ -2386,7 +2389,7 @@
                   ${isCur ? '<span style="font-size:9px;text-transform:uppercase;padding:2px 6px;border-radius:99px;background:var(--accent);color:#fff;">Ouvert</span>' : ''}
                 </div>
                 <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
-                  ${sc.settings?.template === 'tv' ? 'Télévision' : 'Long-métrage'} · ${sceneCount} scène${sceneCount > 1 ? 's' : ''} · ${wc} mots
+                  ${sc.settings?.template === 'tv' ? 'Télévision' : (sc.settings?.template === 'short' ? 'Court-métrage' : 'Long-métrage')} · ${sceneCount} scène${sceneCount > 1 ? 's' : ''} · ${wc} mots
                 </div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -5796,12 +5799,16 @@
       function isProjectTv() {
         return state.settings?.template === 'tv';
       }
+      function isProjectShort() {
+        return state.settings?.template === 'short';
+      }
 
       function ensureDevData() {
         const tv = isProjectTv();
+        const sh = isProjectShort();
         if (!state.synopsis) {
           state.synopsis = {
-            genre: '', tone: '', audience: '', comps: '', duration: tv ? '8 × 52 min' : '110 min',
+            genre: '', tone: '', audience: '', comps: '', duration: tv ? '8 × 52 min' : (sh ? '15 min' : '110 min'),
             logline: '', body: '',
           };
         }
@@ -5843,14 +5850,15 @@
       function renderSynopsis() {
         ensureDevData();
         const tv = isProjectTv();
+        const sh = isProjectShort();
         const syn = state.synopsis;
 
-        document.getElementById('syn-format-badge').textContent = tv ? 'SYNOPSIS · SÉRIE TV' : 'SYNOPSIS · FILM';
+        document.getElementById('syn-format-badge').textContent = tv ? 'SYNOPSIS · SÉRIE TV' : (sh ? 'SYNOPSIS · COURT-MÉTRAGE' : 'SYNOPSIS · FILM');
         document.getElementById('syn-doc-title').value = (state.title || 'SANS TITRE').toUpperCase();
         document.getElementById('syn-editor').value = syn.body || '';
         document.getElementById('syn-genre').value = syn.genre || '';
         document.getElementById('syn-duration').value = syn.duration || '';
-        document.getElementById('syn-duration').placeholder = tv ? 'Ex : 8 × 52 min' : 'Ex : 110 min';
+        document.getElementById('syn-duration').placeholder = tv ? 'Ex : 8 × 52 min' : (sh ? 'Ex : 12–15 min' : 'Ex : 110 min');
         document.getElementById('syn-audience').value = syn.audience || '';
         document.getElementById('syn-comps').value = syn.comps || '';
         document.getElementById('syn-tone').value = syn.tone || '';
@@ -5891,14 +5899,24 @@
           '<strong>Plan & Bataille :</strong> la stratégie mise à l’épreuve jusqu’à l’affrontement décisif.',
           '<strong>Révélation & Nouvel équilibre :</strong> la vérité qui change le héros pour toujours.'
         ]).map(t => `<li style="padding:3px 0;border-bottom:1px dashed var(--border);">${t}</li>`).join('');
+        if (sh) {
+          document.getElementById('syn-tips-list').innerHTML = [
+            '<strong>Une seule idée forte :</strong> un conflit précis, une question morale ou un retournement clair.',
+            '<strong>Économie maximale :</strong> 1 à 2 personnages centraux, peu de lieux, entrée directe dans l’action.',
+            '<strong>Désir immédiat :</strong> dès la première minute, on comprend ce que veut le protagoniste.',
+            '<strong>Obstacle concentré :</strong> chaque scène pousse la tension d’un cran (<em>donc / mais</em>).',
+            '<strong>Fin / Chute marquante :</strong> une révélation, un choix ou une image finale qui résonne longtemps.'
+          ].map(t => `<li style="padding:3px 0;border-bottom:1px dashed var(--border);">${t}</li>`).join('');
+        }
       }
 
       function renderTreatment() {
         ensureDevData();
         const tv = isProjectTv();
+        const sh = isProjectShort();
         const trt = state.treatment;
 
-        document.getElementById('trt-format-badge').textContent = tv ? 'TRAITEMENT · SÉRIE TV' : 'TRAITEMENT · FILM';
+        document.getElementById('trt-format-badge').textContent = tv ? 'TRAITEMENT · SÉRIE TV' : (sh ? 'TRAITEMENT · COURT-MÉTRAGE' : 'TRAITEMENT · FILM');
         document.getElementById('trt-doc-title').value = (state.title || 'SANS TITRE').toUpperCase();
         document.getElementById('trt-editor').value = trt.body || '';
         document.getElementById('trt-writer').value = trt.writer || '';
@@ -5912,11 +5930,17 @@
           ['+ Moteur récurrent', 'MOTEUR DE LA SÉRIE\n'],
           ['+ Exemples d’épisodes', 'ÉPISODES EXEMPLES\nÉpisode 2 — '],
           ['+ Arc Saison 1', 'ARC DE LA SAISON 1\n'],
+        ] : (sh ? [
+          ['+ Situation initiale', 'SITUATION INITIALE\n'],
+          ['+ Élément déclencheur', 'DÉCLENCHEUR\n'],
+          ['+ Escalade / Obstacle', 'ESCALADE\n'],
+          ['+ Révélation / Chute', 'RÉVÉLATION / FIN\n'],
+          ['+ Personnage (MAJUSCULES)', 'NOM (âge) — '],
         ] : [
           ['+ Séparateur de séquence', '\n***\n'],
           ['+ Personnage (MAJUSCULES)', 'NOM (âge) — '],
           ['+ Bloc personnages', 'PERSONNAGES PRINCIPAUX\nNOM (âge) — '],
-        ];
+        ]);
         const toolsEl = document.getElementById('trt-insert-tools');
         toolsEl.innerHTML = tools.map(([lbl], i) => `<button type="button" class="writer-tool-btn" data-ti="${i}">${lbl}</button>`).join('');
         toolsEl.querySelectorAll('[data-ti]').forEach(btn => {
@@ -5939,6 +5963,15 @@
           '<strong>Scène organique :</strong> un désir précis, un plan, un conflit et un retournement.',
           '<strong>Révélation morale :</strong> le héros comprend qui il est et agit autrement à la fin.'
         ]).map(t => `<li style="padding:3px 0;border-bottom:1px dashed var(--border);">${t}</li>`).join('');
+        if (sh) {
+          document.getElementById('trt-tips-list').innerHTML = [
+            '<strong>Commencer tard, finir tôt :</strong> entre directement au cœur de la situation critique.',
+            '<strong>Un seul arc serré :</strong> faiblesse / désir → obstacle → retournement → choix final.',
+            '<strong>Économie de scènes :</strong> si une scène ne fait pas avancer le conflit, coupe-la ou fusionne-la.',
+            '<strong>Sous-texte & image :</strong> privilégie les actions et objets forts plutôt que les longs dialogues.',
+            '<strong>Durée cible :</strong> vise en général 5 à 20 pages (~1 page = 1 minute à l’écran).'
+          ].map(t => `<li style="padding:3px 0;border-bottom:1px dashed var(--border);">${t}</li>`).join('');
+        }
       }
 
       function buildTextDocPdf(docTitle, subtitle, bodyText) {
@@ -6586,7 +6619,7 @@
               <div class="home-card-strip" style="background:${accent};"></div>
               <div class="home-card-body">
                 <div class="home-card-top">
-                  <span class="home-card-kicker">${sc.settings?.template === 'tv' ? 'Série TV' : 'Film'}</span>
+                  <span class="home-card-kicker">${sc.settings?.template === 'tv' ? 'Série TV' : (sc.settings?.template === 'short' ? 'Court-métrage' : 'Film')}</span>
                   ${isCurrent ? '<span class="home-card-badge">Actif</span>' : ''}
                 </div>
                 <h2 class="home-card-title">${escapeHtml(sc.title || 'SANS TITRE')}</h2>
